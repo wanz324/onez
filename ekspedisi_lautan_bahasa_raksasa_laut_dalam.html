@@ -1,0 +1,4369 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Ekspedisi Lautan Bahasa: Raksasa Laut Dalam</title>
+  <!-- Google Fonts: Poppins dengan fallback sans-serif -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    /* =========================================================================
+       1. VARIABEL TEMA & TETAPAN PENUH SKRIN (100vw x 100dvh, EDGE-TO-EDGE)
+       ========================================================================= */
+    :root {
+      --ocean-abyss: #021b38;
+      --ocean-mid: #05445e;
+      --ocean-surface: #189ab4;
+      --cyan-glow: #75e6da;
+      --coral-red: #ff6b6b;
+      --coral-gold: #ffd166;
+      --emerald-ok: #2ee59d;
+      --glass-bg: rgba(3, 25, 50, 0.56);
+      --glass-bg-strong: rgba(2, 20, 42, 0.84);
+      --glass-border: rgba(117, 230, 218, 0.30);
+      --glass-border-strong: rgba(117, 230, 218, 0.58);
+      --text-main: #f2fbff;
+      --text-muted: #bce1ed;
+      --shadow-deep: 0 12px 34px rgba(0, 8, 24, 0.58);
+      --radius-lg: 20px;
+      --radius-md: 14px;
+      --radius-sm: 10px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100vw;
+      height: 100dvh;
+      margin: 0;
+      padding: 0;
+      overflow: hidden;
+      font-family: 'Poppins', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      color: var(--text-main);
+      background: #021b38;
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: none;
+    }
+
+    /* Kanvas tunggal 60fps penuh skrin (latar lautan + gelanggang permainan) */
+    #gameCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100dvh;
+      display: block;
+      z-index: 1;
+      touch-action: none;
+    }
+
+    /* Lapisan UI terapung penuh skrin di atas kanvas */
+    #uiLayer {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100dvh;
+      z-index: 10;
+      pointer-events: none;
+    }
+
+    /* Animasi gegaran lembut apabila jawapan salah atau kena halangan */
+    @keyframes screenShake {
+      0%, 100% { transform: translate3d(0, 0, 0); }
+      18% { transform: translate3d(-8px, 3px, 0); }
+      38% { transform: translate3d(8px, -3px, 0); }
+      58% { transform: translate3d(-6px, -2px, 0); }
+      78% { transform: translate3d(5px, 2px, 0); }
+    }
+    .shake-active {
+      animation: screenShake 0.42s cubic-bezier(0.36, 0.07, 0.19, 0.97);
+    }
+
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-8px); }
+    }
+
+    @keyframes titleGlow {
+      0%, 100% { filter: drop-shadow(0 4px 18px rgba(117, 230, 218, 0.35)); }
+      50% { filter: drop-shadow(0 6px 32px rgba(255, 209, 102, 0.55)); }
+    }
+
+    @keyframes popIn {
+      0% { opacity: 0; transform: scale(0.93) translateY(14px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    @keyframes spinSlow {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* =========================================================================
+       2. KOMPONEN GLASSMORPHISM & BUTANG SINEMATIK
+       ========================================================================= */
+    .glass {
+      background: var(--glass-bg);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--glass-border);
+      box-shadow: var(--shadow-deep);
+    }
+
+    .glass-strong {
+      background: var(--glass-bg-strong);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid var(--glass-border-strong);
+      box-shadow: 0 20px 54px rgba(0, 6, 18, 0.78);
+    }
+
+    .btn {
+      pointer-events: auto;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      font-family: inherit;
+      font-weight: 600;
+      font-size: 0.94rem;
+      padding: 11px 20px;
+      border-radius: var(--radius-md);
+      border: 1px solid transparent;
+      cursor: pointer;
+      color: var(--text-main);
+      text-align: center;
+      line-height: 1.2;
+      min-height: 44px;
+      transition: transform 0.15s ease, box-shadow 0.2s ease, background 0.2s ease, border-color 0.2s ease;
+    }
+    .btn:active {
+      transform: scale(0.96);
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, #189ab4 0%, #0a6380 100%);
+      border-color: rgba(117, 230, 218, 0.55);
+      box-shadow: 0 6px 22px rgba(24, 154, 180, 0.44);
+    }
+    .btn-primary:hover {
+      background: linear-gradient(135deg, #1fb2cf 0%, #10799a 100%);
+      box-shadow: 0 8px 28px rgba(117, 230, 218, 0.52);
+      transform: translateY(-2px);
+    }
+    .btn-gold {
+      background: linear-gradient(135deg, #ffd166 0%, #f4a261 100%);
+      color: #062138;
+      border-color: rgba(255, 245, 200, 0.75);
+      box-shadow: 0 6px 24px rgba(255, 209, 102, 0.38);
+      font-weight: 700;
+    }
+    .btn-gold:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 30px rgba(255, 209, 102, 0.55);
+    }
+    .btn-coral {
+      background: linear-gradient(135deg, #ff6b6b 0%, #df4255 100%);
+      border-color: rgba(255, 186, 186, 0.55);
+      box-shadow: 0 6px 20px rgba(255, 107, 107, 0.38);
+    }
+    .btn-coral:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 26px rgba(255, 107, 107, 0.54);
+    }
+    .btn-ghost {
+      background: rgba(117, 230, 218, 0.12);
+      border-color: rgba(117, 230, 218, 0.36);
+    }
+    .btn-ghost:hover {
+      background: rgba(117, 230, 218, 0.24);
+      border-color: var(--cyan-glow);
+      transform: translateY(-1px);
+    }
+    .btn-icon {
+      padding: 6px 11px;
+      min-width: 40px;
+      min-height: 38px;
+      border-radius: 11px;
+      font-size: 0.95rem;
+    }
+
+    .badge-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(117, 230, 218, 0.14);
+      border: 1px solid rgba(117, 230, 218, 0.42);
+      color: var(--cyan-glow);
+      font-size: 0.76rem;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+    }
+
+    /* =========================================================================
+       3. SKRIN UTAMA PENUH SKRIN (TERAPUNG DI ATAS LAUTAN HIDUP 60FPS)
+       ========================================================================= */
+    #menuOverlay {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: clamp(14px, 3vw, 32px);
+      pointer-events: auto;
+      z-index: 20;
+      overflow-y: auto;
+    }
+
+    .menu-top-controls {
+      position: fixed;
+      top: 14px;
+      right: 16px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      z-index: 25;
+    }
+
+    .menu-hero {
+      width: 100%;
+      max-width: 680px;
+      text-align: center;
+      animation: popIn 0.5s ease-out;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .hero-emblem {
+      width: 78px;
+      height: 78px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, rgba(117, 230, 218, 0.34), rgba(2, 27, 56, 0.8));
+      border: 2px solid rgba(117, 230, 218, 0.6);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 12px;
+      box-shadow: 0 0 32px rgba(117, 230, 218, 0.38);
+      animation: floatSlow 3.4s ease-in-out infinite;
+    }
+
+    .menu-title {
+      font-size: clamp(1.75rem, 5vw, 3.05rem);
+      font-weight: 900;
+      line-height: 1.12;
+      letter-spacing: -0.4px;
+      background: linear-gradient(115deg, #ffffff 8%, #75e6da 52%, #ffd166 95%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      animation: titleGlow 3.6s ease-in-out infinite;
+      margin-bottom: 8px;
+    }
+
+    .menu-subtitle {
+      font-size: clamp(0.84rem, 2vw, 1.02rem);
+      color: var(--text-muted);
+      font-weight: 500;
+      margin-bottom: 20px;
+      text-shadow: 0 2px 10px rgba(0, 10, 24, 0.65);
+    }
+
+    .menu-card {
+      width: 100%;
+      max-width: 500px;
+      border-radius: var(--radius-lg);
+      padding: 20px 22px;
+    }
+
+    .input-group {
+      text-align: left;
+      margin-bottom: 14px;
+    }
+    .input-label {
+      display: block;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--cyan-glow);
+      letter-spacing: 0.5px;
+      margin-bottom: 6px;
+    }
+    .name-input {
+      width: 100%;
+      padding: 13px 16px;
+      border-radius: var(--radius-md);
+      border: 1.5px solid rgba(117, 230, 218, 0.38);
+      background: rgba(2, 18, 38, 0.72);
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 1rem;
+      font-weight: 500;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .name-input::placeholder {
+      color: rgba(188, 225, 237, 0.55);
+    }
+    .name-input:focus {
+      border-color: var(--cyan-glow);
+      box-shadow: 0 0 0 3px rgba(117, 230, 218, 0.24);
+    }
+    .input-error {
+      color: #ff9c9c;
+      font-size: 0.8rem;
+      font-weight: 500;
+      margin-top: 5px;
+      min-height: 18px;
+    }
+
+    .menu-btn-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .menu-btn-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .roadmap-strip {
+      width: 100%;
+      max-width: 660px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-top: 16px;
+    }
+    .roadmap-pill {
+      padding: 10px 10px;
+      border-radius: 14px;
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      line-height: 1.35;
+    }
+    .roadmap-pill strong {
+      display: block;
+      color: var(--cyan-glow);
+      font-size: 0.82rem;
+      margin-bottom: 2px;
+    }
+
+    /* =========================================================================
+       4. HUD TERAPUNG PENUH LEBAR & PANEL SOALAN (TAHAP 1, 2, 3)
+       ========================================================================= */
+    #topHudContainer {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      padding: 10px 14px 0;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      z-index: 15;
+      pointer-events: none;
+    }
+
+    .hud-bar {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 6px 10px;
+      padding: 8px 14px;
+      border-radius: var(--radius-md);
+      pointer-events: auto;
+    }
+
+    .hud-group {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-wrap: wrap;
+    }
+
+    .hud-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 10px;
+      background: rgba(2, 18, 40, 0.58);
+      border: 1px solid rgba(117, 230, 218, 0.24);
+      font-size: 0.82rem;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .hud-chip .lbl {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+    .hud-score {
+      color: var(--coral-gold);
+      font-weight: 800;
+    }
+    .hud-depth {
+      color: var(--cyan-glow);
+    }
+
+    .combo-pill {
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 800;
+      background: rgba(255, 209, 102, 0.2);
+      color: var(--coral-gold);
+      border: 1px solid rgba(255, 209, 102, 0.5);
+      transition: transform 0.2s;
+    }
+    .combo-pill.hot {
+      background: linear-gradient(135deg, #ffd166, #ff6b6b);
+      color: #062138;
+      transform: scale(1.08);
+    }
+
+    .o2-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .o2-bubble {
+      width: 21px;
+      height: 21px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, #ffffff 0%, #75e6da 46%, #189ab4 100%);
+      border: 1.5px solid #d1fffa;
+      box-shadow: 0 0 10px rgba(117, 230, 218, 0.7);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.58rem;
+      font-weight: 800;
+      color: #022b42;
+      transition: transform 0.25s, opacity 0.25s, filter 0.25s;
+    }
+    .o2-bubble.lost {
+      opacity: 0.2;
+      filter: grayscale(1);
+      transform: scale(0.76);
+      box-shadow: none;
+    }
+
+    /* Kad Soalan Lut Sinar Terapung di Atas (Tahap 1 & Tahap 2) */
+    .top-question-card {
+      width: 100%;
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 10px 16px;
+      border-radius: var(--radius-md);
+      pointer-events: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .q-meta-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .stage-label {
+      font-size: 0.74rem;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      color: var(--cyan-glow);
+      text-transform: uppercase;
+    }
+    .q-counter {
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--coral-gold);
+      background: rgba(255, 209, 102, 0.14);
+      border: 1px solid rgba(255, 209, 102, 0.36);
+      padding: 2px 10px;
+      border-radius: 999px;
+    }
+    .q-text {
+      font-size: clamp(0.92rem, 2.2vw, 1.12rem);
+      font-weight: 600;
+      line-height: 1.38;
+      color: #ffffff;
+    }
+    .q-hl {
+      color: var(--coral-gold);
+      font-weight: 700;
+      background: rgba(255, 209, 102, 0.14);
+      padding: 0 5px;
+      border-radius: 5px;
+    }
+
+    /* Bar Pemasa Undur */
+    .timer-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .timer-track {
+      flex: 1;
+      height: 7px;
+      border-radius: 999px;
+      background: rgba(2, 18, 38, 0.75);
+      border: 1px solid rgba(117, 230, 218, 0.22);
+      overflow: hidden;
+    }
+    .timer-fill {
+      height: 100%;
+      width: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #75e6da, #2ee59d);
+      transition: width 0.1s linear, background 0.3s;
+    }
+    .timer-fill.warn {
+      background: linear-gradient(90deg, #ffd166, #ff9f43);
+    }
+    .timer-fill.danger {
+      background: linear-gradient(90deg, #ff6b6b, #ff334b);
+    }
+    .timer-num {
+      font-size: 0.8rem;
+      font-weight: 700;
+      min-width: 38px;
+      text-align: right;
+      color: var(--cyan-glow);
+    }
+
+    /* Toast / Banner Status Terapung */
+    #floatingBanner {
+      position: fixed;
+      left: 50%;
+      top: 158px;
+      transform: translateX(-50%);
+      z-index: 18;
+      padding: 7px 16px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      max-width: 92vw;
+      text-align: center;
+      pointer-events: none;
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      animation: popIn 0.22s ease-out;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    #floatingBanner.info {
+      background: rgba(5, 68, 94, 0.88);
+      border: 1px solid var(--cyan-glow);
+      color: #ffffff;
+    }
+    #floatingBanner.warn {
+      background: rgba(175, 28, 46, 0.92);
+      border: 1px solid #ff9c9c;
+      color: #ffffff;
+    }
+    #floatingBanner.whale {
+      background: linear-gradient(135deg, rgba(255, 209, 102, 0.96), rgba(255, 107, 107, 0.96));
+      border: 1px solid #fff7d6;
+      color: #062138;
+      box-shadow: 0 0 26px rgba(255, 209, 102, 0.72);
+    }
+
+    /* Petunjuk Kawalan Tahap 2 (Bawah Kanan) */
+    #controlsHint {
+      position: fixed;
+      bottom: 12px;
+      right: 14px;
+      z-index: 14;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 500;
+      color: #dff8ff;
+      background: rgba(2, 20, 42, 0.68);
+      border: 1px solid rgba(117, 230, 218, 0.3);
+      pointer-events: none;
+    }
+
+    /* =========================================================================
+       5. PANEL KACA LUT SINAR BAWAH TAHAP 3 (PERTARUNGAN BOS PENUH SKRIN)
+       ========================================================================= */
+    #bossBottomPanel {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      padding: 0 14px 12px;
+      z-index: 16;
+      display: flex;
+      justify-content: center;
+      pointer-events: none;
+    }
+
+    .boss-deck {
+      width: 100%;
+      max-width: 980px;
+      border-radius: var(--radius-lg);
+      padding: 12px 16px;
+      pointer-events: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .boss-options-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 9px;
+    }
+
+    .boss-opt-btn {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      width: 100%;
+      padding: 11px 14px;
+      border-radius: var(--radius-md);
+      background: rgba(4, 34, 66, 0.72);
+      border: 1.5px solid rgba(117, 230, 218, 0.34);
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 0.94rem;
+      font-weight: 600;
+      text-align: left;
+      cursor: pointer;
+      min-height: 48px;
+      transition: transform 0.14s, border-color 0.2s, background 0.2s, box-shadow 0.2s;
+    }
+    .boss-opt-btn:hover:not(:disabled) {
+      background: rgba(24, 154, 180, 0.38);
+      border-color: var(--cyan-glow);
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(117, 230, 218, 0.28);
+    }
+    .boss-opt-btn:disabled {
+      cursor: not-allowed;
+      opacity: 0.56;
+    }
+    .boss-opt-btn.correct {
+      background: rgba(46, 229, 157, 0.28);
+      border-color: var(--emerald-ok);
+      box-shadow: 0 0 20px rgba(46, 229, 157, 0.46);
+      opacity: 1;
+    }
+    .boss-opt-btn.wrong {
+      background: rgba(255, 107, 107, 0.26);
+      border-color: var(--coral-red);
+      opacity: 0.65;
+    }
+    .opt-letter {
+      width: 28px;
+      height: 28px;
+      flex-shrink: 0;
+      border-radius: 8px;
+      background: rgba(117, 230, 218, 0.18);
+      border: 1px solid rgba(117, 230, 218, 0.48);
+      color: var(--cyan-glow);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 0.84rem;
+    }
+
+    /* =========================================================================
+       6. MODAL & SKRIN NAIK TARAF SINEMATIK PENUH SKRIN
+       ========================================================================= */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100dvh;
+      z-index: 60;
+      background: rgba(1, 12, 28, 0.72);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      pointer-events: auto;
+    }
+
+    .modal-box {
+      width: 100%;
+      max-width: 660px;
+      max-height: 90dvh;
+      overflow-y: auto;
+      border-radius: var(--radius-lg);
+      padding: 22px 22px;
+      animation: popIn 0.28s ease-out;
+    }
+    .modal-box.compact {
+      max-width: 500px;
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid rgba(117, 230, 218, 0.24);
+    }
+    .modal-title {
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--cyan-glow);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Skrin Naik Taraf Senjata Penuh Skrin (Sinematik) */
+    #upgradeModal {
+      background: radial-gradient(circle at center, rgba(16, 94, 122, 0.86) 0%, rgba(2, 16, 36, 0.96) 72%);
+    }
+    .upgrade-cinematic {
+      width: 100%;
+      max-width: 580px;
+      text-align: center;
+      padding: 24px 18px;
+      animation: popIn 0.4s ease-out;
+    }
+    .upgrade-stage-ring {
+      position: relative;
+      width: 168px;
+      height: 168px;
+      margin: 14px auto 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .upgrade-rays {
+      position: absolute;
+      inset: -26px;
+      border-radius: 50%;
+      background: conic-gradient(
+        from 0deg,
+        rgba(117, 230, 218, 0.5) 0deg 18deg,
+        transparent 18deg 45deg,
+        rgba(255, 209, 102, 0.52) 45deg 63deg,
+        transparent 63deg 90deg,
+        rgba(117, 230, 218, 0.5) 90deg 108deg,
+        transparent 108deg 135deg,
+        rgba(255, 209, 102, 0.52) 135deg 153deg,
+        transparent 153deg 180deg,
+        rgba(117, 230, 218, 0.5) 180deg 198deg,
+        transparent 198deg 225deg,
+        rgba(255, 209, 102, 0.52) 225deg 243deg,
+        transparent 243deg 270deg,
+        rgba(117, 230, 218, 0.5) 270deg 288deg,
+        transparent 288deg 315deg,
+        rgba(255, 209, 102, 0.52) 315deg 333deg,
+        transparent 333deg 360deg
+      );
+      animation: spinSlow 9s linear infinite;
+      filter: blur(3px);
+    }
+    .upgrade-core {
+      position: relative;
+      width: 136px;
+      height: 136px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 32% 28%, #1eaac7, #021b38);
+      border: 3px solid var(--coral-gold);
+      box-shadow: 0 0 42px rgba(255, 209, 102, 0.58);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      animation: floatSlow 2.4s ease-in-out infinite;
+    }
+
+    /* Nota Ringkas */
+    .note-box {
+      background: rgba(2, 22, 46, 0.62);
+      border: 1px solid rgba(117, 230, 218, 0.24);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      margin-bottom: 10px;
+    }
+    .note-box h4 {
+      color: var(--coral-gold);
+      font-size: 0.92rem;
+      margin-bottom: 6px;
+    }
+    .note-box p {
+      font-size: 0.85rem;
+      line-height: 1.48;
+      color: #e4f7fd;
+    }
+    .note-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 9px;
+      margin-top: 8px;
+    }
+    .note-item {
+      background: rgba(5, 52, 80, 0.64);
+      border: 1px solid rgba(117, 230, 218, 0.28);
+      border-radius: 12px;
+      padding: 10px;
+    }
+    .note-item strong {
+      display: block;
+      color: var(--cyan-glow);
+      font-size: 0.86rem;
+      margin-bottom: 4px;
+    }
+    .note-item code {
+      display: block;
+      font-family: inherit;
+      font-size: 0.8rem;
+      color: #fff3cf;
+      margin-bottom: 2px;
+    }
+
+    /* Taklimat Tahap 2 */
+    .brief-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 9px;
+      margin-bottom: 14px;
+    }
+    .brief-card {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: rgba(2, 24, 50, 0.66);
+      border: 1px solid rgba(117, 230, 218, 0.26);
+    }
+    .brief-card.full {
+      grid-column: 1 / -1;
+    }
+    .brief-icon {
+      font-size: 1.55rem;
+      line-height: 1;
+      flex-shrink: 0;
+    }
+    .brief-card strong {
+      display: block;
+      font-size: 0.84rem;
+      color: var(--cyan-glow);
+      margin-bottom: 2px;
+    }
+    .brief-card span {
+      display: block;
+      font-size: 0.77rem;
+      color: var(--text-muted);
+      line-height: 1.35;
+    }
+
+    /* Ulasan Pendidikan */
+    .fb-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 14px;
+      border-radius: 999px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+    .fb-pill.ok {
+      background: rgba(46, 229, 157, 0.2);
+      border: 1px solid var(--emerald-ok);
+      color: var(--emerald-ok);
+    }
+    .fb-pill.bad {
+      background: rgba(255, 107, 107, 0.2);
+      border: 1px solid var(--coral-red);
+      color: #ff9c9c;
+    }
+    .edu-box {
+      background: rgba(5, 68, 94, 0.48);
+      border-left: 4px solid var(--coral-gold);
+      border-radius: 10px;
+      padding: 11px 14px;
+      margin: 10px 0 16px;
+      text-align: left;
+    }
+    .edu-box .edu-lbl {
+      font-size: 0.74rem;
+      color: var(--coral-gold);
+      font-weight: 700;
+      text-transform: uppercase;
+      margin-bottom: 3px;
+    }
+    .edu-box .edu-ans {
+      font-size: 1rem;
+      font-weight: 700;
+      color: #ffffff;
+      margin-bottom: 5px;
+    }
+    .edu-box .edu-desc {
+      font-size: 0.86rem;
+      color: #ddf5fc;
+      line-height: 1.46;
+    }
+
+    /* Papan Pendahulu */
+    .lb-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.86rem;
+    }
+    .lb-table th {
+      text-align: left;
+      padding: 10px 8px;
+      color: var(--cyan-glow);
+      font-size: 0.74rem;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      border-bottom: 1px solid rgba(117, 230, 218, 0.28);
+    }
+    .lb-table td {
+      padding: 10px 8px;
+      border-bottom: 1px solid rgba(117, 230, 218, 0.12);
+    }
+    .lb-table tr:nth-child(1) td {
+      background: rgba(255, 209, 102, 0.12);
+      font-weight: 700;
+    }
+    .lb-empty {
+      text-align: center;
+      padding: 28px 12px;
+      color: var(--text-muted);
+      font-size: 0.9rem;
+    }
+
+    /* Sijil Keputusan Akhir */
+    .cert-card {
+      border: 2px solid rgba(255, 209, 102, 0.68);
+      border-radius: 16px;
+      padding: 20px 16px;
+      background: radial-gradient(circle at top, rgba(24, 154, 180, 0.3), rgba(2, 18, 40, 0.88));
+      text-align: center;
+      margin-bottom: 14px;
+    }
+    .cert-icon {
+      font-size: 3.1rem;
+      display: block;
+      margin-bottom: 4px;
+      animation: floatSlow 3s ease-in-out infinite;
+    }
+    .cert-game-name {
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--cyan-glow);
+      letter-spacing: 0.4px;
+      margin-bottom: 4px;
+    }
+    .cert-rank {
+      font-size: 1.5rem;
+      font-weight: 800;
+      color: var(--coral-gold);
+      margin-bottom: 2px;
+    }
+    .cert-name {
+      font-size: 1.06rem;
+      font-weight: 600;
+      color: #ffffff;
+      margin-bottom: 12px;
+    }
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 12px;
+    }
+    .stat-tile {
+      background: rgba(2, 20, 44, 0.68);
+      border: 1px solid rgba(117, 230, 218, 0.25);
+      border-radius: 12px;
+      padding: 10px 6px;
+    }
+    .stat-tile .v {
+      display: block;
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: var(--cyan-glow);
+    }
+    .stat-tile .k {
+      display: block;
+      font-size: 0.7rem;
+      color: var(--text-muted);
+    }
+
+    /* =========================================================================
+       7. RESPONSIF TELEFON PINTAR (POTRET & LANDSKAP)
+       ========================================================================= */
+    @media (max-width: 680px) {
+      #topHudContainer {
+        padding: 8px 8px 0;
+        gap: 6px;
+      }
+      .hud-bar {
+        padding: 6px 9px;
+        gap: 5px;
+      }
+      .hud-chip {
+        padding: 3px 7px;
+        font-size: 0.74rem;
+      }
+      .hud-chip .lbl {
+        display: none;
+      }
+      .top-question-card {
+        padding: 8px 11px;
+        gap: 4px;
+      }
+      .q-text {
+        font-size: 0.88rem;
+      }
+      #bossBottomPanel {
+        padding: 0 8px 8px;
+      }
+      .boss-deck {
+        padding: 10px 11px;
+        gap: 7px;
+      }
+      .boss-options-grid {
+        grid-template-columns: 1fr 1fr;
+        gap: 7px;
+      }
+      .boss-opt-btn {
+        padding: 8px 9px;
+        font-size: 0.82rem;
+        min-height: 44px;
+        gap: 7px;
+      }
+      .opt-letter {
+        width: 24px;
+        height: 24px;
+        font-size: 0.76rem;
+      }
+      .roadmap-strip {
+        grid-template-columns: 1fr;
+        gap: 6px;
+        margin-top: 12px;
+      }
+      .menu-card {
+        padding: 16px 14px;
+      }
+      .menu-btn-row, .note-grid, .brief-grid {
+        grid-template-columns: 1fr;
+      }
+      .hero-emblem {
+        width: 62px;
+        height: 62px;
+        margin-bottom: 8px;
+      }
+      #controlsHint {
+        font-size: 0.66rem;
+        bottom: 8px;
+        right: 8px;
+        padding: 4px 9px;
+      }
+      .modal-box {
+        padding: 16px 14px;
+      }
+    }
+
+    /* Telefon pintar dalam orientasi landskap (tinggi skrin kecil) */
+    @media (max-height: 520px) {
+      .hero-emblem, .roadmap-strip {
+        display: none;
+      }
+      .menu-title {
+        font-size: 1.55rem;
+      }
+      .menu-subtitle {
+        margin-bottom: 10px;
+      }
+      .boss-deck {
+        padding: 8px 12px;
+        gap: 5px;
+      }
+      .boss-opt-btn {
+        min-height: 38px;
+        padding: 6px 10px;
+        font-size: 0.82rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Kanvas Tunggal 60FPS Penuh Skrin (Lautan Hidup + Gelanggang Permainan) -->
+  <canvas id="gameCanvas"></canvas>
+
+  <!-- Lapisan UI Terapung Penuh Skrin -->
+  <div id="uiLayer">
+    <!-- =====================================================================
+         SKRIN UTAMA (PENUH SKRIN DI ATAS LAUTAN HIDUP)
+         ===================================================================== -->
+    <section id="menuOverlay">
+      <div class="menu-top-controls">
+        <button id="menuMuteBtn" class="btn btn-ghost btn-icon" type="button" aria-label="Buka atau Tutup Bunyi">
+          <span class="mute-icon">🔊</span>
+        </button>
+      </div>
+
+      <div class="menu-hero">
+        <div class="hero-emblem" aria-hidden="true">
+          <!-- Ikon SVG Raksasa Laut & Trisula -->
+          <svg width="44" height="44" viewBox="0 0 64 64" fill="none">
+            <circle cx="32" cy="32" r="27" stroke="#75e6da" stroke-width="2.4" stroke-dasharray="5 4"/>
+            <path d="M32 10V54M32 10L25 20M32 10L39 20" stroke="#ffd166" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M18 24C18 33 24 38 32 38C40 38 46 33 46 24" stroke="#75e6da" stroke-width="3" stroke-linecap="round"/>
+            <path d="M18 24L14 29M18 24L22 28M46 24L42 28M46 24L50 29" stroke="#75e6da" stroke-width="2.6" stroke-linecap="round"/>
+            <circle cx="32" cy="38" r="4.2" fill="#ff6b6b"/>
+          </svg>
+        </div>
+
+        <span class="badge-pill" style="margin-bottom:10px;">🌊 Bahasa Melayu Tingkatan 3</span>
+        <h1 class="menu-title">Ekspedisi Lautan Bahasa:<br>Raksasa Laut Dalam</h1>
+        <p class="menu-subtitle">Bahasa Melayu Tingkatan 3 • Pengembaraan Kata Terbitan</p>
+
+        <div class="menu-card glass">
+          <div class="input-group">
+            <label class="input-label" for="playerNameInput">NAMA PENYELAM (WAJIB DIISI)</label>
+            <input
+              id="playerNameInput"
+              class="name-input"
+              type="text"
+              maxlength="22"
+              autocomplete="off"
+              placeholder="Masukkan nama anda..."
+            />
+            <div id="nameError" class="input-error" role="alert"></div>
+          </div>
+
+          <div class="menu-btn-stack">
+            <button id="startGameBtn" class="btn btn-gold" type="button">
+              🚀 Mula Ekspedisi
+            </button>
+            <div class="menu-btn-row">
+              <button id="openNotesBtn" class="btn btn-primary" type="button">
+                📘 Nota Ringkas Kata Terbitan
+              </button>
+              <button id="openLeaderboardBtn" class="btn btn-ghost" type="button">
+                🏆 Papan Pendahulu
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="roadmap-strip">
+          <div class="roadmap-pill glass">
+            <strong>Tahap 1 • 15m</strong>
+            Zon Permukaan • Jaring Obor-Obor (5 Soalan)
+          </div>
+          <div class="roadmap-pill glass">
+            <strong>Tahap 2 • 220m</strong>
+            Zon Arus Dalam • Spear Ikan Jawapan (10 Soalan)
+          </div>
+          <div class="roadmap-pill glass">
+            <strong>Tahap 3 • 950m</strong>
+            Zon Jurang • Bazooka vs Raksasa Sotong (5 Soalan)
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         HUD ATAS & KAD SOALAN TERAPUNG (TAHAP 1 & 2; HUD SAHAJA UNTUK TAHAP 3)
+         ===================================================================== -->
+    <header id="topHudContainer" class="hidden">
+      <div class="hud-bar glass">
+        <div class="hud-group">
+          <div class="hud-chip" title="Nama Penyelam">
+            <span>🤿</span>
+            <span id="hudName">Penyelam</span>
+          </div>
+          <div class="hud-chip" title="Senjata Semasa">
+            <span id="hudWeaponIcon">🕸️</span>
+            <span id="hudWeaponName">Jaring</span>
+          </div>
+          <div class="hud-chip hud-depth" title="Kedalaman Laut">
+            <span>⚓</span>
+            <span id="hudDepth">15m</span>
+          </div>
+        </div>
+
+        <div class="hud-group">
+          <div class="hud-chip" title="Nyawa Oksigen Soalan Semasa">
+            <span class="lbl">O₂</span>
+            <div id="hudOxygen" class="o2-wrap">
+              <span class="o2-bubble">O₂</span>
+              <span class="o2-bubble">O₂</span>
+            </div>
+          </div>
+          <div class="hud-chip" title="Markah & Kombo">
+            <span class="lbl">Markah</span>
+            <span id="hudScore" class="hud-score">0</span>
+            <span id="hudCombo" class="combo-pill">x1</span>
+          </div>
+          <button id="hudMuteBtn" class="btn btn-ghost btn-icon" type="button" aria-label="Buka atau Tutup Bunyi">
+            <span class="mute-icon">🔊</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Kad Soalan Atas (Digunakan pada Tahap 1 & Tahap 2) -->
+      <div id="topQuestionCard" class="top-question-card glass">
+        <div class="q-meta-row">
+          <span id="stageLabel" class="stage-label">TAHAP 1: ZON PERMUKAAN LAUT</span>
+          <span id="qCounter" class="q-counter">Soalan 1 / 5</span>
+        </div>
+        <div id="qText" class="q-text">Memuatkan soalan...</div>
+        <div id="topTimerRow" class="timer-row">
+          <div class="timer-track">
+            <div id="topTimerFill" class="timer-fill"></div>
+          </div>
+          <div id="topTimerNum" class="timer-num">20s</div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Banner / Toast Status Terapung -->
+    <div id="floatingBanner" class="hidden info"></div>
+
+    <!-- Petunjuk Kawalan Tahap 2 -->
+    <div id="controlsHint" class="hidden">
+      🎮 Kawalan: Anak Panah / WASD / Tetikus / Sentuh &amp; Seret
+    </div>
+
+    <!-- =====================================================================
+         PANEL KACA LUT SINAR BAWAH TAHAP 3 (MEDAN TEMPUR LUAS DI ATAS!)
+         ===================================================================== -->
+    <section id="bossBottomPanel" class="hidden">
+      <div class="boss-deck glass">
+        <div class="q-meta-row">
+          <span class="stage-label">TAHAP 3: ZON JURANG LAUT DALAM — PERTARUNGAN BOS</span>
+          <span id="bossQCounter" class="q-counter">Soalan 1 / 5</span>
+        </div>
+        <div id="bossQText" class="q-text">Memuatkan soalan...</div>
+        <div class="timer-row">
+          <div class="timer-track">
+            <div id="bossTimerFill" class="timer-fill"></div>
+          </div>
+          <div id="bossTimerNum" class="timer-num">20s</div>
+        </div>
+        <div id="bossOptionsGrid" class="boss-options-grid"></div>
+      </div>
+    </section>
+  </div>
+
+  <!-- =======================================================================
+       MODAL 1: NOTA RINGKAS KATA TERBITAN (13 CONTOH RASMI)
+       ======================================================================= -->
+  <div id="notesModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="notesTitle">
+    <div class="modal-box glass-strong">
+      <div class="modal-header">
+        <h2 id="notesTitle" class="modal-title">📘 Nota Ringkas Kata Terbitan</h2>
+        <button class="btn btn-ghost btn-icon" type="button" onclick="window.ELB.closeModal('notesModal')">✕</button>
+      </div>
+
+      <div class="note-box">
+        <h4>1. Konsep, Fungsi &amp; Sifat Imbuhan</h4>
+        <p><strong>Kata Terbitan:</strong> Bentuk kata yang mengandungi kata dasar yang menerima imbuhan.</p>
+        <p style="margin-top:4px;"><strong>Fungsi Imbuhan:</strong> Membentuk perkataan baharu serta mengubah makna atau fungsi tatabahasa sesuatu kata dasar.</p>
+        <p style="margin-top:4px;"><strong>Sifat Imbuhan:</strong> Tidak boleh hadir secara bersendirian dan mesti digabungkan dengan kata dasar.</p>
+      </div>
+
+      <div class="note-box">
+        <h4>2. Empat Jenis Imbuhan Utama &amp; 13 Contoh Rasmi</h4>
+        <div class="note-grid">
+          <div class="note-item">
+            <strong>Awalan (Di hadapan)</strong>
+            <code>• ber + jalan = berjalan</code>
+            <code>• meN + baca = membaca</code>
+            <code>• peN + tulis = penulis</code>
+          </div>
+          <div class="note-item">
+            <strong>Akhiran (Di belakang)</strong>
+            <code>• makan + an = makanan</code>
+            <code>• baca + kan = bacakan</code>
+            <code>• ikut + i = ikuti</code>
+          </div>
+          <div class="note-item">
+            <strong>Apitan (Hadapan &amp; belakang)</strong>
+            <code>• ke + cantik + an = kecantikan</code>
+            <code>• peN + bina + an = pembinaan</code>
+            <code>• meN + main + kan = memainkan</code>
+          </div>
+          <div class="note-item">
+            <strong>Sisipan (Di tengah kata)</strong>
+            <code>• tunjuk → telunjuk (-el-)</code>
+            <code>• gigi → gerigi (-er-)</code>
+            <code>• sabut → serabut (-er-)</code>
+            <code>• sambung → sinambung (-in-)</code>
+          </div>
+        </div>
+      </div>
+
+      <div style="text-align:right; margin-top:12px;">
+        <button class="btn btn-primary" type="button" onclick="window.ELB.closeModal('notesModal')">Faham, Tutup Nota</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =======================================================================
+       MODAL 2: PAPAN PENDAHULU (LEADERBOARD)
+       ======================================================================= -->
+  <div id="leaderboardModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="lbTitle">
+    <div class="modal-box glass-strong">
+      <div class="modal-header">
+        <h2 id="lbTitle" class="modal-title">🏆 Papan Pendahulu — Raksasa Laut Dalam</h2>
+        <button class="btn btn-ghost btn-icon" type="button" onclick="window.ELB.closeModal('leaderboardModal')">✕</button>
+      </div>
+      <p style="font-size:0.82rem; color:var(--text-muted); margin-bottom:12px;">
+        <strong>Ekspedisi Lautan Bahasa: Raksasa Laut Dalam</strong> — Rekod khusus untuk penyelam yang berjaya menamatkan kesemua 3 tahap dan menewaskan Raksasa Sotong.
+      </p>
+      <div id="leaderboardContent"></div>
+      <div style="text-align:right; margin-top:14px;">
+        <button class="btn btn-primary" type="button" onclick="window.ELB.closeModal('leaderboardModal')">Tutup</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =======================================================================
+       MODAL 3: TAKLIMAT RINGKAS TAHAP 2 (PADAT & BERIKON HAIWAN)
+       ======================================================================= -->
+  <div id="briefing2Modal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-box glass-strong">
+      <div class="modal-header">
+        <h2 class="modal-title">🌊 Taklimat Tahap 2: Zon Arus Laut Dalam</h2>
+      </div>
+      <div class="brief-grid">
+        <div class="brief-card">
+          <span class="brief-icon">🐟</span>
+          <div>
+            <strong>Ikan Jawapan</strong>
+            <span>Kejar &amp; tusuk seekor ikan berlabel jawapan betul menggunakan Spear.</span>
+          </div>
+        </div>
+        <div class="brief-card">
+          <span class="brief-icon">🦈</span>
+          <div>
+            <strong>2 Ikan Pemangsa</strong>
+            <span>Meronda luas, beri amaran (❗), lalu menerkam ke arah penyelam.</span>
+          </div>
+        </div>
+        <div class="brief-card">
+          <span class="brief-icon">🐚</span>
+          <div>
+            <strong>Kerang Gergasi</strong>
+            <span>Terbuka &amp; mengatup berkala di dasar pasir. Elak ketika mengatup!</span>
+          </div>
+        </div>
+        <div class="brief-card">
+          <span class="brief-icon">🪱</span>
+          <div>
+            <strong>Cacing Laut</strong>
+            <span>Muncul pantas dari dasar selepas buih amaran merah berkedip.</span>
+          </div>
+        </div>
+        <div class="brief-card full">
+          <span class="brief-icon">🫧</span>
+          <div>
+            <strong>2 Nyawa / Soalan • Kawalan Penuh Skrin</strong>
+            <span>Oksigen diisi semula setiap soalan. Kawal penyelam bebas merentasi skrin dengan <strong>Anak Panah / WASD</strong>, <strong>Tetikus</strong>, atau <strong>Sentuh &amp; Seret</strong>.</span>
+          </div>
+        </div>
+      </div>
+      <button id="startStage2Btn" class="btn btn-gold" style="width:100%;" type="button">
+        🔱 Selam ke Tahap 2 (220m)
+      </button>
+    </div>
+  </div>
+
+  <!-- =======================================================================
+       MODAL 4: ULASAN PENDIDIKAN (FEEDBACK SELEPAS SOALAN)
+       ======================================================================= -->
+  <div id="feedbackModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-box compact glass-strong">
+      <div id="fbPill" class="fb-pill ok">✅ Jawapan Betul!</div>
+      <h3 id="fbHeading" style="font-size:1.12rem; margin-bottom:4px;">Syabas, Penyelam!</h3>
+      <p id="fbSub" style="font-size:0.84rem; color:var(--text-muted);"></p>
+      <div class="edu-box">
+        <div class="edu-lbl">Jawapan Betul &amp; Ulasan Pendidikan</div>
+        <div id="fbAnswer" class="edu-ans"></div>
+        <div id="fbExplain" class="edu-desc"></div>
+      </div>
+      <button id="fbNextBtn" class="btn btn-primary" style="width:100%;" type="button">Teruskan ➔</button>
+    </div>
+  </div>
+
+  <!-- =======================================================================
+       MODAL 5: SKRIN NAIK TARAF SENJATA SINEMATIK PENUH SKRIN
+       ======================================================================= -->
+  <div id="upgradeModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="upgrade-cinematic">
+      <span class="badge-pill" style="margin-bottom:12px;">⚡ NAIK TARAF SENJATA EKSPEDISI</span>
+      <h2 id="upgradeTitle" style="font-size:clamp(1.5rem,4.5vw,2.2rem); color:var(--coral-gold); font-weight:900; margin-bottom:6px;">
+        SPEAR (LEMBING) DIBUKA!
+      </h2>
+      <div class="upgrade-stage-ring">
+        <div class="upgrade-rays"></div>
+        <div id="upgradeCore" class="upgrade-core"></div>
+      </div>
+      <p id="upgradeDesc" style="font-size:0.96rem; color:#e4f7fd; line-height:1.55; max-width:480px; margin:0 auto 22px;"></p>
+      <button id="upgradeContinueBtn" class="btn btn-gold" style="min-width:240px;" type="button">
+        Teruskan Ekspedisi ➔
+      </button>
+    </div>
+  </div>
+
+  <!-- =======================================================================
+       MODAL 6: GAGAL TAHAP (CUBA SEMULA)
+       ======================================================================= -->
+  <div id="failModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-box compact glass-strong" style="text-align:center;">
+      <div id="failIcon" style="font-size:3.2rem; margin-bottom:6px;">🐢</div>
+      <h2 id="failTitle" style="font-size:1.28rem; color:#ff9c9c; margin-bottom:6px;">Misi Belum Berjaya</h2>
+      <p id="failMessage" style="font-size:0.88rem; color:#e2f5fc; line-height:1.5; margin-bottom:10px;"></p>
+      <div id="failEduBox" class="edu-box hidden">
+        <div class="edu-lbl">Ulasan Jawapan Betul</div>
+        <div id="failAnswer" class="edu-ans"></div>
+        <div id="failExplain" class="edu-desc"></div>
+      </div>
+      <div style="display:flex; flex-direction:column; gap:8px; margin-top:14px;">
+        <button id="retryStageBtn" class="btn btn-coral" type="button">🔄 Cuba Semula</button>
+        <button id="backMenuBtn" class="btn btn-ghost" type="button">🏠 Kembali ke Skrin Utama</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =======================================================================
+       MODAL 7: SIJIL & LENCANA KEPUTUSAN AKHIR
+       ======================================================================= -->
+  <div id="victoryModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-box glass-strong">
+      <div class="cert-card">
+        <span class="badge-pill" style="margin-bottom:8px;">🏅 SIJIL KEPUTUSAN AKHIR</span>
+        <div class="cert-game-name">EKSPEDISI LAUTAN BAHASA: RAKSASA LAUT DALAM</div>
+        <span id="certIcon" class="cert-icon">👑</span>
+        <div id="certRank" class="cert-rank">Kapten Lautan</div>
+        <div id="certName" class="cert-name">Penyelam</div>
+        <p style="font-size:0.84rem; color:#d8f2fc; line-height:1.48;">
+          Tahniah! Anda berjaya mengharungi ketiga-tiga zon lautan, menewaskan Raksasa Sotong Gergasi, dan menguasai Kata Terbitan Bahasa Melayu Tingkatan 3!
+        </p>
+        <div class="stats-row">
+          <div class="stat-tile">
+            <span id="certScore" class="v">0</span>
+            <span class="k">Jumlah Markah</span>
+          </div>
+          <div class="stat-tile">
+            <span id="certCombo" class="v">x1</span>
+            <span class="k">Kombo Tertinggi</span>
+          </div>
+          <div class="stat-tile">
+            <span id="certAcc" class="v">100%</span>
+            <span class="k">Ketepatan</span>
+          </div>
+        </div>
+      </div>
+      <div style="display:flex; flex-direction:column; gap:9px;">
+        <button id="victoryLbBtn" class="btn btn-gold" type="button">🏆 Lihat Papan Pendahulu</button>
+        <button id="playAgainBtn" class="btn btn-primary" type="button">🔄 Main Semula</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* =========================================================================
+       EKSPEDISI LAUTAN BAHASA: RAKSASA LAUT DALAM
+       Enjin Penuh Skrin 60FPS (HTML5 Canvas + Web Audio API + 3 Tahap Lengkap)
+       ========================================================================= */
+    (function () {
+      'use strict';
+
+      /* -----------------------------------------------------------------------
+         1. BANK SOALAN RASMI (5 + 10 + 5 = 20 SOALAN LENGKAP)
+         ----------------------------------------------------------------------- */
+      const STAGE1_QUESTIONS = [
+        {
+          q: 'Apakah maksud <span class="q-hl">kata terbitan</span> dalam Bahasa Melayu?',
+          options: [
+            'Bentuk kata yang mengandungi kata dasar yang menerima imbuhan',
+            'Kata yang digandakan keseluruhannya',
+            'Kata dasar tunggal tanpa sebarang imbuhan',
+            'Gabungan dua kata dasar berbeza'
+          ],
+          correct: 0,
+          explain: 'Kata terbitan ialah bentuk kata yang mengandungi kata dasar yang menerima imbuhan.'
+        },
+        {
+          q: 'Apakah <span class="q-hl">fungsi imbuhan</span> apabila digabungkan dengan kata dasar?',
+          options: [
+            'Memendekkan jumlah huruf perkataan asal',
+            'Membentuk perkataan baharu dan mengubah makna atau fungsi tatabahasa',
+            'Menukarkan ayat penyata kepada ayat tanya',
+            'Menghapuskan makna asal kata dasar'
+          ],
+          correct: 1,
+          explain: 'Imbuhan berfungsi membentuk perkataan baharu serta mengubah makna atau fungsi tatabahasa sesuatu perkataan.'
+        },
+        {
+          q: 'Pilih pernyataan yang BETUL tentang <span class="q-hl">sifat imbuhan</span>.',
+          options: [
+            'Boleh berdiri sendiri sebagai perkataan lengkap',
+            'Hanya boleh digunakan pada kata nama khas',
+            'Tidak boleh hadir secara bersendirian dan mesti digabungkan dengan kata dasar',
+            'Tidak mempengaruhi golongan kata dalam ayat'
+          ],
+          correct: 2,
+          explain: 'Imbuhan bersifat terikat — ia tidak boleh hadir secara bersendirian dan mesti digabungkan dengan kata dasar.'
+        },
+        {
+          q: 'Antara perkataan berikut, yang manakah merupakan <span class="q-hl">kata terbitan</span> (bukan kata dasar tunggal)?',
+          options: [
+            'laut',
+            'buku',
+            'tidur',
+            'makanan'
+          ],
+          correct: 3,
+          explain: '"makanan" ialah kata terbitan (kata dasar "makan" + akhiran "-an"), manakala "laut", "buku", dan "tidur" ialah kata dasar tunggal.'
+        },
+        {
+          q: 'Apakah <span class="q-hl">empat jenis imbuhan utama</span> dalam Bahasa Melayu?',
+          options: [
+            'Awalan, Akhiran, Apitan, Sisipan',
+            'Awalan, Gandaan, Majmuk, Sisipan',
+            'Tunggal, Akhiran, Apitan, Serapan',
+            'Awalan, Akhiran, Pinjaman, Gandaan'
+          ],
+          correct: 0,
+          explain: 'Empat jenis imbuhan utama dalam Bahasa Melayu ialah Awalan, Akhiran, Apitan, dan Sisipan.'
+        }
+      ];
+
+      // 10 Soalan Tahap 2 — Mengandungi KESEMUA 13 contoh rasmi nota
+      const STAGE2_QUESTIONS = [
+        {
+          q: 'Contoh awalan: <span class="q-hl">ber + jalan = berjalan</span>. Apakah hasil awalan bagi <span class="q-hl">meN + baca</span>?',
+          options: ['membaca', 'berbaca', 'pembaca', 'bacakan'],
+          correct: 0,
+          explain: 'Awalan ber- (ber + jalan = berjalan) dan meN- (meN + baca = membaca) hadir di hadapan kata dasar.'
+        },
+        {
+          q: 'Gabungan <span class="q-hl">peN + tulis = penulis</span> menggunakan imbuhan jenis...',
+          options: ['Awalan', 'Akhiran', 'Apitan', 'Sisipan'],
+          correct: 0,
+          explain: 'peN + tulis = penulis ialah contoh imbuhan Awalan (huruf "t" luluh apabila menerima awalan peN-).'
+        },
+        {
+          q: 'Apakah hasil pengimbuhan akhiran bagi <span class="q-hl">makan + an</span>?',
+          options: ['makanan', 'memakan', 'pemakan', 'termakan'],
+          correct: 0,
+          explain: 'Akhiran -an hadir di belakang kata dasar: makan + an = makanan.'
+        },
+        {
+          q: 'Perkataan <span class="q-hl">bacakan</span> (baca + kan) dan <span class="q-hl">ikuti</span> (ikut + i) menerima imbuhan jenis...',
+          options: ['Akhiran', 'Awalan', 'Apitan', 'Sisipan'],
+          correct: 0,
+          explain: 'baca + kan = bacakan dan ikut + i = ikuti kedua-duanya merupakan contoh imbuhan Akhiran (-kan dan -i).'
+        },
+        {
+          q: 'Gabungan <span class="q-hl">ke + cantik + an = kecantikan</span> ialah contoh imbuhan jenis...',
+          options: ['Apitan', 'Awalan', 'Akhiran', 'Sisipan'],
+          correct: 0,
+          explain: 'Imbuhan Apitan hadir serentak di hadapan dan belakang kata dasar, contohnya ke + cantik + an = kecantikan.'
+        },
+        {
+          q: 'Lengkapkan kata terbitan berapitan bagi <span class="q-hl">peN + bina + an</span>:',
+          options: ['pembinaan', 'membina', 'binaan', 'terbina'],
+          correct: 0,
+          explain: 'Apitan peN-...-an bergabung dengan kata dasar bina membentuk kata terbitan pembinaan.'
+        },
+        {
+          q: 'Apakah kata terbitan berapitan hasil daripada <span class="q-hl">meN + main + kan</span>?',
+          options: ['memainkan', 'bermain', 'mainan', 'pemain'],
+          correct: 0,
+          explain: 'Apitan meN-...-kan bergabung dengan kata dasar main menghasilkan kata terbitan memainkan.'
+        },
+        {
+          q: 'Perubahan <span class="q-hl">tunjuk → telunjuk</span> dan <span class="q-hl">gigi → gerigi</span> melibatkan imbuhan jenis...',
+          options: ['Sisipan', 'Apitan', 'Awalan', 'Akhiran'],
+          correct: 0,
+          explain: 'Imbuhan Sisipan (-el- dan -er-) diselitkan di tengah kata dasar: tunjuk → telunjuk dan gigi → gerigi.'
+        },
+        {
+          q: 'Apabila kata dasar <span class="q-hl">sabut</span> menerima sisipan <span class="q-hl">-er-</span>, perkataan terhasil ialah...',
+          options: ['serabut', 'bersabut', 'sabutan', 'kesabutan'],
+          correct: 0,
+          explain: 'Sisipan -er- pada kata dasar sabut membentuk kata terbitan bersisipan serabut.'
+        },
+        {
+          q: 'Kata dasar <span class="q-hl">sambung</span> menerima sisipan <span class="q-hl">-in-</span> lalu membentuk perkataan...',
+          options: ['sinambung', 'bersambung', 'sambungan', 'menyambung'],
+          correct: 0,
+          explain: 'Sisipan -in- yang diselitkan pada kata dasar sambung menghasilkan kata terbitan sinambung.'
+        }
+      ];
+
+      // 5 Soalan Wajib Tahap 3 & Skema Ulasan Tepat
+      const STAGE3_QUESTIONS = [
+        {
+          q: 'Emak menyuruh adik mengambilkannya kain <span class="q-hl">__________</span> kerana tangannya luka.',
+          options: ['pencuci', 'pembalut', 'pengikat', 'pelekat'],
+          correct: 1,
+          explain: 'Jawapan: B (pembalut) — merujuk kepada kain yang digunakan untuk membalut luka.'
+        },
+        {
+          q: 'Ketua Kampung Atap mencari <span class="q-hl">__________</span> kepada dermawan yang baru meninggal dunia itu.',
+          options: ['pewaris', 'pelapis', 'penama', 'pengganti'],
+          correct: 3,
+          explain: 'Jawapan: D (pengganti) — merujuk kepada orang yang menggantikan peranan dermawan yang telah meninggal dunia.'
+        },
+        {
+          q: 'Semua <span class="q-hl">__________</span> tanpa izin diarahkan berkumpul di kedutaan negara masing-masing.',
+          options: ['pendorong', 'penceramah', 'pendatang', 'pensyarah'],
+          correct: 2,
+          explain: 'Jawapan: C (pendatang) — merujuk kepada individu yang datang atau masuk ke sesebuah negara.'
+        },
+        {
+          q: '<span class="q-hl">__________</span> yang bertugas di stesen radio itu amat petah berbicara.',
+          options: ['Juruulas', 'Jurucakap', 'Juruhebah', 'Juruacara'],
+          correct: 2,
+          explain: 'Jawapan: C (Juruhebah) — merujuk kepada penyampai atau pengacara siaran di stesen radio.'
+        },
+        {
+          q: 'Air kelapa dapat dijadikan <span class="q-hl">__________</span> penyakit demam panas.',
+          options: ['pentawar', 'penghidap', 'pengawal', 'penawar'],
+          correct: 3,
+          explain: 'Jawapan: D (penawar) — merujuk kepada bahan yang meredakan atau mengubati penyakit.'
+        }
+      ];
+
+      const LEADERBOARD_KEY = 'elb_raksasa_laut_dalam_lb_v2';
+
+      /* -----------------------------------------------------------------------
+         2. SINTESIS BUNYI WEB AUDIO API (TIADA FAIL AUDIO LUARAN)
+         ----------------------------------------------------------------------- */
+      const Sound = {
+        ctx: null,
+        muted: false,
+
+        init() {
+          try {
+            if (!this.ctx) {
+              const AC = window.AudioContext || window.webkitAudioContext;
+              if (AC) this.ctx = new AC();
+            }
+            if (this.ctx && this.ctx.state === 'suspended') {
+              this.ctx.resume();
+            }
+          } catch (e) {}
+        },
+
+        toggleMute() {
+          this.muted = !this.muted;
+          document.querySelectorAll('.mute-icon').forEach((el) => {
+            el.textContent = this.muted ? '🔇' : '🔊';
+          });
+          if (!this.muted) this.click();
+        },
+
+        tone(freq, type, startTime, dur, vol, freqEnd) {
+          if (this.muted) return;
+          this.init();
+          if (!this.ctx) return;
+          try {
+            const now = startTime || this.ctx.currentTime;
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+            osc.type = type || 'sine';
+            osc.frequency.setValueAtTime(freq, now);
+            if (freqEnd) {
+              osc.frequency.exponentialRampToValueAtTime(Math.max(25, freqEnd), now + dur);
+            }
+            gain.gain.setValueAtTime(0.0001, now);
+            gain.gain.linearRampToValueAtTime(vol || 0.13, now + 0.015);
+            gain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+            osc.connect(gain);
+            gain.connect(this.ctx.destination);
+            osc.start(now);
+            osc.stop(now + dur + 0.02);
+          } catch (e) {}
+        },
+
+        noise(dur, vol, cutoff) {
+          if (this.muted) return;
+          this.init();
+          if (!this.ctx) return;
+          try {
+            const len = Math.floor(this.ctx.sampleRate * dur);
+            const buf = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
+            const ch = buf.getChannelData(0);
+            for (let i = 0; i < len; i++) ch[i] = Math.random() * 2 - 1;
+            const src = this.ctx.createBufferSource();
+            src.buffer = buf;
+            const flt = this.ctx.createBiquadFilter();
+            flt.type = 'lowpass';
+            flt.frequency.value = cutoff || 900;
+            const g = this.ctx.createGain();
+            const now = this.ctx.currentTime;
+            g.gain.setValueAtTime(vol || 0.12, now);
+            g.gain.exponentialRampToValueAtTime(0.001, now + dur);
+            src.connect(flt);
+            flt.connect(g);
+            g.connect(this.ctx.destination);
+            src.start(now);
+          } catch (e) {}
+        },
+
+        click() { this.tone(540, 'sine', 0, 0.06, 0.08, 720); },
+
+        correct() {
+          this.init();
+          if (!this.ctx || this.muted) return;
+          const t = this.ctx.currentTime;
+          [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
+            this.tone(f, 'triangle', t + i * 0.065, 0.22, 0.13);
+          });
+        },
+
+        wrong() {
+          this.init();
+          if (!this.ctx || this.muted) return;
+          const t = this.ctx.currentTime;
+          this.tone(240, 'sawtooth', t, 0.16, 0.09, 165);
+          this.tone(175, 'triangle', t + 0.11, 0.22, 0.10, 120);
+        },
+
+        net() {
+          this.noise(0.16, 0.10, 1500);
+          this.tone(330, 'sine', 0, 0.14, 0.09, 610);
+        },
+
+        spear() {
+          this.tone(680, 'triangle', 0, 0.12, 0.11, 220);
+          this.noise(0.10, 0.08, 1800);
+        },
+
+        bazooka() {
+          this.init();
+          if (!this.ctx || this.muted) return;
+          const t = this.ctx.currentTime;
+          this.tone(190, 'sawtooth', t, 0.26, 0.16, 48);
+          this.noise(0.30, 0.18, 650);
+          setTimeout(() => {
+            this.noise(0.38, 0.20, 420);
+            this.tone(105, 'square', 0, 0.28, 0.12, 36);
+          }, 260);
+        },
+
+        whale() {
+          this.init();
+          if (!this.ctx || this.muted) return;
+          const t = this.ctx.currentTime;
+          this.tone(295, 'sine', t, 0.58, 0.18, 130);
+          this.tone(215, 'triangle', t + 0.10, 0.50, 0.14, 90);
+          setTimeout(() => {
+            this.noise(0.45, 0.24, 360);
+            this.tone(88, 'sawtooth', 0, 0.36, 0.15, 34);
+          }, 420);
+        },
+
+        turtle() {
+          this.init();
+          if (!this.ctx || this.muted) return;
+          const t = this.ctx.currentTime;
+          this.tone(390, 'sine', t, 0.12, 0.12, 210);
+          this.tone(260, 'sine', t + 0.14, 0.20, 0.13, 145);
+        },
+
+        upgrade() {
+          this.init();
+          if (!this.ctx || this.muted) return;
+          const t = this.ctx.currentTime;
+          [392, 493.88, 587.33, 783.99, 1046.5].forEach((f, i) => {
+            this.tone(f, 'triangle', t + i * 0.08, 0.34, 0.14);
+          });
+        },
+
+        victory() {
+          this.init();
+          if (!this.ctx || this.muted) return;
+          const t = this.ctx.currentTime;
+          const notes = [523.25, 659.25, 783.99, 1046.5, 783.99, 1046.5];
+          const dly = [0, 0.1, 0.2, 0.32, 0.48, 0.58];
+          notes.forEach((f, i) => this.tone(f, 'triangle', t + dly[i], 0.36, 0.15));
+        }
+      };
+
+      /* -----------------------------------------------------------------------
+         3. RUJUKAN DOM & KONTEKS KANVAS PENUH SKRIN
+         ----------------------------------------------------------------------- */
+      const canvas = document.getElementById('gameCanvas');
+      const ctx = canvas.getContext('2d');
+      let W = window.innerWidth;
+      let H = window.innerHeight;
+      let DPR = 1;
+
+      // Zon selamat menegak yang dikira dinamik supaya objek tidak bertindih dengan HUD/panel
+      const layout = {
+        safeTop: 155,
+        safeBottom: window.innerHeight - 20
+      };
+
+      const ui = {
+        layer: document.getElementById('uiLayer'),
+        menuOverlay: document.getElementById('menuOverlay'),
+        playerNameInput: document.getElementById('playerNameInput'),
+        nameError: document.getElementById('nameError'),
+        topHudContainer: document.getElementById('topHudContainer'),
+        topQuestionCard: document.getElementById('topQuestionCard'),
+        hudName: document.getElementById('hudName'),
+        hudWeaponIcon: document.getElementById('hudWeaponIcon'),
+        hudWeaponName: document.getElementById('hudWeaponName'),
+        hudDepth: document.getElementById('hudDepth'),
+        hudOxygen: document.getElementById('hudOxygen'),
+        hudScore: document.getElementById('hudScore'),
+        hudCombo: document.getElementById('hudCombo'),
+        stageLabel: document.getElementById('stageLabel'),
+        qCounter: document.getElementById('qCounter'),
+        qText: document.getElementById('qText'),
+        topTimerRow: document.getElementById('topTimerRow'),
+        topTimerFill: document.getElementById('topTimerFill'),
+        topTimerNum: document.getElementById('topTimerNum'),
+        floatingBanner: document.getElementById('floatingBanner'),
+        controlsHint: document.getElementById('controlsHint'),
+        bossBottomPanel: document.getElementById('bossBottomPanel'),
+        bossQCounter: document.getElementById('bossQCounter'),
+        bossQText: document.getElementById('bossQText'),
+        bossTimerFill: document.getElementById('bossTimerFill'),
+        bossTimerNum: document.getElementById('bossTimerNum'),
+        bossOptionsGrid: document.getElementById('bossOptionsGrid')
+      };
+
+      /* -----------------------------------------------------------------------
+         4. KEADAAN PERMAINAN & ENTITI LATAR LAUTAN HIDUP 60FPS
+         ----------------------------------------------------------------------- */
+      const game = {
+        mode: 'MENU', // MENU, STAGE1, STAGE2, STAGE3, VICTORY
+        stage: 1,
+        depthMode: 0, // 0=permukaan (15m), 1=arus dalam (220m), 2=jurang (950m)
+        playerName: '',
+        qIndex: 0,
+        oxygen: 2,
+        score: 0,
+        scoreAtStageStart: 0,
+        combo: 0,
+        maxCombo: 1,
+        totalAnswered: 0,
+        totalCorrect: 0,
+        bossHp: 100,
+        bossDisplayHp: 100,
+        timer: 20,
+        maxTimer: 20,
+        paused: false,
+        particles: [],
+        bannerTimeout: null
+      };
+
+      // Latar belakang lautan hidup sepenuh skrin
+      const ocean = {
+        bubbles: [],
+        fish: [],
+        jellies: [],
+        turtle: { x: -120, y: 160, vx: 0.55 },
+        kelp: [],
+        corals: []
+      };
+
+      // Entiti Tahap 1
+      const s1 = {
+        boatX: 0,
+        boatTargetX: 0,
+        jellies: [],
+        netAnim: null,
+        turtleAnim: null,
+        locked: false
+      };
+
+      // Entiti Tahap 2
+      const s2 = {
+        diver: { x: 120, y: 260, vx: 0, vy: 0, facing: 1, invuln: 0, thrust: 0 },
+        keys: {},
+        pointer: { active: false, x: 0, y: 0 },
+        fish: [],
+        predators: [],
+        clams: [],
+        worm: { x: 200, state: 'hidden', timer: 2.0, height: 0 },
+        locked: false
+      };
+
+      // Entiti Tahap 3
+      const s3 = {
+        bossShake: 0,
+        bossFlash: 0,
+        diverRecoil: 0,
+        projectile: null,
+        whale: null,
+        inkCloud: null,
+        locked: false
+      };
+
+      /* -----------------------------------------------------------------------
+         5. PENGURUSAN SAIZ PENUH SKRIN & ZON SELAMAT UI
+         ----------------------------------------------------------------------- */
+      function measureSafeZones() {
+        let topLimit = 20;
+        if (!ui.topHudContainer.classList.contains('hidden')) {
+          const rect = ui.topHudContainer.getBoundingClientRect();
+          topLimit = Math.ceil(rect.bottom + 8);
+        }
+        let bottomLimit = H - 20;
+        if (!ui.bossBottomPanel.classList.contains('hidden')) {
+          const rect = ui.bossBottomPanel.getBoundingClientRect();
+          bottomLimit = Math.floor(rect.top - 8);
+        }
+        layout.safeTop = topLimit;
+        layout.safeBottom = Math.max(topLimit + 130, bottomLimit);
+
+        // Laras kedudukan banner terapung tepat di bawah HUD atas
+        ui.floatingBanner.style.top = `${Math.min(H - 60, topLimit + 6)}px`;
+      }
+
+      function initOceanEntities() {
+        ocean.bubbles = [];
+        const bCount = Math.min(64, Math.max(28, Math.floor(W / 22)));
+        for (let i = 0; i < bCount; i++) {
+          ocean.bubbles.push({
+            x: Math.random() * W,
+            y: Math.random() * H,
+            r: 2 + Math.random() * 6.5,
+            vy: 0.35 + Math.random() * 0.95,
+            wobble: Math.random() * Math.PI * 2,
+            alpha: 0.14 + Math.random() * 0.32
+          });
+        }
+
+        ocean.fish = [];
+        const fCount = Math.min(16, Math.max(8, Math.floor(W / 100)));
+        for (let i = 0; i < fCount; i++) {
+          const dir = Math.random() > 0.5 ? 1 : -1;
+          ocean.fish.push({
+            x: Math.random() * W,
+            y: 80 + Math.random() * Math.max(120, H - 200),
+            vx: (0.4 + Math.random() * 0.65) * dir,
+            size: 8 + Math.random() * 11,
+            color: i % 3 === 0 ? '#ffd166' : '#75e6da',
+            phase: Math.random() * Math.PI * 2
+          });
+        }
+
+        ocean.jellies = [];
+        const jCount = Math.min(6, Math.max(3, Math.floor(W / 260)));
+        for (let i = 0; i < jCount; i++) {
+          ocean.jellies.push({
+            x: ((i + 0.5) / jCount) * W,
+            y: H * (0.25 + Math.random() * 0.45),
+            r: 14 + Math.random() * 11,
+            phase: Math.random() * Math.PI * 2,
+            color: i % 2 === 0 ? 'rgba(117, 230, 218, 0.22)' : 'rgba(255, 107, 107, 0.18)'
+          });
+        }
+
+        ocean.kelp = [];
+        const kCount = Math.max(14, Math.floor(W / 68));
+        for (let i = 0; i < kCount; i++) {
+          ocean.kelp.push({
+            x: (i / kCount) * W + Math.random() * 36,
+            h: 65 + Math.random() * 105,
+            segments: 6,
+            phase: Math.random() * Math.PI * 2,
+            color: i % 2 === 0 ? 'rgba(18, 132, 124, 0.36)' : 'rgba(10, 96, 114, 0.32)'
+          });
+        }
+
+        ocean.corals = [];
+        const cCount = Math.max(8, Math.floor(W / 145));
+        const coralColors = ['rgba(255, 107, 107, 0.32)', 'rgba(255, 209, 102, 0.28)', 'rgba(117, 230, 218, 0.26)'];
+        for (let i = 0; i < cCount; i++) {
+          ocean.corals.push({
+            x: (i + 0.3 + Math.random() * 0.4) * (W / cCount),
+            h: 28 + Math.random() * 34,
+            w: 24 + Math.random() * 28,
+            color: coralColors[i % coralColors.length]
+          });
+        }
+      }
+
+      function handleResize() {
+        DPR = Math.min(window.devicePixelRatio || 1, 2);
+        W = window.innerWidth;
+        H = window.innerHeight;
+        canvas.width = Math.floor(W * DPR);
+        canvas.height = Math.floor(H * DPR);
+        ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+
+        initOceanEntities();
+        measureSafeZones();
+
+        if (game.mode === 'STAGE1' && s1.jellies.length) {
+          layoutStage1Entities();
+        } else if (game.mode === 'STAGE2') {
+          layoutStage2Bounds();
+        }
+      }
+
+      /* -----------------------------------------------------------------------
+         6. UTILITI VISUAL, ZARAH, HUD & PAPAN PENDAHULU
+         ----------------------------------------------------------------------- */
+      function triggerShake() {
+        document.body.classList.remove('shake-active');
+        void document.body.offsetWidth;
+        document.body.classList.add('shake-active');
+      }
+
+      function showBanner(text, type, duration) {
+        if (game.bannerTimeout) clearTimeout(game.bannerTimeout);
+        ui.floatingBanner.textContent = text;
+        ui.floatingBanner.className = type || 'info';
+        ui.floatingBanner.classList.remove('hidden');
+        game.bannerTimeout = setTimeout(() => {
+          ui.floatingBanner.classList.add('hidden');
+        }, duration || 2200);
+      }
+
+      function getComboMultiplier() {
+        if (game.combo >= 4) return 3;
+        if (game.combo >= 2) return 2;
+        return 1;
+      }
+
+      function updateHUD() {
+        ui.hudName.textContent = game.playerName || 'Penyelam';
+        const info = {
+          1: { icon: '🕸️', name: 'Jaring', depth: '15m' },
+          2: { icon: '🔱', name: 'Spear', depth: '220m' },
+          3: { icon: '🚀', name: 'Bazooka', depth: '950m' }
+        }[game.stage] || { icon: '🕸️', name: 'Jaring', depth: '15m' };
+
+        ui.hudWeaponIcon.textContent = info.icon;
+        ui.hudWeaponName.textContent = info.name;
+        ui.hudDepth.textContent = info.depth;
+
+        ui.hudScore.textContent = game.score;
+        const mult = getComboMultiplier();
+        if (mult > game.maxCombo) game.maxCombo = mult;
+        ui.hudCombo.textContent = `x${mult}`;
+        ui.hudCombo.classList.toggle('hot', mult >= 2);
+
+        ui.hudOxygen.querySelectorAll('.o2-bubble').forEach((b, idx) => {
+          b.classList.toggle('lost', idx >= game.oxygen);
+        });
+      }
+
+      function updateTimerUI() {
+        const pct = Math.max(0, (game.timer / game.maxTimer) * 100);
+        const sec = `${Math.ceil(Math.max(0, game.timer))}s`;
+        const fillEl = game.stage === 3 ? ui.bossTimerFill : ui.topTimerFill;
+        const numEl = game.stage === 3 ? ui.bossTimerNum : ui.topTimerNum;
+
+        fillEl.style.width = `${pct}%`;
+        fillEl.classList.remove('warn', 'danger');
+        if (pct <= 30) fillEl.classList.add('danger');
+        else if (pct <= 55) fillEl.classList.add('warn');
+        numEl.textContent = sec;
+      }
+
+      function spawnParticles(x, y, color, count) {
+        for (let i = 0; i < (count || 26); i++) {
+          const ang = Math.random() * Math.PI * 2;
+          const spd = 1.6 + Math.random() * 5.2;
+          game.particles.push({
+            x, y,
+            vx: Math.cos(ang) * spd,
+            vy: Math.sin(ang) * spd - 0.9,
+            r: 2.5 + Math.random() * 5,
+            color: color || (Math.random() > 0.45 ? '#ffd166' : '#75e6da'),
+            life: 0.55 + Math.random() * 0.5
+          });
+        }
+      }
+
+      function updateAndDrawParticles(dt) {
+        for (let i = game.particles.length - 1; i >= 0; i--) {
+          const p = game.particles[i];
+          p.x += p.vx * (dt * 60);
+          p.y += p.vy * (dt * 60);
+          p.vy -= 0.032 * (dt * 60);
+          p.life -= dt;
+          if (p.life <= 0) {
+            game.particles.splice(i, 1);
+            continue;
+          }
+          ctx.save();
+          ctx.globalAlpha = Math.min(1, p.life * 1.4);
+          ctx.fillStyle = p.color;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+      }
+
+      function roundRect(c, x, y, w, h, r) {
+        const rad = Math.min(r, w / 2, h / 2);
+        c.beginPath();
+        c.moveTo(x + rad, y);
+        c.arcTo(x + w, y, x + w, y + h, rad);
+        c.arcTo(x + w, y + h, x, y + h, rad);
+        c.arcTo(x, y + h, x, y, rad);
+        c.arcTo(x, y, x + w, y, rad);
+        c.closePath();
+      }
+
+      function drawTextPill(c, x, y, text, opts) {
+        const fontSize = opts.fontSize || 13;
+        const maxWidth = opts.maxWidth || 185;
+        const padX = opts.padX || 12;
+        const padY = opts.padY || 7;
+        c.font = `600 ${fontSize}px Poppins, sans-serif`;
+
+        const words = text.split(' ');
+        const lines = [];
+        let cur = '';
+        for (let i = 0; i < words.length; i++) {
+          const test = cur ? `${cur} ${words[i]}` : words[i];
+          if (c.measureText(test).width > maxWidth - padX * 2 && cur) {
+            lines.push(cur);
+            cur = words[i];
+          } else {
+            cur = test;
+          }
+        }
+        if (cur) lines.push(cur);
+
+        let maxLineW = 0;
+        lines.forEach((l) => { maxLineW = Math.max(maxLineW, c.measureText(l).width); });
+        const boxW = Math.min(maxWidth, maxLineW + padX * 2);
+        const lineH = fontSize * 1.3;
+        const boxH = lines.length * lineH + padY * 2;
+
+        const cx = Math.max(boxW / 2 + 10, Math.min(W - boxW / 2 - 10, x));
+        const cy = Math.max(layout.safeTop + boxH / 2 + 4, Math.min(H - boxH / 2 - 10, y));
+        const left = cx - boxW / 2;
+        const top = cy - boxH / 2;
+
+        c.save();
+        c.fillStyle = opts.bg || 'rgba(2, 24, 48, 0.86)';
+        c.strokeStyle = opts.border || 'rgba(117, 230, 218, 0.7)';
+        c.lineWidth = 1.6;
+        roundRect(c, left, top, boxW, boxH, 11);
+        c.fill();
+        c.stroke();
+
+        c.fillStyle = opts.color || '#ffffff';
+        c.textAlign = 'center';
+        c.textBaseline = 'middle';
+        lines.forEach((l, idx) => {
+          c.fillText(l, cx, top + padY + lineH * (idx + 0.5));
+        });
+        c.restore();
+
+        return { left, top, width: boxW, height: boxH, cx, cy };
+      }
+
+      function escapeHtml(str) {
+        return String(str).replace(/[&<>"']/g, (m) => ({
+          '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+        }[m]));
+      }
+
+      function openModal(id) {
+        document.getElementById(id).classList.remove('hidden');
+      }
+      function closeModal(id) {
+        document.getElementById(id).classList.add('hidden');
+      }
+
+      /* -----------------------------------------------------------------------
+         7. PAPAN PENDAHULU (LOCALSTORAGE)
+         ----------------------------------------------------------------------- */
+      function loadLeaderboard() {
+        try {
+          const raw = localStorage.getItem(LEADERBOARD_KEY);
+          const arr = raw ? JSON.parse(raw) : [];
+          return Array.isArray(arr) ? arr : [];
+        } catch (e) {
+          return [];
+        }
+      }
+
+      function saveLeaderboardEntry(entry) {
+        try {
+          const list = loadLeaderboard();
+          list.push(entry);
+          list.sort((a, b) => b.score - a.score);
+          localStorage.setItem(LEADERBOARD_KEY, JSON.stringify(list.slice(0, 15)));
+        } catch (e) {}
+      }
+
+      function renderLeaderboard() {
+        const box = document.getElementById('leaderboardContent');
+        const list = loadLeaderboard();
+        if (!list.length) {
+          box.innerHTML = `<div class="lb-empty">Belum ada penyelam di papan pendahulu. Tamatkan kesemua 3 tahap untuk mengukir nama anda di sini!</div>`;
+          return;
+        }
+        let html = `
+          <table class="lb-table">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Nama Penyelam</th>
+                <th>Markah</th>
+                <th>Lencana</th>
+              </tr>
+            </thead>
+            <tbody>
+        `;
+        list.forEach((item, idx) => {
+          const rank = idx === 0 ? '🥇' : idx === 1 ? '🥈' : idx === 2 ? '🥉' : `${idx + 1}`;
+          html += `
+            <tr>
+              <td>${rank}</td>
+              <td>${escapeHtml(item.name)}</td>
+              <td style="color:var(--coral-gold); font-weight:700;">${item.score}</td>
+              <td>${escapeHtml(item.badge)}</td>
+            </tr>
+          `;
+        });
+        html += '</tbody></table>';
+        box.innerHTML = html;
+      }
+
+      /* -----------------------------------------------------------------------
+         8. LUKISAN LATAR LAUTAN HIDUP 60FPS (PENUH SKRIN 100vw x 100dvh)
+         ----------------------------------------------------------------------- */
+      function drawLivingOcean(timeSec) {
+        // Gradien lautan berubah semakin gelap mengikut kedalaman tahap
+        const grad = ctx.createLinearGradient(0, 0, 0, H);
+        if (game.depthMode === 0) {
+          grad.addColorStop(0, '#189ab4');
+          grad.addColorStop(0.45, '#05445e');
+          grad.addColorStop(1, '#021b38');
+        } else if (game.depthMode === 1) {
+          grad.addColorStop(0, '#095a78');
+          grad.addColorStop(0.5, '#04304b');
+          grad.addColorStop(1, '#011329');
+        } else {
+          grad.addColorStop(0, '#042542');
+          grad.addColorStop(0.55, '#02142b');
+          grad.addColorStop(1, '#010815');
+        }
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, W, H);
+
+        // Cahaya matahari beralun (God Rays) merentasi seluruh lebar skrin
+        ctx.save();
+        const rayAlpha = game.depthMode === 2 ? 0.04 : (game.depthMode === 1 ? 0.075 : 0.11);
+        const rayCount = Math.max(5, Math.floor(W / 240));
+        for (let i = 0; i < rayCount; i++) {
+          const bx = (W / rayCount) * i + Math.sin(timeSec * 0.42 + i * 1.4) * 55;
+          const rw = 75 + (i % 2) * 55;
+          const rg = ctx.createLinearGradient(bx, 0, bx + 140, H * 0.88);
+          rg.addColorStop(0, `rgba(117, 230, 218, ${rayAlpha})`);
+          rg.addColorStop(1, 'rgba(117, 230, 218, 0)');
+          ctx.fillStyle = rg;
+          ctx.beginPath();
+          ctx.moveTo(bx, 0);
+          ctx.lineTo(bx + rw, 0);
+          ctx.lineTo(bx + rw + 190, H * 0.92);
+          ctx.lineTo(bx + 60, H * 0.92);
+          ctx.closePath();
+          ctx.fill();
+        }
+        ctx.restore();
+
+        // Obor-obor latar belakang (lembut, jauh di belakang)
+        ocean.jellies.forEach((j) => {
+          const jx = j.x + Math.cos(timeSec * 0.35 + j.phase) * 18;
+          const jy = j.y + Math.sin(timeSec * 1.0 + j.phase) * 20;
+          ctx.save();
+          ctx.translate(jx, jy);
+          ctx.fillStyle = j.color;
+          ctx.beginPath();
+          ctx.arc(0, 0, j.r, Math.PI, 0);
+          ctx.closePath();
+          ctx.fill();
+          ctx.strokeStyle = j.color;
+          ctx.lineWidth = 1.6;
+          for (let t = -1; t <= 1; t++) {
+            ctx.beginPath();
+            ctx.moveTo(t * j.r * 0.45, 0);
+            ctx.quadraticCurveTo(
+              t * j.r * 0.45 + Math.sin(timeSec * 2 + t + j.phase) * 8,
+              j.r * 0.95,
+              t * j.r * 0.45,
+              j.r * 1.8
+            );
+            ctx.stroke();
+          }
+          ctx.restore();
+        });
+
+        // Penyu latar belakang berenang tenang melintasi seluruh skrin
+        const tu = ocean.turtle;
+        tu.x += tu.vx;
+        if (tu.x > W + 110) {
+          tu.x = -110;
+          tu.y = Math.max(100, H * (0.18 + Math.random() * 0.48));
+        }
+        const tuy = tu.y + Math.sin(timeSec * 1.3) * 12;
+        ctx.save();
+        ctx.translate(tu.x, tuy);
+        ctx.globalAlpha = game.depthMode === 2 ? 0.12 : 0.22;
+        ctx.fillStyle = '#75e6da';
+        const flap = Math.sin(timeSec * 3.2) * 0.35;
+        ctx.save();
+        ctx.rotate(flap);
+        ctx.beginPath();
+        ctx.ellipse(4, 15, 15, 5.5, 0.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+        ctx.beginPath();
+        ctx.ellipse(0, 0, 24, 14, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.beginPath();
+        ctx.arc(26, -2, 7.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+
+        // Ikan-ikan latar belakang berenang melintasi seluruh skrin
+        ocean.fish.forEach((f) => {
+          f.x += f.vx;
+          if (f.vx > 0 && f.x > W + 45) f.x = -45;
+          if (f.vx < 0 && f.x < -45) f.x = W + 45;
+          const fy = f.y + Math.sin(timeSec * 1.9 + f.phase) * 7;
+          ctx.save();
+          ctx.translate(f.x, fy);
+          if (f.vx < 0) ctx.scale(-1, 1);
+          ctx.globalAlpha = game.depthMode === 2 ? 0.15 : 0.24;
+          ctx.fillStyle = f.color;
+          ctx.beginPath();
+          ctx.ellipse(0, 0, f.size, f.size * 0.5, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.beginPath();
+          ctx.moveTo(-f.size * 0.85, 0);
+          ctx.lineTo(-f.size * 1.55, -f.size * 0.48);
+          ctx.lineTo(-f.size * 1.55, f.size * 0.48);
+          ctx.closePath();
+          ctx.fill();
+          ctx.restore();
+        });
+
+        // Batu karang di sepanjang dasar penuh skrin
+        ocean.corals.forEach((c) => {
+          ctx.save();
+          ctx.fillStyle = c.color;
+          ctx.beginPath();
+          ctx.arc(c.x, H + 6, c.w * 0.6, Math.PI, 0);
+          ctx.arc(c.x - c.w * 0.42, H + 4, c.w * 0.36, Math.PI, 0);
+          ctx.arc(c.x + c.w * 0.42, H + 4, c.w * 0.4, Math.PI, 0);
+          ctx.fill();
+          ctx.restore();
+        });
+
+        // Rumpai laut melambai sepanjang dasar penuh skrin
+        ocean.kelp.forEach((k) => {
+          ctx.save();
+          ctx.strokeStyle = k.color;
+          ctx.lineWidth = 8;
+          ctx.lineCap = 'round';
+          ctx.beginPath();
+          ctx.moveTo(k.x, H + 10);
+          const segH = k.h / k.segments;
+          for (let s = 1; s <= k.segments; s++) {
+            const sway = Math.sin(timeSec * 1.65 + k.phase + s * 0.48) * (s * 4.5);
+            ctx.lineTo(k.x + sway, H - s * segH);
+          }
+          ctx.stroke();
+          ctx.restore();
+        });
+
+        // Buih udara pelbagai saiz naik berterusan
+        ocean.bubbles.forEach((b) => {
+          b.y -= b.vy;
+          if (b.y < -15) {
+            b.y = H + 15;
+            b.x = Math.random() * W;
+          }
+          const bx = b.x + Math.sin(timeSec * 1.7 + b.wobble) * 9;
+          ctx.save();
+          ctx.beginPath();
+          ctx.arc(bx, b.y, b.r, 0, Math.PI * 2);
+          ctx.strokeStyle = `rgba(185, 250, 246, ${b.alpha})`;
+          ctx.lineWidth = 1.25;
+          ctx.stroke();
+          ctx.fillStyle = `rgba(255, 255, 255, ${b.alpha * 0.45})`;
+          ctx.beginPath();
+          ctx.arc(bx - b.r * 0.3, b.y - b.r * 0.3, b.r * 0.28, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        });
+      }
+
+      /* -----------------------------------------------------------------------
+         9. ALIRAN PERMAINAN & MODAL PENDIDIKAN / NAIK TARAF / SIJIL
+         ----------------------------------------------------------------------- */
+      function startExpedition() {
+        const name = ui.playerNameInput.value.trim();
+        if (!name) {
+          ui.nameError.textContent = 'Sila masukkan nama penyelam anda terlebih dahulu!';
+          Sound.wrong();
+          ui.playerNameInput.focus();
+          return;
+        }
+        ui.nameError.textContent = '';
+        Sound.init();
+        Sound.click();
+
+        game.playerName = name;
+        game.score = 0;
+        game.scoreAtStageStart = 0;
+        game.combo = 0;
+        game.maxCombo = 1;
+        game.totalAnswered = 0;
+        game.totalCorrect = 0;
+
+        ui.menuOverlay.classList.add('hidden');
+        ui.topHudContainer.classList.remove('hidden');
+
+        startStage1();
+      }
+
+      function returnToMenu() {
+        game.mode = 'MENU';
+        game.depthMode = 0;
+        game.paused = false;
+        ui.topHudContainer.classList.add('hidden');
+        ui.bossBottomPanel.classList.add('hidden');
+        ui.controlsHint.classList.add('hidden');
+        ui.floatingBanner.classList.add('hidden');
+        ui.menuOverlay.classList.remove('hidden');
+      }
+
+      function showFeedbackModal(isOk, heading, sub, answerText, explain, btnLabel, onNext) {
+        game.paused = true;
+        const pill = document.getElementById('fbPill');
+        pill.className = `fb-pill ${isOk ? 'ok' : 'bad'}`;
+        pill.textContent = isOk ? '✅ Jawapan Tepat!' : '💡 Ulasan Pendidikan';
+        document.getElementById('fbHeading').textContent = heading;
+        document.getElementById('fbSub').textContent = sub || '';
+        document.getElementById('fbAnswer').textContent = answerText;
+        document.getElementById('fbExplain').textContent = explain;
+
+        const btn = document.getElementById('fbNextBtn');
+        btn.textContent = btnLabel || 'Teruskan ➔';
+        btn.onclick = () => {
+          Sound.click();
+          closeModal('feedbackModal');
+          game.paused = false;
+          if (onNext) onNext();
+        };
+        openModal('feedbackModal');
+      }
+
+      function showUpgradeCinematic(weapon, onContinue) {
+        game.paused = true;
+        Sound.upgrade();
+        const titleEl = document.getElementById('upgradeTitle');
+        const coreEl = document.getElementById('upgradeCore');
+        const descEl = document.getElementById('upgradeDesc');
+
+        if (weapon === 'SPEAR') {
+          titleEl.textContent = 'SPEAR (LEMBING) DIBUKA!';
+          coreEl.innerHTML = `
+            <svg width="82" height="82" viewBox="0 0 64 64" fill="none">
+              <line x1="10" y1="54" x2="48" y2="16" stroke="#ffd166" stroke-width="5.2" stroke-linecap="round"/>
+              <path d="M55 9L38 14L50 26L55 9Z" fill="#75e6da" stroke="#ffffff" stroke-width="2"/>
+              <path d="M40 24L31 21M40 24L43 33" stroke="#75e6da" stroke-width="2.6" stroke-linecap="round"/>
+            </svg>`;
+          descEl.textContent = 'Tahniah! Anda berjaya menyelamatkan semua obor-obor di Zon Permukaan. Kini anda menerima SPEAR untuk menyelam ke Zon Arus Laut Dalam (220m)!';
+        } else {
+          titleEl.textContent = 'BAZOOKA LAUT DALAM DIBUKA!';
+          coreEl.innerHTML = `
+            <svg width="86" height="86" viewBox="0 0 64 64" fill="none">
+              <rect x="8" y="23" width="38" height="18" rx="6" fill="#189ab4" stroke="#75e6da" stroke-width="2.5"/>
+              <rect x="44" y="20" width="11" height="24" rx="3" fill="#ffd166"/>
+              <rect x="20" y="41" width="8" height="11" rx="2" fill="#ff6b6b"/>
+              <circle cx="27" cy="32" r="4.5" fill="#ffd166"/>
+              <path d="M55 32H62M57 25L62 22M57 39L62 42" stroke="#75e6da" stroke-width="2.5" stroke-linecap="round"/>
+            </svg>`;
+          descEl.textContent = 'Hebat! Anda telah menguasai kesemua 4 jenis imbuhan di Arus Laut Dalam. Kini anda dipersenjatai BAZOOKA untuk berdepan Raksasa Sotong Gergasi di Zon Jurang (950m)!';
+        }
+
+        const btn = document.getElementById('upgradeContinueBtn');
+        btn.onclick = () => {
+          Sound.click();
+          closeModal('upgradeModal');
+          game.paused = false;
+          if (onContinue) onContinue();
+        };
+        openModal('upgradeModal');
+      }
+
+      function showFailModal(opts) {
+        game.paused = true;
+        document.getElementById('failIcon').textContent = opts.icon || '⚠️';
+        document.getElementById('failTitle').textContent = opts.title;
+        document.getElementById('failMessage').textContent = opts.message;
+
+        const eduBox = document.getElementById('failEduBox');
+        if (opts.answer) {
+          eduBox.classList.remove('hidden');
+          document.getElementById('failAnswer').textContent = opts.answer;
+          document.getElementById('failExplain').textContent = opts.explain || '';
+        } else {
+          eduBox.classList.add('hidden');
+        }
+
+        const retryBtn = document.getElementById('retryStageBtn');
+        retryBtn.textContent = opts.retryLabel || '🔄 Cuba Semula';
+        retryBtn.onclick = () => {
+          Sound.click();
+          closeModal('failModal');
+          game.paused = false;
+          if (opts.onRetry) opts.onRetry();
+        };
+        openModal('failModal');
+      }
+
+      function showVictoryScreen() {
+        game.mode = 'VICTORY';
+        game.paused = true;
+        Sound.victory();
+
+        let badgeIcon = '🧭';
+        let badgeTitle = 'Pengembara Terumbu';
+        if (game.score >= 2600) {
+          badgeIcon = '👑';
+          badgeTitle = 'Kapten Lautan';
+        } else if (game.score >= 1750) {
+          badgeIcon = '🔱';
+          badgeTitle = 'Penyelam Handal';
+        }
+
+        const acc = game.totalAnswered > 0
+          ? Math.round((game.totalCorrect / game.totalAnswered) * 100)
+          : 100;
+
+        document.getElementById('certIcon').textContent = badgeIcon;
+        document.getElementById('certRank').textContent = badgeTitle;
+        document.getElementById('certName').textContent = game.playerName;
+        document.getElementById('certScore').textContent = game.score;
+        document.getElementById('certCombo').textContent = `x${game.maxCombo}`;
+        document.getElementById('certAcc').textContent = `${acc}%`;
+
+        saveLeaderboardEntry({
+          name: game.playerName,
+          score: game.score,
+          badge: `${badgeIcon} ${badgeTitle}`,
+          date: new Date().toISOString()
+        });
+
+        openModal('victoryModal');
+      }
+
+      /* -----------------------------------------------------------------------
+         10. TAHAP 1: ZON PERMUKAAN LAUT — TANGKAP OBOR-OBOR PENUH SKRIN
+         ----------------------------------------------------------------------- */
+      function startStage1() {
+        game.stage = 1;
+        game.mode = 'STAGE1';
+        game.depthMode = 0;
+        game.qIndex = 0;
+        game.scoreAtStageStart = game.score;
+        game.paused = false;
+
+        ui.topQuestionCard.classList.remove('hidden');
+        ui.topTimerRow.classList.remove('hidden');
+        ui.bossBottomPanel.classList.add('hidden');
+        ui.controlsHint.classList.add('hidden');
+
+        s1.boatX = W * 0.5;
+        s1.boatTargetX = W * 0.5;
+        loadStage1Question();
+      }
+
+      function getStage1WaterY() {
+        return Math.max(layout.safeTop + 56, Math.min(H * 0.38, layout.safeTop + (H - layout.safeTop) * 0.22));
+      }
+
+      function loadStage1Question() {
+        const qObj = STAGE1_QUESTIONS[game.qIndex];
+        game.oxygen = 2;
+        game.maxTimer = 20;
+        game.timer = 20;
+        s1.locked = false;
+        s1.netAnim = null;
+        s1.turtleAnim = null;
+
+        ui.stageLabel.textContent = 'TAHAP 1: ZON PERMUKAAN LAUT — TANGKAP OBOR-OBOR';
+        ui.qCounter.textContent = `Soalan ${game.qIndex + 1} / ${STAGE1_QUESTIONS.length}`;
+        ui.qText.innerHTML = qObj.q;
+
+        // Ukur semula zon selamat selepas teks soalan dikemas kini
+        requestAnimationFrame(() => {
+          measureSafeZones();
+          layoutStage1Entities();
+        });
+
+        const colors = [
+          { body: '#75e6da', glow: 'rgba(117, 230, 218, 0.52)' },
+          { body: '#ffd166', glow: 'rgba(255, 209, 102, 0.52)' },
+          { body: '#ff8fab', glow: 'rgba(255, 143, 171, 0.52)' },
+          { body: '#90d5ff', glow: 'rgba(144, 213, 255, 0.52)' }
+        ];
+        const letters = ['A', 'B', 'C', 'D'];
+        s1.jellies = qObj.options.map((opt, idx) => ({
+          idx,
+          letter: letters[idx],
+          text: `${letters[idx]}. ${opt}`,
+          isCorrect: idx === qObj.correct,
+          color: colors[idx],
+          baseX: 0,
+          baseY: 0,
+          x: 0,
+          y: 0,
+          phase: idx * 1.55 + Math.random(),
+          eliminated: false,
+          caught: false,
+          hitBox: null
+        }));
+
+        measureSafeZones();
+        layoutStage1Entities();
+        updateHUD();
+        updateTimerUI();
+        showBanner('🕸️ Klik / ketik obor-obor jawapan betul sebelum masa tamat!', 'info', 2300);
+      }
+
+      function layoutStage1Entities() {
+        const waterY = getStage1WaterY();
+        const seaTop = waterY + 42;
+        const seaH = Math.max(160, H - seaTop - 40);
+
+        // Pada skrin lebar (desktop/landskap), sebarkan luas 4 kolum atau 2x2 meluas penuh skrin
+        if (W >= 880 && seaH >= 170) {
+          const xs = [W * 0.16, W * 0.39, W * 0.61, W * 0.84];
+          const ys = [seaTop + seaH * 0.28, seaTop + seaH * 0.62, seaTop + seaH * 0.28, seaTop + seaH * 0.62];
+          s1.jellies.forEach((j, idx) => {
+            j.baseX = xs[idx];
+            j.baseY = ys[idx];
+            j.x = j.baseX;
+            j.y = j.baseY;
+          });
+        } else {
+          const cols = [W * 0.26, W * 0.74];
+          const rows = [seaTop + seaH * 0.22, seaTop + seaH * 0.68];
+          s1.jellies.forEach((j, idx) => {
+            j.baseX = cols[idx % 2];
+            j.baseY = rows[Math.floor(idx / 2)];
+            j.x = j.baseX;
+            j.y = j.baseY;
+          });
+        }
+      }
+
+      function handleStage1Tap(px, py) {
+        if (game.mode !== 'STAGE1' || game.paused || s1.locked) return;
+        s1.boatTargetX = Math.max(70, Math.min(W - 70, px));
+
+        let hit = null;
+        for (let i = 0; i < s1.jellies.length; i++) {
+          const j = s1.jellies[i];
+          if (j.eliminated || j.caught) continue;
+          const dist = Math.hypot(px - j.x, py - j.y);
+          let inPill = false;
+          if (j.hitBox) {
+            inPill = px >= j.hitBox.left - 10 && px <= j.hitBox.left + j.hitBox.width + 10 &&
+                     py >= j.hitBox.top - 10 && py <= j.hitBox.top + j.hitBox.height + 10;
+          }
+          if (dist <= 40 || inPill) {
+            hit = j;
+            break;
+          }
+        }
+        if (!hit) return;
+
+        Sound.net();
+        s1.boatTargetX = Math.max(70, Math.min(W - 70, hit.x));
+        s1.netAnim = {
+          startX: s1.boatX,
+          startY: getStage1WaterY() - 24,
+          targetX: hit.x,
+          targetY: hit.y,
+          t: 0,
+          duration: 0.36,
+          jelly: hit
+        };
+        s1.locked = true;
+      }
+
+      function resolveStage1Catch(jelly) {
+        const qObj = STAGE1_QUESTIONS[game.qIndex];
+        game.totalAnswered++;
+
+        if (jelly.isCorrect) {
+          jelly.caught = true;
+          game.totalCorrect++;
+          game.combo++;
+          const mult = getComboMultiplier();
+          const gained = (100 + Math.ceil(game.timer) * 4) * mult;
+          game.score += gained;
+          spawnParticles(jelly.x, jelly.y, '#ffd166', 32);
+          Sound.correct();
+          updateHUD();
+
+          const isLast = game.qIndex >= STAGE1_QUESTIONS.length - 1;
+          setTimeout(() => {
+            showFeedbackModal(
+              true,
+              'Obor-Obor Berjaya Ditangkap!',
+              `+${gained} markah (Kombo x${mult})`,
+              qObj.options[qObj.correct],
+              qObj.explain,
+              isLast ? 'Naik Taraf Senjata ⚡' : 'Soalan Seterusnya ➔',
+              () => {
+                if (isLast) {
+                  showUpgradeCinematic('SPEAR', () => {
+                    openModal('briefing2Modal');
+                  });
+                } else {
+                  game.qIndex++;
+                  loadStage1Question();
+                }
+              }
+            );
+          }, 280);
+        } else {
+          jelly.eliminated = true;
+          game.oxygen = Math.max(0, game.oxygen - 1);
+          game.combo = 0;
+          triggerShake();
+          Sound.wrong();
+          spawnParticles(jelly.x, jelly.y, '#ff6b6b', 18);
+          updateHUD();
+
+          if (game.oxygen <= 0) {
+            triggerStage1Turtle('Nyawa oksigen (2/2) telah habis!');
+          } else {
+            showBanner('❌ Kurang tepat! Oksigen tinggal 1/2 — cuba obor-obor lain!', 'warn', 2000);
+            s1.locked = false;
+          }
+        }
+      }
+
+      function triggerStage1Turtle(reason) {
+        s1.locked = true;
+        const target = s1.jellies.find((j) => j.isCorrect) || s1.jellies[0];
+        Sound.turtle();
+        showBanner('🐢 PENYU GERGASI muncul memakan obor-obor!', 'warn', 2400);
+        s1.turtleAnim = {
+          x: -95,
+          y: target.y,
+          target,
+          ate: false,
+          timer: 0,
+          reason
+        };
+      }
+
+      function updateStage1(dt, timeSec) {
+        // Pergerakan lancar bot mengikut kursor/sentuhan di sepanjang permukaan air penuh skrin
+        s1.boatX += (s1.boatTargetX - s1.boatX) * Math.min(1, dt * 6.5);
+
+        if (!game.paused && !s1.turtleAnim && !s1.locked) {
+          game.timer -= dt;
+          updateTimerUI();
+          if (game.timer <= 0) {
+            game.timer = 0;
+            updateTimerUI();
+            triggerStage1Turtle('Masa telah tamat sebelum obor-obor sempat ditangkap!');
+          }
+        }
+
+        const ampX = Math.min(28, W * 0.028);
+        const ampY = Math.min(14, H * 0.022);
+        s1.jellies.forEach((j) => {
+          if (j.caught) return;
+          j.x = j.baseX + Math.sin(timeSec * 1.1 + j.phase) * ampX;
+          j.y = j.baseY + Math.cos(timeSec * 1.55 + j.phase) * ampY;
+        });
+
+        if (s1.netAnim) {
+          s1.netAnim.t += dt;
+          if (s1.netAnim.t >= s1.netAnim.duration) {
+            const j = s1.netAnim.jelly;
+            s1.netAnim = null;
+            resolveStage1Catch(j);
+          }
+        }
+
+        if (s1.turtleAnim) {
+          const ta = s1.turtleAnim;
+          ta.timer += dt;
+          if (!ta.ate) {
+            const dx = ta.target.x - ta.x;
+            const dy = ta.target.y - ta.y;
+            const dist = Math.hypot(dx, dy);
+            const spd = Math.max(300, W * 0.58);
+            if (dist < 26) {
+              ta.ate = true;
+              ta.target.caught = true;
+              spawnParticles(ta.target.x, ta.target.y, '#75e6da', 24);
+              Sound.turtle();
+            } else {
+              ta.x += (dx / dist) * spd * dt;
+              ta.y += (dy / dist) * spd * dt;
+            }
+          } else {
+            ta.x += Math.max(320, W * 0.62) * dt;
+            if (ta.x > W + 110 || ta.timer > 2.3) {
+              const qObj = STAGE1_QUESTIONS[game.qIndex];
+              const reason = ta.reason;
+              s1.turtleAnim = null;
+              showFailModal({
+                icon: '🐢',
+                title: 'Obor-Obor Dimakan Penyu!',
+                message: `${reason} Selamatkan kesemua 5 obor-obor untuk membuka senjata SPEAR dan mara ke Tahap 2.`,
+                answer: qObj.options[qObj.correct],
+                explain: qObj.explain,
+                retryLabel: '🔄 Cuba Semula Tahap 1',
+                onRetry: () => {
+                  game.score = game.scoreAtStageStart;
+                  game.combo = 0;
+                  startStage1();
+                }
+              });
+            }
+          }
+        }
+      }
+
+      function drawStage1(timeSec) {
+        const waterY = getStage1WaterY();
+
+        // Langit lautan penuh lebar di atas garisan air
+        const skyGrad = ctx.createLinearGradient(0, 0, 0, waterY);
+        skyGrad.addColorStop(0, '#042a47');
+        skyGrad.addColorStop(0.55, '#0b5c7d');
+        skyGrad.addColorStop(1, '#22a6bd');
+        ctx.fillStyle = skyGrad;
+        ctx.fillRect(0, 0, W, waterY);
+
+        // Cahaya ufuk lembut
+        const sunGrad = ctx.createRadialGradient(W * 0.5, waterY, 10, W * 0.5, waterY, W * 0.45);
+        sunGrad.addColorStop(0, 'rgba(255, 224, 140, 0.35)');
+        sunGrad.addColorStop(1, 'rgba(255, 224, 140, 0)');
+        ctx.fillStyle = sunGrad;
+        ctx.fillRect(0, 0, W, waterY);
+
+        // Ombak belakang merentasi 100% lebar skrin
+        ctx.beginPath();
+        ctx.moveTo(0, waterY);
+        for (let x = 0; x <= W; x += 24) {
+          ctx.lineTo(x, waterY + Math.sin(x * 0.02 + timeSec * 2.2) * 5);
+        }
+        ctx.lineTo(W, waterY + 26);
+        ctx.lineTo(0, waterY + 26);
+        ctx.closePath();
+        ctx.fillStyle = 'rgba(117, 230, 218, 0.28)';
+        ctx.fill();
+
+        // Bot & Penyelam bersenjatakan JARING
+        const bx = s1.boatX;
+        const by = waterY + Math.sin(bx * 0.02 + timeSec * 2.4) * 4;
+        const tilt = Math.cos(bx * 0.02 + timeSec * 2.2) * 0.04;
+
+        ctx.save();
+        ctx.translate(bx, by);
+        ctx.rotate(tilt);
+
+        // Badan bot ekspedisi
+        ctx.fillStyle = '#f2fbff';
+        ctx.beginPath();
+        ctx.moveTo(-62, -9);
+        ctx.lineTo(62, -9);
+        ctx.lineTo(46, 13);
+        ctx.lineTo(-48, 13);
+        ctx.closePath();
+        ctx.fill();
+        ctx.fillStyle = '#ff6b6b';
+        ctx.fillRect(-52, -4, 104, 6);
+        ctx.fillStyle = '#189ab4';
+        ctx.fillRect(-36, -15, 24, 6);
+
+        // Penyelam di atas bot
+        ctx.fillStyle = '#07243f';
+        ctx.fillRect(-11, -38, 22, 29);
+        ctx.fillStyle = '#75e6da';
+        ctx.fillRect(-6, -33, 12, 16);
+        ctx.fillStyle = '#f2c6a0';
+        ctx.beginPath();
+        ctx.arc(0, -49, 12, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#75e6da';
+        roundRect(ctx, -9, -53, 18, 7.5, 3);
+        ctx.fill();
+
+        // Jaring di tangan penyelam
+        if (!s1.netAnim) {
+          ctx.strokeStyle = '#ffd166';
+          ctx.lineWidth = 3.2;
+          ctx.beginPath();
+          ctx.moveTo(11, -26);
+          ctx.lineTo(42, -48);
+          ctx.stroke();
+          ctx.strokeStyle = '#75e6da';
+          ctx.fillStyle = 'rgba(117, 230, 218, 0.2)';
+          ctx.lineWidth = 2.2;
+          ctx.beginPath();
+          ctx.ellipse(51, -54, 12, 16, 0.6, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+        }
+        ctx.restore();
+
+        // Garis kilauan permukaan air hadapan
+        ctx.strokeStyle = 'rgba(205, 255, 252, 0.78)';
+        ctx.lineWidth = 2.4;
+        ctx.beginPath();
+        for (let x = 0; x <= W; x += 20) {
+          const wy = waterY + 3 + Math.sin(x * 0.025 + timeSec * 2.8) * 4.5;
+          if (x === 0) ctx.moveTo(x, wy);
+          else ctx.lineTo(x, wy);
+        }
+        ctx.stroke();
+
+        // Obor-obor pilihan jawapan tersebar luas di seluruh lautan
+        const maxPillW = W >= 880 ? Math.min(245, W * 0.22) : Math.min(250, W * 0.45);
+        const fontSz = W < 440 ? 11.2 : 13;
+
+        s1.jellies.forEach((j) => {
+          if (j.caught) return;
+          ctx.save();
+          if (j.eliminated) ctx.globalAlpha = 0.26;
+
+          const grd = ctx.createRadialGradient(j.x, j.y, 4, j.x, j.y, 42);
+          grd.addColorStop(0, j.color.glow);
+          grd.addColorStop(1, 'rgba(0,0,0,0)');
+          ctx.fillStyle = grd;
+          ctx.beginPath();
+          ctx.arc(j.x, j.y, 42, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Sesungut beralun
+          ctx.strokeStyle = j.color.body;
+          ctx.lineWidth = 2.2;
+          for (let t = -2; t <= 2; t++) {
+            ctx.beginPath();
+            ctx.moveTo(j.x + t * 6.5, j.y + 2);
+            ctx.quadraticCurveTo(
+              j.x + t * 6.5 + Math.sin(timeSec * 4 + t + j.phase) * 7,
+              j.y + 20,
+              j.x + t * 5.5,
+              j.y + 34
+            );
+            ctx.stroke();
+          }
+
+          // Kubah obor-obor
+          ctx.fillStyle = j.color.body;
+          ctx.beginPath();
+          ctx.arc(j.x, j.y + 2, 23, Math.PI, 0);
+          ctx.closePath();
+          ctx.fill();
+
+          ctx.fillStyle = '#031e38';
+          ctx.font = '800 13px Poppins, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(j.letter, j.x, j.y - 7);
+          ctx.restore();
+
+          j.hitBox = drawTextPill(ctx, j.x, j.y + 42, j.text, {
+            fontSize: fontSz,
+            maxWidth: maxPillW,
+            bg: j.eliminated ? 'rgba(90, 20, 32, 0.58)' : 'rgba(2, 24, 48, 0.88)',
+            border: j.eliminated ? 'rgba(255, 107, 107, 0.45)' : j.color.body,
+            color: j.eliminated ? '#ffaaaa' : '#ffffff'
+          });
+        });
+
+        // Animasi Jaring meluncur dari bot ke obor-obor
+        if (s1.netAnim) {
+          const p = Math.min(1, s1.netAnim.t / s1.netAnim.duration);
+          const nx = s1.netAnim.startX + (s1.netAnim.targetX - s1.netAnim.startX) * p;
+          const ny = s1.netAnim.startY + (s1.netAnim.targetY - s1.netAnim.startY) * p;
+          ctx.save();
+          ctx.strokeStyle = '#ffd166';
+          ctx.lineWidth = 3.2;
+          ctx.beginPath();
+          ctx.moveTo(bx + 10, by - 24);
+          ctx.lineTo(nx, ny);
+          ctx.stroke();
+
+          ctx.translate(nx, ny);
+          ctx.fillStyle = 'rgba(117, 230, 218, 0.26)';
+          ctx.strokeStyle = '#75e6da';
+          ctx.lineWidth = 2.6;
+          ctx.beginPath();
+          ctx.arc(0, 0, 30, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+          ctx.lineWidth = 1.1;
+          for (let g = -18; g <= 18; g += 9) {
+            ctx.beginPath();
+            ctx.moveTo(g, -22);
+            ctx.lineTo(g, 22);
+            ctx.moveTo(-22, g);
+            ctx.lineTo(22, g);
+            ctx.stroke();
+          }
+          ctx.restore();
+        }
+
+        // Animasi Penyu Gergasi melintasi skrin memakan obor-obor
+        if (s1.turtleAnim) {
+          const ta = s1.turtleAnim;
+          ctx.save();
+          ctx.translate(ta.x, ta.y);
+          const fl = Math.sin(timeSec * 12) * 0.48;
+          ctx.fillStyle = '#2ecc71';
+          ctx.save();
+          ctx.rotate(fl);
+          ctx.beginPath();
+          ctx.ellipse(8, 22, 20, 8, 0.4, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+          ctx.save();
+          ctx.rotate(-fl);
+          ctx.beginPath();
+          ctx.ellipse(8, -22, 20, 8, -0.4, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+
+          ctx.fillStyle = '#168052';
+          ctx.strokeStyle = '#ffd166';
+          ctx.lineWidth = 2.8;
+          ctx.beginPath();
+          ctx.ellipse(0, 0, 36, 22, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.fillStyle = '#4ee091';
+          ctx.beginPath();
+          ctx.arc(40, 0, 13, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = '#031c30';
+          ctx.beginPath();
+          ctx.arc(45, -3.5, 3, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+      }
+
+      /* -----------------------------------------------------------------------
+         11. TAHAP 2: ZON ARUS LAUT DALAM — ARKED PENUH SKRIN SPEAR (10 SOALAN)
+         ----------------------------------------------------------------------- */
+      function startStage2() {
+        game.stage = 2;
+        game.mode = 'STAGE2';
+        game.depthMode = 1;
+        game.qIndex = 0;
+        game.scoreAtStageStart = game.score;
+        game.paused = false;
+
+        ui.topQuestionCard.classList.remove('hidden');
+        ui.topTimerRow.classList.add('hidden');
+        ui.bossBottomPanel.classList.add('hidden');
+        ui.controlsHint.classList.remove('hidden');
+
+        measureSafeZones();
+        initStage2Hazards();
+        loadStage2Question();
+      }
+
+      function initStage2Hazards() {
+        const midY = layout.safeTop + (H - layout.safeTop) * 0.46;
+        // 2 ekor Ikan Pemangsa meronda seluruh lebar skrin
+        s2.predators = [
+          {
+            x: W * 0.78, y: midY - 60, vx: -105, vy: 0,
+            state: 'patrol', timer: 2.6, targetX: 0, targetY: 0, dir: -1
+          },
+          {
+            x: W * 0.28, y: midY + 75, vx: 98, vy: 0,
+            state: 'patrol', timer: 4.2, targetX: 0, targetY: 0, dir: 1
+          }
+        ];
+
+        // Kerang Gergasi di sepanjang dasar pasir penuh skrin
+        s2.clams = W >= 760
+          ? [
+              { x: W * 0.34, y: H - 26, cycle: 0, openAmt: 0.85, dangerous: false },
+              { x: W * 0.68, y: H - 26, cycle: 2.2, openAmt: 0.1, dangerous: false }
+            ]
+          : [
+              { x: W * 0.52, y: H - 26, cycle: 0, openAmt: 0.85, dangerous: false }
+            ];
+
+        // Cacing Laut dari pasir dasar selepas buih merah
+        s2.worm = {
+          x: W * 0.22,
+          state: 'hidden',
+          timer: 2.0,
+          height: 0
+        };
+      }
+
+      function layoutStage2Bounds() {
+        s2.diver.x = Math.max(32, Math.min(W - 32, s2.diver.x));
+        s2.diver.y = Math.max(layout.safeTop + 28, Math.min(H - 54, s2.diver.y));
+        if (s2.clams.length === 2) {
+          s2.clams[0].x = W * 0.34; s2.clams[0].y = H - 26;
+          s2.clams[1].x = W * 0.68; s2.clams[1].y = H - 26;
+        } else if (s2.clams.length === 1) {
+          s2.clams[0].x = W * 0.52; s2.clams[0].y = H - 26;
+        }
+      }
+
+      function loadStage2Question() {
+        const qObj = STAGE2_QUESTIONS[game.qIndex];
+        game.oxygen = 2;
+        s2.locked = false;
+
+        ui.stageLabel.textContent = 'TAHAP 2: ZON ARUS LAUT DALAM — KEJAR IKAN JAWAPAN';
+        ui.qCounter.textContent = `Soalan ${game.qIndex + 1} / ${STAGE2_QUESTIONS.length}`;
+        ui.qText.innerHTML = qObj.q;
+
+        measureSafeZones();
+        const arenaH = Math.max(180, H - layout.safeTop - 75);
+
+        s2.diver.x = Math.max(60, W * 0.13);
+        s2.diver.y = layout.safeTop + arenaH * 0.5;
+        s2.diver.invuln = 1.5;
+        s2.diver.facing = 1;
+        s2.pointer.active = false;
+
+        // Kocok 4 ekor ikan berlabel jawapan merentasi keluasan penuh skrin
+        const shuffled = [0, 1, 2, 3].sort(() => Math.random() - 0.5);
+        const colors = ['#75e6da', '#ffd166', '#9bf6ff', '#ffafcc'];
+        s2.fish = shuffled.map((optIdx, slot) => {
+          const fx = W * (0.36 + (slot % 2) * 0.42) + (Math.random() * 40 - 20);
+          const fy = layout.safeTop + arenaH * (0.24 + Math.floor(slot / 2) * 0.46);
+          const spd = 68 + Math.random() * 44;
+          const ang = Math.random() * Math.PI * 2;
+          return {
+            text: qObj.options[optIdx],
+            isCorrect: optIdx === qObj.correct,
+            x: Math.max(120, Math.min(W - 70, fx)),
+            y: Math.max(layout.safeTop + 44, Math.min(H - 105, fy)),
+            vx: Math.cos(ang) * spd,
+            vy: Math.sin(ang) * spd * 0.65,
+            color: colors[slot],
+            stunned: 0,
+            phase: Math.random() * Math.PI * 2
+          };
+        });
+
+        updateHUD();
+      }
+
+      function damageDiverStage2(reason) {
+        if (s2.diver.invuln > 0 || s2.locked) return;
+        game.oxygen = Math.max(0, game.oxygen - 1);
+        game.combo = 0;
+        s2.diver.invuln = 1.85;
+        triggerShake();
+        Sound.wrong();
+        spawnParticles(s2.diver.x, s2.diver.y, '#ff6b6b', 20);
+        updateHUD();
+
+        if (game.oxygen <= 0) {
+          s2.locked = true;
+          game.totalAnswered++;
+          const qObj = STAGE2_QUESTIONS[game.qIndex];
+          showFeedbackModal(
+            false,
+            'Oksigen Soalan Ini Habis (0/2)!',
+            `${reason} Cuba semula soalan ini dengan panduan di bawah.`,
+            qObj.options[qObj.correct],
+            qObj.explain,
+            '🔄 Cuba Semula Soalan Ini',
+            () => {
+              loadStage2Question();
+            }
+          );
+        } else {
+          showBanner(`⚠️ ${reason} (Oksigen tinggal 1/2)`, 'warn', 2000);
+        }
+      }
+
+      function updateStage2(dt, timeSec) {
+        if (game.paused || s2.locked) return;
+
+        const d = s2.diver;
+        if (d.invuln > 0) d.invuln = Math.max(0, d.invuln - dt);
+        if (d.thrust > 0) d.thrust = Math.max(0, d.thrust - dt * 3.2);
+
+        // Kawalan bebas merentasi 100% skrin (WASD / Anak Panah / Tetikus / Sentuh & Seret)
+        let mx = 0, my = 0;
+        if (s2.keys['ArrowLeft'] || s2.keys['KeyA']) mx -= 1;
+        if (s2.keys['ArrowRight'] || s2.keys['KeyD']) mx += 1;
+        if (s2.keys['ArrowUp'] || s2.keys['KeyW']) my -= 1;
+        if (s2.keys['ArrowDown'] || s2.keys['KeyS']) my += 1;
+
+        const speed = Math.max(255, Math.min(340, W * 0.28));
+        if (mx !== 0 || my !== 0) {
+          const len = Math.hypot(mx, my);
+          d.x += (mx / len) * speed * dt;
+          d.y += (my / len) * speed * dt;
+          if (Math.abs(mx) > 0.1) d.facing = mx > 0 ? 1 : -1;
+        } else if (s2.pointer.active) {
+          const dx = s2.pointer.x - d.x;
+          const dy = s2.pointer.y - d.y;
+          const dist = Math.hypot(dx, dy);
+          if (dist > 6) {
+            const mv = Math.min(speed * 1.15, dist * 7.2);
+            d.x += (dx / dist) * mv * dt;
+            d.y += (dy / dist) * mv * dt;
+            if (Math.abs(dx) > 4) d.facing = dx > 0 ? 1 : -1;
+          }
+        }
+
+        d.x = Math.max(28, Math.min(W - 28, d.x));
+        d.y = Math.max(layout.safeTop + 26, Math.min(H - 36, d.y));
+
+        // 1. Kemas kini 4 ekor Ikan Jawapan
+        const spearX = d.x + d.facing * 32;
+        const spearY = d.y;
+        s2.fish.forEach((f) => {
+          if (f.stunned > 0) f.stunned = Math.max(0, f.stunned - dt);
+          f.x += f.vx * dt;
+          f.y += f.vy * dt;
+
+          if (f.x < 60) { f.x = 60; f.vx = Math.abs(f.vx); }
+          if (f.x > W - 60) { f.x = W - 60; f.vx = -Math.abs(f.vx); }
+          if (f.y < layout.safeTop + 42) { f.y = layout.safeTop + 42; f.vy = Math.abs(f.vy); }
+          if (f.y > H - 96) { f.y = H - 96; f.vy = -Math.abs(f.vy); }
+
+          const dist = Math.min(Math.hypot(f.x - spearX, f.y - spearY), Math.hypot(f.x - d.x, f.y - d.y));
+          if (dist < 33 && f.stunned <= 0) {
+            if (f.isCorrect) {
+              s2.locked = true;
+              d.thrust = 1;
+              game.totalAnswered++;
+              game.totalCorrect++;
+              game.combo++;
+              const mult = getComboMultiplier();
+              const gained = 120 * mult;
+              game.score += gained;
+              Sound.spear();
+              setTimeout(() => Sound.correct(), 75);
+              spawnParticles(f.x, f.y, '#ffd166', 34);
+              updateHUD();
+
+              const qObj = STAGE2_QUESTIONS[game.qIndex];
+              const isLast = game.qIndex >= STAGE2_QUESTIONS.length - 1;
+              setTimeout(() => {
+                showFeedbackModal(
+                  true,
+                  'Ikan Jawapan Berjaya Ditangkap!',
+                  `+${gained} markah (Kombo x${mult})`,
+                  qObj.options[qObj.correct],
+                  qObj.explain,
+                  isLast ? 'Naik Taraf ke BAZOOKA ⚡' : 'Soalan Seterusnya ➔',
+                  () => {
+                    if (isLast) {
+                      showUpgradeCinematic('BAZOOKA', () => {
+                        startStage3();
+                      });
+                    } else {
+                      game.qIndex++;
+                      loadStage2Question();
+                    }
+                  }
+                );
+              }, 220);
+            } else {
+              f.stunned = 2.0;
+              f.vx = -f.vx;
+              damageDiverStage2(`Ikan "${f.text}" bukan jawapan tepat!`);
+            }
+          }
+        });
+
+        // 2. Kemas kini 2 Ikan Pemangsa (Meronda -> Amaran -> Menerkam)
+        s2.predators.forEach((p) => {
+          p.timer -= dt;
+          if (p.state === 'patrol') {
+            p.x += p.vx * dt;
+            p.y += Math.sin(timeSec * 2 + p.x * 0.01) * 20 * dt;
+            p.y = Math.max(layout.safeTop + 44, Math.min(H - 85, p.y));
+            if (p.x < 50) { p.x = 50; p.vx = Math.abs(p.vx); }
+            if (p.x > W - 50) { p.x = W - 50; p.vx = -Math.abs(p.vx); }
+            p.dir = p.vx >= 0 ? 1 : -1;
+
+            if (p.timer <= 0) {
+              p.state = 'warn';
+              p.timer = 0.85;
+              p.targetX = d.x;
+              p.targetY = d.y;
+              p.dir = p.targetX >= p.x ? 1 : -1;
+            }
+          } else if (p.state === 'warn') {
+            p.targetX = d.x;
+            p.targetY = d.y;
+            p.dir = p.targetX >= p.x ? 1 : -1;
+            if (p.timer <= 0) {
+              p.state = 'lunge';
+              p.timer = 0.72;
+              const dx = p.targetX - p.x;
+              const dy = p.targetY - p.y;
+              const len = Math.max(1, Math.hypot(dx, dy));
+              const lungeSpd = Math.max(300, W * 0.34);
+              p.vx = (dx / len) * lungeSpd;
+              p.vy = (dy / len) * lungeSpd;
+            }
+          } else if (p.state === 'lunge') {
+            p.x += p.vx * dt;
+            p.y += p.vy * dt;
+            p.x = Math.max(35, Math.min(W - 35, p.x));
+            p.y = Math.max(layout.safeTop + 34, Math.min(H - 52, p.y));
+            if (p.timer <= 0) {
+              p.state = 'patrol';
+              p.timer = 2.6 + Math.random() * 2.0;
+              p.vx = (Math.random() > 0.5 ? 1 : -1) * 105;
+              p.vy = 0;
+            }
+          }
+
+          if (Math.hypot(p.x - d.x, p.y - d.y) < 34) {
+            damageDiverStage2('Diserang Ikan Pemangsa!');
+          }
+        });
+
+        // 3. Kemas kini Kerang Gergasi di dasar pasir
+        s2.clams.forEach((cl) => {
+          cl.cycle = (cl.cycle + dt) % 4.4;
+          if (cl.cycle < 2.2) {
+            cl.openAmt = 0.88;
+            cl.dangerous = false;
+          } else if (cl.cycle < 2.95) {
+            cl.openAmt = Math.max(0.06, 0.88 - ((cl.cycle - 2.2) / 0.75) * 0.82);
+            cl.dangerous = true;
+          } else {
+            cl.openAmt = 0.08;
+            cl.dangerous = false;
+          }
+          if (cl.dangerous && Math.hypot(cl.x - d.x, (cl.y - 14) - d.y) < 40) {
+            damageDiverStage2('Tersepit Kerang Gergasi di dasar laut!');
+          }
+        });
+
+        // 4. Kemas kini Cacing Laut (Buih amaran merah -> Mencanak keluar)
+        const wm = s2.worm;
+        wm.timer -= dt;
+        if (wm.state === 'hidden') {
+          wm.height = 0;
+          if (wm.timer <= 0) {
+            wm.state = 'warning';
+            wm.timer = 1.15;
+            let wx = 70 + Math.random() * (W - 140);
+            for (const cl of s2.clams) {
+              if (Math.abs(wx - cl.x) < 90) wx = (wx + 140) % (W - 120) + 60;
+            }
+            wm.x = wx;
+          }
+        } else if (wm.state === 'warning') {
+          if (wm.timer <= 0) {
+            wm.state = 'emerge';
+            wm.timer = 1.25;
+          }
+        } else if (wm.state === 'emerge') {
+          wm.height = Math.min(100, wm.height + 360 * dt);
+          if (wm.timer <= 0) wm.state = 'retract';
+        } else if (wm.state === 'retract') {
+          wm.height = Math.max(0, wm.height - 250 * dt);
+          if (wm.height <= 0) {
+            wm.state = 'hidden';
+            wm.timer = 1.9 + Math.random() * 1.6;
+          }
+        }
+        if (wm.height > 20 && Math.abs(d.x - wm.x) < 26 && d.y > H - 22 - wm.height - 14) {
+          damageDiverStage2('Terkena Cacing Laut dari pasir dasar!');
+        }
+      }
+
+      function drawStage2(timeSec) {
+        // Garis arus lautan dalam merentasi seluruh lebar skrin
+        ctx.strokeStyle = 'rgba(117, 230, 218, 0.08)';
+        ctx.lineWidth = 2;
+        for (let i = 0; i < 5; i++) {
+          const cy = layout.safeTop + 40 + i * ((H - layout.safeTop - 110) / 4);
+          ctx.beginPath();
+          for (let x = 0; x <= W; x += 32) {
+            const y = cy + Math.sin(x * 0.015 + timeSec * 2.1 + i) * 8;
+            if (x === 0) ctx.moveTo(x, y);
+            else ctx.lineTo(x, y);
+          }
+          ctx.stroke();
+        }
+
+        // Dasar pasir penuh lebar skrin
+        const sandY = H - 30;
+        const sandGrad = ctx.createLinearGradient(0, sandY - 8, 0, H);
+        sandGrad.addColorStop(0, '#134e6f');
+        sandGrad.addColorStop(1, '#072238');
+        ctx.fillStyle = sandGrad;
+        ctx.beginPath();
+        ctx.moveTo(0, sandY);
+        for (let x = 0; x <= W; x += 34) {
+          ctx.lineTo(x, sandY + Math.sin(x * 0.025) * 4.5);
+        }
+        ctx.lineTo(W, H);
+        ctx.lineTo(0, H);
+        ctx.closePath();
+        ctx.fill();
+
+        // Lukis Kerang Gergasi
+        s2.clams.forEach((cl) => {
+          ctx.save();
+          ctx.translate(cl.x, cl.y);
+          if (cl.dangerous) {
+            ctx.fillStyle = 'rgba(255, 107, 107, 0.34)';
+            ctx.beginPath();
+            ctx.arc(0, -10, 44, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          ctx.fillStyle = '#8b5e83';
+          ctx.strokeStyle = '#ffd166';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.ellipse(0, 2, 32, 13, 0, 0, Math.PI);
+          ctx.fill();
+          ctx.stroke();
+
+          if (cl.openAmt > 0.3) {
+            ctx.fillStyle = '#fff5d6';
+            ctx.beginPath();
+            ctx.arc(0, -5, 7.5, 0, Math.PI * 2);
+            ctx.fill();
+          }
+
+          ctx.save();
+          ctx.translate(-28, 0);
+          ctx.rotate(-cl.openAmt * 0.95);
+          ctx.fillStyle = cl.dangerous ? '#ff6b6b' : '#b57ba6';
+          ctx.beginPath();
+          ctx.ellipse(28, -2, 32, 14, 0, Math.PI, 0);
+          ctx.fill();
+          ctx.stroke();
+          ctx.restore();
+          ctx.restore();
+        });
+
+        // Lukis Cacing Laut & buih amaran merah
+        const wm = s2.worm;
+        if (wm.state === 'warning') {
+          for (let b = 0; b < 6; b++) {
+            const by = H - 22 - ((timeSec * 90 + b * 18) % 68);
+            const bx = wm.x + Math.sin(timeSec * 9 + b) * 11;
+            ctx.fillStyle = 'rgba(255, 78, 78, 0.88)';
+            ctx.beginPath();
+            ctx.arc(bx, by, 3.8 + (b % 2) * 2, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          ctx.fillStyle = '#ff6b6b';
+          ctx.font = '800 15px Poppins, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText('⚠️', wm.x, H - 76);
+        } else if (wm.height > 2) {
+          ctx.save();
+          ctx.strokeStyle = '#ff5c7c';
+          ctx.lineWidth = 17;
+          ctx.lineCap = 'round';
+          ctx.beginPath();
+          ctx.moveTo(wm.x, H - 12);
+          ctx.quadraticCurveTo(
+            wm.x + Math.sin(timeSec * 12) * 11,
+            H - 16 - wm.height * 0.5,
+            wm.x,
+            H - 16 - wm.height
+          );
+          ctx.stroke();
+          ctx.fillStyle = '#ffd166';
+          ctx.beginPath();
+          ctx.arc(wm.x - 4.5, H - 18 - wm.height, 2.8, 0, Math.PI * 2);
+          ctx.arc(wm.x + 4.5, H - 18 - wm.height, 2.8, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+
+        // Lukis 4 Ikan Jawapan
+        const fFont = W < 440 ? 11.5 : 13;
+        s2.fish.forEach((f) => {
+          ctx.save();
+          if (f.stunned > 0) ctx.globalAlpha = 0.38;
+          ctx.translate(f.x, f.y);
+          const dir = f.vx >= 0 ? 1 : -1;
+          ctx.scale(dir, 1);
+
+          const wag = Math.sin(timeSec * 9 + f.phase) * 4.5;
+          ctx.fillStyle = f.color;
+          ctx.beginPath();
+          ctx.moveTo(-17, 0);
+          ctx.lineTo(-30, -11 + wag);
+          ctx.lineTo(-30, 11 + wag);
+          ctx.closePath();
+          ctx.fill();
+
+          ctx.beginPath();
+          ctx.ellipse(0, 0, 22, 13, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.strokeStyle = 'rgba(255,255,255,0.65)';
+          ctx.lineWidth = 1.3;
+          ctx.stroke();
+
+          ctx.fillStyle = '#031d36';
+          ctx.beginPath();
+          ctx.arc(11, -3, 2.8, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+
+          drawTextPill(ctx, f.x, f.y - 28, f.text, {
+            fontSize: fFont,
+            maxWidth: 165,
+            bg: f.stunned > 0 ? 'rgba(110, 22, 32, 0.72)' : 'rgba(2, 24, 48, 0.88)',
+            border: f.stunned > 0 ? '#ff6b6b' : f.color
+          });
+        });
+
+        // Lukis 2 Ikan Pemangsa
+        s2.predators.forEach((p) => {
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          if (p.state === 'warn' || p.state === 'lunge') {
+            ctx.fillStyle = 'rgba(255, 65, 85, 0.26)';
+            ctx.beginPath();
+            ctx.arc(0, 0, 38, 0, Math.PI * 2);
+            ctx.fill();
+          }
+
+          ctx.save();
+          ctx.scale(p.dir, 1);
+          ctx.fillStyle = p.state === 'lunge' ? '#ff4d6d' : '#4a6e8f';
+          ctx.beginPath();
+          ctx.moveTo(-24, 0);
+          ctx.lineTo(-42, -16);
+          ctx.lineTo(-35, 0);
+          ctx.lineTo(-42, 16);
+          ctx.closePath();
+          ctx.fill();
+
+          ctx.beginPath();
+          ctx.moveTo(-4, -13);
+          ctx.lineTo(5, -27);
+          ctx.lineTo(14, -12);
+          ctx.closePath();
+          ctx.fill();
+
+          ctx.beginPath();
+          ctx.ellipse(0, 0, 30, 14, 0, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.fillStyle = '#ffd166';
+          ctx.beginPath();
+          ctx.arc(16, -3.5, 3.6, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = '#ff0033';
+          ctx.beginPath();
+          ctx.arc(17, -3.5, 1.7, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+
+          if (p.state === 'warn') {
+            ctx.fillStyle = '#ff5252';
+            ctx.font = '800 20px Poppins, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText('❗', 0, -28);
+          }
+          ctx.restore();
+        });
+
+        // Lukis Penyelam bersenjatakan SPEAR (dengan invincibility blink)
+        const d = s2.diver;
+        const blinkHide = d.invuln > 0 && Math.floor(timeSec * 14) % 2 === 0;
+        if (!blinkHide) {
+          ctx.save();
+          ctx.translate(d.x, d.y);
+          ctx.scale(d.facing, 1);
+
+          const kick = Math.sin(timeSec * 10) * 5;
+          ctx.fillStyle = '#ffd166';
+          ctx.beginPath();
+          ctx.ellipse(-26, 4 + kick * 0.5, 11, 4.5, 0.2, 0, Math.PI * 2);
+          ctx.ellipse(-26, -4 - kick * 0.5, 11, 4.5, -0.2, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.fillStyle = '#ff6b6b';
+          roundRect(ctx, -13, -15, 17, 7.5, 3);
+          ctx.fill();
+
+          ctx.fillStyle = '#072a47';
+          ctx.strokeStyle = '#75e6da';
+          ctx.lineWidth = 1.8;
+          roundRect(ctx, -18, -8, 28, 16, 7);
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.fillStyle = '#f2c6a0';
+          ctx.beginPath();
+          ctx.arc(14, -1, 9.5, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = '#75e6da';
+          roundRect(ctx, 15, -5.5, 9, 8, 2.5);
+          ctx.fill();
+
+          // SPEAR bercahaya
+          const th = d.thrust * 14;
+          ctx.strokeStyle = '#ffd166';
+          ctx.lineWidth = 3.5;
+          ctx.beginPath();
+          ctx.moveTo(-2 + th, 5);
+          ctx.lineTo(38 + th, 3);
+          ctx.stroke();
+          ctx.fillStyle = '#75e6da';
+          ctx.beginPath();
+          ctx.moveTo(49 + th, 3);
+          ctx.lineTo(35 + th, -4);
+          ctx.lineTo(35 + th, 10);
+          ctx.closePath();
+          ctx.fill();
+
+          ctx.restore();
+        }
+      }
+
+      /* -----------------------------------------------------------------------
+         12. TAHAP 3: ZON JURANG LAUT DALAM — PERTARUNGAN BOS PENUH SKRIN
+         ----------------------------------------------------------------------- */
+      function startStage3() {
+        game.stage = 3;
+        game.mode = 'STAGE3';
+        game.depthMode = 2;
+        game.qIndex = 0;
+        game.bossHp = 100;
+        game.bossDisplayHp = 100;
+        game.scoreAtStageStart = game.score;
+        game.paused = false;
+
+        // Sorok kad soalan atas; guna panel kaca lut sinar di bahagian bawah supaya medan tempur luas & sinematik!
+        ui.topQuestionCard.classList.add('hidden');
+        ui.controlsHint.classList.add('hidden');
+        ui.bossBottomPanel.classList.remove('hidden');
+
+        loadStage3Question();
+      }
+
+      function loadStage3Question() {
+        const qObj = STAGE3_QUESTIONS[game.qIndex];
+        game.oxygen = 2;
+        game.maxTimer = 20;
+        game.timer = 20;
+        s3.locked = false;
+        s3.projectile = null;
+        s3.whale = null;
+        s3.inkCloud = null;
+
+        ui.bossQCounter.textContent = `Soalan ${game.qIndex + 1} / ${STAGE3_QUESTIONS.length}`;
+        ui.bossQText.innerHTML = qObj.q;
+
+        const letters = ['A', 'B', 'C', 'D'];
+        ui.bossOptionsGrid.innerHTML = '';
+        qObj.options.forEach((opt, idx) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'boss-opt-btn';
+          btn.innerHTML = `<span class="opt-letter">${letters[idx]}</span><span>${escapeHtml(opt)}</span>`;
+          btn.addEventListener('click', () => handleStage3Answer(idx, btn));
+          ui.bossOptionsGrid.appendChild(btn);
+        });
+
+        requestAnimationFrame(measureSafeZones);
+        updateHUD();
+        updateTimerUI();
+        showBanner('⚡ Jawab pantas (≤7s) pada cubaan pertama untuk bantuan PAUS SPERMA!', 'info', 2600);
+      }
+
+      function getStage3BattleCoords() {
+        const midY = layout.safeTop + (layout.safeBottom - layout.safeTop) * 0.54;
+        return {
+          diverX: W * 0.17,
+          diverY: midY + 12,
+          bossX: W * 0.77,
+          bossY: midY + 4
+        };
+      }
+
+      function handleStage3Answer(idx, btnEl) {
+        if (game.mode !== 'STAGE3' || game.paused || s3.locked) return;
+        const qObj = STAGE3_QUESTIONS[game.qIndex];
+        const coords = getStage3BattleCoords();
+        game.totalAnswered++;
+
+        if (idx === qObj.correct) {
+          s3.locked = true;
+          btnEl.classList.add('correct');
+          document.querySelectorAll('.boss-opt-btn').forEach((b) => (b.disabled = true));
+
+          game.totalCorrect++;
+          game.combo++;
+          const mult = getComboMultiplier();
+
+          const elapsed = game.maxTimer - game.timer;
+          const whaleAssist = elapsed <= 7.0 && game.oxygen === 2;
+          const damage = whaleAssist ? 30 : 20;
+          const pts = 150 * mult + (whaleAssist ? 150 : 0);
+          game.score += pts;
+
+          Sound.bazooka();
+          s3.diverRecoil = 1;
+          s3.projectile = {
+            x: coords.diverX + 46,
+            y: coords.diverY - 6,
+            tx: coords.bossX - 24,
+            ty: coords.bossY,
+            progress: 0,
+            damage,
+            whaleAssist,
+            pts,
+            mult
+          };
+
+          if (whaleAssist) {
+            showBanner('🐋 PAUS SPERMA GERGASI MELUNCUR MEMBANTU! (+10% DMG & +150 Bonus)', 'whale', 2800);
+          }
+          updateHUD();
+        } else {
+          btnEl.classList.add('wrong');
+          btnEl.disabled = true;
+          game.oxygen = Math.max(0, game.oxygen - 1);
+          game.combo = 0;
+          triggerShake();
+          Sound.wrong();
+          s3.inkCloud = { x: coords.bossX - 40, y: coords.bossY, r: 22, alpha: 0.92 };
+          updateHUD();
+
+          if (game.oxygen <= 0) {
+            s3.locked = true;
+            document.querySelectorAll('.boss-opt-btn').forEach((b) => (b.disabled = true));
+            setTimeout(() => {
+              showFeedbackModal(
+                false,
+                'Serangan Dakwat Raksasa Sotong!',
+                'Oksigen soalan ini telah habis.',
+                `${['A', 'B', 'C', 'D'][qObj.correct]}. ${qObj.options[qObj.correct]}`,
+                qObj.explain,
+                game.qIndex >= STAGE3_QUESTIONS.length - 1 ? 'Lihat Keputusan Pertarungan' : 'Soalan Seterusnya ➔',
+                advanceStage3
+              );
+            }, 460);
+          } else {
+            showBanner('❌ Salah! Oksigen tinggal 1/2 — cuba jawapan lain!', 'warn', 1700);
+          }
+        }
+      }
+
+      function advanceStage3() {
+        if (game.bossHp <= 0) {
+          showVictoryScreen();
+          return;
+        }
+        if (game.qIndex < STAGE3_QUESTIONS.length - 1) {
+          game.qIndex++;
+          loadStage3Question();
+        } else {
+          showFailModal({
+            icon: '🐙',
+            title: `Raksasa Sotong Belum Tewas (HP: ${game.bossHp}%)`,
+            message: 'Anda wajib menurunkan HP Raksasa Sotong kepada 0% untuk menamatkan ekspedisi dan merekodkan nama ke Papan Pendahulu.',
+            retryLabel: '🔄 Cuba Semula Tahap 3',
+            onRetry: () => {
+              game.score = game.scoreAtStageStart;
+              game.combo = 0;
+              startStage3();
+            }
+          });
+        }
+      }
+
+      function updateStage3(dt) {
+        // Animasi licin bar HP bos
+        game.bossDisplayHp += (game.bossHp - game.bossDisplayHp) * Math.min(1, dt * 8);
+
+        if (!game.paused && !s3.locked) {
+          game.timer -= dt;
+          updateTimerUI();
+          if (game.timer <= 0) {
+            game.timer = 0;
+            updateTimerUI();
+            s3.locked = true;
+            game.oxygen = 0;
+            game.combo = 0;
+            game.totalAnswered++;
+            triggerShake();
+            Sound.wrong();
+            const coords = getStage3BattleCoords();
+            s3.inkCloud = { x: coords.bossX - 40, y: coords.bossY, r: 24, alpha: 0.95 };
+            document.querySelectorAll('.boss-opt-btn').forEach((b) => (b.disabled = true));
+            updateHUD();
+
+            const qObj = STAGE3_QUESTIONS[game.qIndex];
+            setTimeout(() => {
+              showFeedbackModal(
+                false,
+                'Masa Tamat!',
+                'Raksasa Sotong sempat melancarkan serangan dakwat!',
+                `${['A', 'B', 'C', 'D'][qObj.correct]}. ${qObj.options[qObj.correct]}`,
+                qObj.explain,
+                game.qIndex >= STAGE3_QUESTIONS.length - 1 ? 'Lihat Keputusan Pertarungan' : 'Soalan Seterusnya ➔',
+                advanceStage3
+              );
+            }, 520);
+          }
+        }
+
+        if (s3.bossShake > 0) s3.bossShake = Math.max(0, s3.bossShake - dt * 2.4);
+        if (s3.bossFlash > 0) s3.bossFlash = Math.max(0, s3.bossFlash - dt * 2.4);
+        if (s3.diverRecoil > 0) s3.diverRecoil = Math.max(0, s3.diverRecoil - dt * 3);
+
+        // Peluru tenaga Bazooka melintasi skrin
+        if (s3.projectile) {
+          const pr = s3.projectile;
+          pr.progress += dt * 2.5;
+          if (pr.progress >= 1) {
+            spawnParticles(pr.tx, pr.ty, '#ffd166', 42);
+            spawnParticles(pr.tx, pr.ty, '#75e6da', 26);
+            s3.bossShake = 1;
+            s3.bossFlash = 1;
+            const pData = pr;
+            s3.projectile = null;
+
+            if (pData.whaleAssist) {
+              Sound.whale();
+              const coords = getStage3BattleCoords();
+              s3.whale = { x: -180, y: coords.bossY, hitDone: false, pData };
+            } else {
+              game.bossHp = Math.max(0, game.bossHp - pData.damage);
+              finishStage3Hit(pData);
+            }
+          }
+        }
+
+        // Paus Sperma Gergasi merempuh merentasi seluruh lebar skrin
+        if (s3.whale) {
+          const wh = s3.whale;
+          const coords = getStage3BattleCoords();
+          wh.x += Math.max(540, W * 0.95) * dt;
+          if (!wh.hitDone && wh.x >= coords.bossX - 90) {
+            wh.hitDone = true;
+            s3.bossShake = 1.6;
+            s3.bossFlash = 1.4;
+            triggerShake();
+            spawnParticles(coords.bossX, coords.bossY, '#ffd166', 54);
+            spawnParticles(coords.bossX, coords.bossY, '#ff6b6b', 32);
+            game.bossHp = Math.max(0, game.bossHp - wh.pData.damage);
+          }
+          if (wh.x > W + 220) {
+            const pData = wh.pData;
+            s3.whale = null;
+            finishStage3Hit(pData);
+          }
+        }
+
+        if (s3.inkCloud) {
+          s3.inkCloud.x -= W * 0.58 * dt;
+          s3.inkCloud.r += 90 * dt;
+          s3.inkCloud.alpha -= dt * 1.05;
+          if (s3.inkCloud.alpha <= 0) s3.inkCloud = null;
+        }
+      }
+
+      function finishStage3Hit(pData) {
+        Sound.correct();
+        const qObj = STAGE3_QUESTIONS[game.qIndex];
+        const bossDown = game.bossHp <= 0;
+        const isLast = game.qIndex >= STAGE3_QUESTIONS.length - 1;
+        const sub = pData.whaleAssist
+          ? `🐋 Serbuan Paus Sperma! -${pData.damage}% HP Bos • +${pData.pts} markah (Kombo x${pData.mult})`
+          : `🚀 Tembakan Bazooka tepat! -${pData.damage}% HP Bos • +${pData.pts} markah (Kombo x${pData.mult})`;
+
+        setTimeout(() => {
+          showFeedbackModal(
+            true,
+            bossDown ? 'Raksasa Sotong Berjaya Ditewaskan!' : 'Tembakan Bazooka Mengena!',
+            sub,
+            `${['A', 'B', 'C', 'D'][qObj.correct]}. ${qObj.options[qObj.correct]}`,
+            qObj.explain,
+            bossDown ? 'Tuntut Sijil & Lencana 🏅' : (isLast ? 'Lihat Keputusan Pertarungan' : 'Soalan Seterusnya ➔'),
+            advanceStage3
+          );
+        }, 300);
+      }
+
+      function drawStage3(timeSec) {
+        const coords = getStage3BattleCoords();
+        const arenaH = Math.max(160, layout.safeBottom - layout.safeTop);
+        const unitScale = Math.min(1.45, Math.max(0.75, Math.min(W / 760, arenaH / 280)));
+
+        // Aura bioluminesen jurang laut dalam di sekitar bos
+        const bossGlow = ctx.createRadialGradient(coords.bossX, coords.bossY, 20, coords.bossX, coords.bossY, 240 * unitScale);
+        bossGlow.addColorStop(0, 'rgba(181, 43, 101, 0.34)');
+        bossGlow.addColorStop(1, 'rgba(0, 0, 0, 0)');
+        ctx.fillStyle = bossGlow;
+        ctx.fillRect(0, layout.safeTop, W, arenaH);
+
+        // Penyelam bersenjatakan BAZOOKA (Sebelah Kiri Skrin)
+        const dx = coords.diverX - s3.diverRecoil * 18;
+        const dy = coords.diverY + Math.sin(timeSec * 2.4) * 8;
+        ctx.save();
+        ctx.translate(dx, dy);
+        ctx.scale(unitScale, unitScale);
+
+        // Cahaya lampu helmet
+        const beamGrad = ctx.createLinearGradient(16, -24, 150, -10);
+        beamGrad.addColorStop(0, 'rgba(117, 230, 218, 0.25)');
+        beamGrad.addColorStop(1, 'rgba(117, 230, 218, 0)');
+        ctx.fillStyle = beamGrad;
+        ctx.beginPath();
+        ctx.moveTo(14, -28);
+        ctx.lineTo(155, -54);
+        ctx.lineTo(155, 8);
+        ctx.closePath();
+        ctx.fill();
+
+        // Sut penyelam jurang
+        ctx.fillStyle = '#072a47';
+        ctx.strokeStyle = '#75e6da';
+        ctx.lineWidth = 2.2;
+        roundRect(ctx, -22, -14, 36, 30, 10);
+        ctx.fill();
+        ctx.stroke();
+
+        // Helmet kaca
+        ctx.fillStyle = '#189ab4';
+        ctx.beginPath();
+        ctx.arc(2, -28, 16, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = '#75e6da';
+        ctx.beginPath();
+        ctx.arc(8, -29, 8.5, 0, Math.PI * 2);
+        ctx.fill();
+
+        // BAZOOKA Plasma
+        ctx.fillStyle = '#189ab4';
+        ctx.strokeStyle = '#ffd166';
+        ctx.lineWidth = 2.4;
+        roundRect(ctx, -10, -13, 60, 20, 6);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = '#ffd166';
+        roundRect(ctx, 46, -16, 13, 26, 4);
+        ctx.fill();
+        ctx.fillStyle = '#75e6da';
+        ctx.beginPath();
+        ctx.arc(20, -3, 5.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+
+        // RAKSASA SOTONG GERGASI (Sebelah Kanan Skrin — Besar & Dramatik!)
+        const shX = s3.bossShake > 0 ? Math.sin(timeSec * 55) * 12 * s3.bossShake : 0;
+        const shY = s3.bossShake > 0 ? Math.cos(timeSec * 45) * 8 * s3.bossShake : 0;
+        const ox = coords.bossX + shX;
+        const oy = coords.bossY + Math.sin(timeSec * 1.8) * 10 + shY;
+        const bScale = unitScale * 1.18 * (game.bossHp <= 0 ? 0.55 : 1);
+
+        ctx.save();
+        ctx.translate(ox, oy);
+        ctx.scale(bScale, bScale);
+        if (game.bossHp <= 0) ctx.globalAlpha = 0.32;
+
+        const bodyCol = s3.bossFlash > 0.2 ? '#ffd166' : '#8e1c52';
+        const tentCol = s3.bossFlash > 0.2 ? '#ff9f43' : '#be2d6d';
+
+        // 7 Sesungut Gergasi Beralun
+        for (let t = 0; t < 7; t++) {
+          const off = (t - 3) * 0.34;
+          ctx.strokeStyle = tentCol;
+          ctx.lineWidth = 11;
+          ctx.lineCap = 'round';
+          ctx.beginPath();
+          ctx.moveTo(-12, 14);
+          const cx1 = -54 - t * 6 + Math.sin(timeSec * 3.3 + t) * 18;
+          const cy1 = 22 + off * 46 + Math.cos(timeSec * 2.7 + t) * 16;
+          const ex = -96 + Math.cos(timeSec * 2.4 + t) * 20;
+          const ey = 10 + off * 74 + Math.sin(timeSec * 3.5 + t) * 20;
+          ctx.quadraticCurveTo(cx1, cy1, ex, ey);
+          ctx.stroke();
+        }
+
+        // Mantel / Kepala Raksasa Sotong
+        ctx.fillStyle = bodyCol;
+        ctx.strokeStyle = '#ff6b6b';
+        ctx.lineWidth = 2.6;
+        ctx.beginPath();
+        ctx.ellipse(12, -16, 54, 46, 0.14, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        // Tompok bioluminesen menyala
+        ctx.fillStyle = 'rgba(255, 209, 102, 0.4)';
+        ctx.beginPath();
+        ctx.arc(24, -36, 9, 0, Math.PI * 2);
+        ctx.arc(42, -18, 6.5, 0, Math.PI * 2);
+        ctx.arc(12, -46, 5.5, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Mata Raksasa Sotong bercahaya garang
+        ctx.save();
+        ctx.shadowColor = '#ffd166';
+        ctx.shadowBlur = 14;
+        ctx.fillStyle = '#ffd166';
+        ctx.beginPath();
+        ctx.ellipse(-12, -6, 12, 8, -0.22, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+        ctx.fillStyle = '#1b0210';
+        ctx.beginPath();
+        ctx.ellipse(-14, -6, 3.8, 6.8, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.strokeStyle = '#2d0618';
+        ctx.lineWidth = 4.5;
+        ctx.beginPath();
+        ctx.moveTo(-26, -18);
+        ctx.lineTo(-2, -10);
+        ctx.stroke();
+        ctx.restore();
+
+        // BAR HP BOS TERAPUNG DI ATAS RAKSASA SOTONG!
+        const hpW = Math.min(240, Math.max(150, 195 * unitScale));
+        const hpH = 14;
+        const hpX = Math.max(16, Math.min(W - hpW - 16, coords.bossX - hpW * 0.5));
+        const hpY = Math.max(layout.safeTop + 26, coords.bossY - 82 * unitScale);
+
+        ctx.save();
+        ctx.font = '800 12px Poppins, sans-serif';
+        ctx.fillStyle = '#ff9c9c';
+        ctx.textAlign = 'center';
+        ctx.fillText(`🐙 RAKSASA SOTONG • HP ${Math.max(0, Math.round(game.bossDisplayHp))}%`, hpX + hpW / 2, hpY - 8);
+
+        ctx.fillStyle = 'rgba(14, 4, 24, 0.85)';
+        ctx.strokeStyle = 'rgba(255, 107, 107, 0.72)';
+        ctx.lineWidth = 1.8;
+        roundRect(ctx, hpX, hpY, hpW, hpH, 8);
+        ctx.fill();
+        ctx.stroke();
+
+        const hpRatio = Math.max(0, game.bossDisplayHp / 100);
+        if (hpRatio > 0.005) {
+          const fillG = ctx.createLinearGradient(hpX, hpY, hpX + hpW, hpY);
+          fillG.addColorStop(0, '#ff3b5c');
+          fillG.addColorStop(0.6, '#ff6b6b');
+          fillG.addColorStop(1, '#ffd166');
+          ctx.fillStyle = fillG;
+          roundRect(ctx, hpX + 2, hpY + 2, (hpW - 4) * hpRatio, hpH - 4, 6);
+          ctx.fill();
+        }
+        ctx.restore();
+
+        // Peluru Tenaga Bazooka
+        if (s3.projectile) {
+          const pr = s3.projectile;
+          const px = pr.x + (pr.tx - pr.x) * pr.progress;
+          const py = pr.y + (pr.ty - pr.y) * pr.progress;
+          ctx.save();
+          const tg = ctx.createLinearGradient(Math.max(pr.x, px - 95), py, px, py);
+          tg.addColorStop(0, 'rgba(117, 230, 218, 0)');
+          tg.addColorStop(1, 'rgba(255, 209, 102, 0.95)');
+          ctx.strokeStyle = tg;
+          ctx.lineWidth = 12;
+          ctx.lineCap = 'round';
+          ctx.beginPath();
+          ctx.moveTo(Math.max(pr.x, px - 95), py);
+          ctx.lineTo(px, py);
+          ctx.stroke();
+
+          ctx.fillStyle = '#ffffff';
+          ctx.shadowColor = '#75e6da';
+          ctx.shadowBlur = 22;
+          ctx.beginPath();
+          ctx.arc(px, py, 12, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+
+        // Animasi PAUS SPERMA GERGASI meluncur melintasi seluruh skrin
+        if (s3.whale) {
+          const wh = s3.whale;
+          ctx.save();
+          ctx.translate(wh.x, wh.y);
+          const ws = unitScale * 1.25;
+          ctx.scale(ws, ws);
+
+          // Gelombang arus laju di hadapan kepala paus
+          ctx.strokeStyle = 'rgba(117, 230, 218, 0.72)';
+          ctx.lineWidth = 3.5;
+          ctx.beginPath();
+          ctx.arc(54, 0, 50, -0.75, 0.75);
+          ctx.stroke();
+
+          const fl = Math.sin(timeSec * 14) * 9;
+          ctx.fillStyle = '#1b476e';
+          ctx.beginPath();
+          ctx.moveTo(-72, 0);
+          ctx.lineTo(-116, -28 + fl);
+          ctx.lineTo(-104, 0);
+          ctx.lineTo(-116, 28 + fl);
+          ctx.closePath();
+          ctx.fill();
+
+          ctx.fillStyle = '#29689c';
+          ctx.strokeStyle = '#75e6da';
+          ctx.lineWidth = 2.4;
+          ctx.beginPath();
+          ctx.moveTo(-76, -8);
+          ctx.quadraticCurveTo(-22, -38, 66, -32);
+          ctx.quadraticCurveTo(82, -28, 82, 0);
+          ctx.quadraticCurveTo(82, 20, 60, 22);
+          ctx.lineTo(22, 24);
+          ctx.quadraticCurveTo(-28, 24, -76, 10);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.fillStyle = '#daf6fc';
+          ctx.fillRect(32, 16, 38, 6);
+          ctx.fillStyle = '#ffd166';
+          ctx.beginPath();
+          ctx.arc(52, 4, 4.2, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+
+        // Awan dakwat Raksasa Sotong
+        if (s3.inkCloud) {
+          ctx.save();
+          ctx.globalAlpha = Math.max(0, s3.inkCloud.alpha);
+          ctx.fillStyle = '#140526';
+          ctx.beginPath();
+          ctx.arc(s3.inkCloud.x, s3.inkCloud.y, s3.inkCloud.r, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+      }
+
+      /* -----------------------------------------------------------------------
+         13. GELUNG ANIMASI UTAMA 60FPS
+         ----------------------------------------------------------------------- */
+      let lastTs = performance.now();
+
+      function loop(now) {
+        const dt = Math.min(0.05, (now - lastTs) / 1000);
+        lastTs = now;
+        const timeSec = now / 1000;
+
+        drawLivingOcean(timeSec);
+
+        if (game.mode === 'STAGE1') {
+          updateStage1(dt, timeSec);
+          drawStage1(timeSec);
+          updateAndDrawParticles(dt);
+        } else if (game.mode === 'STAGE2') {
+          updateStage2(dt, timeSec);
+          drawStage2(timeSec);
+          updateAndDrawParticles(dt);
+        } else if (game.mode === 'STAGE3') {
+          updateStage3(dt);
+          drawStage3(timeSec);
+          updateAndDrawParticles(dt);
+        }
+
+        requestAnimationFrame(loop);
+      }
+
+      /* -----------------------------------------------------------------------
+         14. KAWALAN TETIKUS, SENTUH & PAPAN KEKUNCI PENUH SKRIN
+         ----------------------------------------------------------------------- */
+      function getPoint(evt) {
+        const x = evt.touches ? evt.touches[0].clientX : evt.clientX;
+        const y = evt.touches ? evt.touches[0].clientY : evt.clientY;
+        return { x, y };
+      }
+
+      canvas.addEventListener('mousedown', (e) => {
+        const pt = getPoint(e);
+        if (game.mode === 'STAGE1') {
+          handleStage1Tap(pt.x, pt.y);
+        } else if (game.mode === 'STAGE2') {
+          s2.pointer.active = true;
+          s2.pointer.x = pt.x;
+          s2.pointer.y = pt.y;
+        }
+      });
+
+      canvas.addEventListener('mousemove', (e) => {
+        const pt = getPoint(e);
+        if (game.mode === 'STAGE1' && !game.paused) {
+          s1.boatTargetX = Math.max(70, Math.min(W - 70, pt.x));
+        } else if (game.mode === 'STAGE2' && !game.paused) {
+          s2.pointer.active = true;
+          s2.pointer.x = pt.x;
+          s2.pointer.y = pt.y;
+        }
+      });
+
+      canvas.addEventListener('mouseleave', () => {
+        s2.pointer.active = false;
+      });
+
+      canvas.addEventListener('touchstart', (e) => {
+        if (game.mode === 'STAGE1' || game.mode === 'STAGE2') {
+          e.preventDefault();
+          const pt = getPoint(e);
+          if (game.mode === 'STAGE1') {
+            handleStage1Tap(pt.x, pt.y);
+          } else if (game.mode === 'STAGE2') {
+            s2.pointer.active = true;
+            s2.pointer.x = pt.x;
+            s2.pointer.y = pt.y;
+          }
+        }
+      }, { passive: false });
+
+      canvas.addEventListener('touchmove', (e) => {
+        if (game.mode === 'STAGE1' || game.mode === 'STAGE2') {
+          e.preventDefault();
+          const pt = getPoint(e);
+          if (game.mode === 'STAGE1' && !game.paused) {
+            s1.boatTargetX = Math.max(70, Math.min(W - 70, pt.x));
+          } else if (game.mode === 'STAGE2') {
+            s2.pointer.active = true;
+            s2.pointer.x = pt.x;
+            s2.pointer.y = pt.y;
+          }
+        }
+      }, { passive: false });
+
+      canvas.addEventListener('touchend', () => {
+        s2.pointer.active = false;
+      });
+
+      window.addEventListener('keydown', (e) => {
+        if (game.mode === 'STAGE2' && ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(e.code)) {
+          e.preventDefault();
+        }
+        s2.keys[e.code] = true;
+        if (game.mode === 'STAGE2') s2.pointer.active = false;
+      });
+
+      window.addEventListener('keyup', (e) => {
+        s2.keys[e.code] = false;
+      });
+
+      // Butang UI
+      document.getElementById('startGameBtn').addEventListener('click', startExpedition);
+      ui.playerNameInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') startExpedition();
+      });
+
+      document.getElementById('openNotesBtn').addEventListener('click', () => {
+        Sound.click();
+        openModal('notesModal');
+      });
+
+      document.getElementById('openLeaderboardBtn').addEventListener('click', () => {
+        Sound.click();
+        renderLeaderboard();
+        openModal('leaderboardModal');
+      });
+
+      document.getElementById('menuMuteBtn').addEventListener('click', () => Sound.toggleMute());
+      document.getElementById('hudMuteBtn').addEventListener('click', () => Sound.toggleMute());
+
+      document.getElementById('startStage2Btn').addEventListener('click', () => {
+        Sound.click();
+        closeModal('briefing2Modal');
+        startStage2();
+      });
+
+      document.getElementById('backMenuBtn').addEventListener('click', () => {
+        Sound.click();
+        closeModal('failModal');
+        returnToMenu();
+      });
+
+      document.getElementById('victoryLbBtn').addEventListener('click', () => {
+        Sound.click();
+        renderLeaderboard();
+        openModal('leaderboardModal');
+      });
+
+      document.getElementById('playAgainBtn').addEventListener('click', () => {
+        Sound.click();
+        closeModal('victoryModal');
+        returnToMenu();
+      });
+
+      window.ELB = { closeModal };
+      window.addEventListener('resize', handleResize);
+
+      window.onload = function () {
+        handleResize();
+        lastTs = performance.now();
+        requestAnimationFrame(loop);
+      };
+    })();
+  </script>
+</body>
+</html>

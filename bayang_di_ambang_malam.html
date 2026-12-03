@@ -1,0 +1,4269 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Bayang Di Ambang Malam — Bahasa Melayu Tingkatan 3</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Creepster&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-void: #040507;
+      --bg-panel: rgba(10, 13, 19, 0.92);
+      --bg-card: rgba(16, 22, 31, 0.95);
+      --ghost-green: #4ade80;
+      --ghost-cyan: #22d3ee;
+      --blood-red: #ef4444;
+      --blood-glow: rgba(239, 68, 68, 0.55);
+      --amber: #fbbf24;
+      --bone: #f1f5f9;
+      --mist: #94a3b8;
+      --border-eerie: rgba(148, 163, 184, 0.32);
+      --font-horror: 'Creepster', Impact, cursive;
+      --font-ui: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      background-color: var(--bg-void);
+      color: var(--bone);
+      font-family: var(--font-ui);
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* ==================== CUSTOM CREEPY HAND POINTER (DESKTOP) ==================== */
+    #creepy-cursor {
+      position: fixed;
+      width: 34px;
+      height: 34px;
+      pointer-events: none;
+      z-index: 9999;
+      transform: translate(-10px, -6px);
+      display: none;
+      filter: drop-shadow(0 0 8px rgba(74, 222, 128, 0.85));
+      transition: transform 0.08s ease;
+    }
+
+    body.custom-hand-active,
+    body.custom-hand-active button,
+    body.custom-hand-active .clickable-hand {
+      cursor: none !important;
+    }
+
+    /* ==================== INLINE CREEPY HAND ICON ANIMATION ==================== */
+    .hand-icon {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      filter: drop-shadow(0 0 6px rgba(74, 222, 128, 0.7));
+      animation: handTwitch 1.8s ease-in-out infinite alternate;
+    }
+
+    .hand-icon.red-glow {
+      filter: drop-shadow(0 0 7px rgba(239, 68, 68, 0.85));
+    }
+
+    .hand-icon.amber-glow {
+      filter: drop-shadow(0 0 7px rgba(251, 191, 36, 0.85));
+    }
+
+    @keyframes handTwitch {
+      0% { transform: rotate(-6deg) scale(0.96); }
+      100% { transform: rotate(7deg) scale(1.07); }
+    }
+
+    /* ==================== SHARED HORROR BUTTONS ==================== */
+    .horror-btn {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 10px 14px;
+      border-radius: 12px;
+      border: 1.5px solid rgba(74, 222, 128, 0.42);
+      background: linear-gradient(155deg, rgba(18, 25, 34, 0.96), rgba(8, 11, 16, 0.98));
+      color: var(--bone);
+      font-family: var(--font-ui);
+      font-weight: 700;
+      font-size: 0.88rem;
+      cursor: pointer;
+      transition: transform 0.16s ease, box-shadow 0.2s ease, border-color 0.2s ease, background 0.2s ease;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.72), inset 0 0 14px rgba(74, 222, 128, 0.08);
+      text-align: center;
+    }
+
+    .horror-btn:hover {
+      transform: translateY(-2px);
+      border-color: var(--ghost-green);
+      box-shadow: 0 8px 24px rgba(74, 222, 128, 0.28), inset 0 0 18px rgba(74, 222, 128, 0.2);
+    }
+
+    .horror-btn:active {
+      transform: translateY(0) scale(0.97);
+    }
+
+    .horror-btn.danger-btn {
+      border-color: rgba(239, 68, 68, 0.68);
+      background: linear-gradient(155deg, #3b0d14, #140507);
+      box-shadow: 0 6px 20px rgba(239, 68, 68, 0.26), inset 0 0 14px rgba(239, 68, 68, 0.2);
+    }
+
+    .horror-btn.danger-btn:hover {
+      border-color: #f87171;
+      box-shadow: 0 8px 26px rgba(239, 68, 68, 0.45);
+    }
+
+    .horror-btn.amber-btn {
+      border-color: rgba(251, 191, 36, 0.6);
+      background: linear-gradient(155deg, #2b1d07, #120c03);
+      color: #fef3c7;
+    }
+
+    .horror-btn.cyan-btn {
+      border-color: rgba(34, 211, 238, 0.65);
+      background: linear-gradient(155deg, #0b2b36, #041218);
+      color: #cffafe;
+    }
+
+    .horror-title {
+      font-family: var(--font-horror);
+      letter-spacing: 0.06em;
+      color: #f8fafc;
+      text-shadow:
+        0 0 12px rgba(239, 68, 68, 0.7),
+        0 0 28px rgba(74, 222, 128, 0.42),
+        0 4px 10px #000;
+    }
+
+    /* ==================== 1. START SCREEN ==================== */
+    #start-screen {
+      position: relative;
+      width: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: center;
+      padding: clamp(10px, 2vh, 22px) clamp(12px, 3vw, 24px);
+      background: #040507;
+      z-index: 20;
+    }
+
+    #preview-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+    }
+
+    .start-top-bar {
+      position: relative;
+      z-index: 3;
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .roblox-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 12px;
+      border-radius: 8px;
+      background: rgba(10, 14, 20, 0.88);
+      border: 1px solid rgba(239, 68, 68, 0.55);
+      color: #fca5a5;
+      font-size: clamp(0.66rem, 1.5vw, 0.78rem);
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.75);
+    }
+
+    .start-center-header {
+      position: relative;
+      z-index: 3;
+      text-align: center;
+      margin-top: auto;
+      margin-bottom: auto;
+      pointer-events: none;
+    }
+
+    .main-title-text {
+      font-size: clamp(2rem, 5.8vw, 3.8rem);
+      line-height: 1.02;
+    }
+
+    .main-subtitle-text {
+      margin-top: 6px;
+      font-size: clamp(0.78rem, 1.8vw, 1rem);
+      color: #cbd5e1;
+      font-weight: 600;
+      text-shadow: 0 2px 8px #000;
+    }
+
+    .start-box {
+      position: relative;
+      z-index: 3;
+      width: min(500px, 95vw);
+      background: rgba(8, 11, 17, 0.9);
+      backdrop-filter: blur(10px);
+      border: 1.5px solid rgba(239, 68, 68, 0.45);
+      border-radius: 16px;
+      padding: clamp(12px, 2vh, 18px);
+      box-shadow: 0 18px 46px rgba(0, 0, 0, 0.9), inset 0 0 24px rgba(239, 68, 68, 0.12);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .input-wrap label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.74rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--ghost-green);
+      margin-bottom: 5px;
+    }
+
+    .name-input {
+      width: 100%;
+      padding: 10px 13px;
+      border-radius: 10px;
+      border: 1.5px solid rgba(148, 163, 184, 0.42);
+      background: rgba(3, 5, 8, 0.92);
+      color: #ffffff;
+      font-family: var(--font-ui);
+      font-size: 0.95rem;
+      font-weight: 600;
+      outline: none;
+    }
+
+    .name-input:focus {
+      border-color: var(--ghost-green);
+      box-shadow: 0 0 16px rgba(74, 222, 128, 0.3);
+    }
+
+    .name-warning {
+      min-height: 16px;
+      margin-top: 4px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: #f87171;
+    }
+
+    .shake-anim {
+      animation: shakeX 0.4s ease;
+    }
+
+    @keyframes shakeX {
+      0%, 100% { transform: translateX(0); }
+      20%, 60% { transform: translateX(-7px); }
+      40%, 80% { transform: translateX(7px); }
+    }
+
+    .start-actions-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .start-actions-grid .full-row {
+      grid-column: 1 / -1;
+      padding: 12px 16px;
+      font-size: 0.96rem;
+    }
+
+    .controls-mini-hint {
+      font-size: 0.72rem;
+      color: var(--mist);
+      text-align: center;
+      line-height: 1.35;
+    }
+
+    /* ==================== 2. GAME SCREEN (STRICT ZERO-SCROLL 100DVH) ==================== */
+    #game-screen {
+      width: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      background: var(--bg-void);
+      position: relative;
+    }
+
+    /* TOP HUD */
+    .hud-header {
+      flex: 0 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 6px 10px;
+      background: linear-gradient(180deg, rgba(6, 8, 13, 0.98), rgba(11, 15, 22, 0.94));
+      border-bottom: 1.5px solid rgba(239, 68, 68, 0.45);
+      z-index: 15;
+    }
+
+    .hud-cluster {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .hud-chip {
+      background: rgba(15, 21, 30, 0.9);
+      border: 1px solid rgba(148, 163, 184, 0.28);
+      border-radius: 9px;
+      padding: 3px 8px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      min-height: 36px;
+    }
+
+    .hud-k {
+      font-size: 0.56rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--mist);
+      line-height: 1.05;
+    }
+
+    .hud-v {
+      font-size: clamp(0.74rem, 1.5vw, 0.88rem);
+      font-weight: 800;
+      color: var(--bone);
+      line-height: 1.2;
+      white-space: nowrap;
+    }
+
+    .hearts-row {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      margin-top: 1px;
+    }
+
+    .heart-pip {
+      width: 20px;
+      height: 18px;
+      border-radius: 5px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(239, 68, 68, 0.22);
+      border: 1px solid var(--blood-red);
+      color: #fca5a5;
+      font-size: 0.78rem;
+      transition: all 0.25s ease;
+    }
+
+    .heart-pip.lost {
+      background: rgba(30, 41, 59, 0.4);
+      border-color: rgba(100, 116, 139, 0.35);
+      color: #475569;
+      transform: scale(0.85);
+    }
+
+    .meter-track {
+      width: clamp(68px, 11vw, 118px);
+      height: 8px;
+      border-radius: 999px;
+      background: rgba(2, 4, 8, 0.9);
+      border: 1px solid rgba(148, 163, 184, 0.38);
+      overflow: hidden;
+      margin-top: 2px;
+    }
+
+    .stamina-bar-fill {
+      height: 100%;
+      width: 100%;
+      background: linear-gradient(90deg, #f59e0b, #fde047);
+      transition: width 0.08s linear;
+    }
+
+    .stamina-bar-fill.exhausted {
+      background: linear-gradient(90deg, #991b1b, #ef4444);
+    }
+
+    .gear-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 0.74rem;
+      font-weight: 800;
+    }
+
+    .gear-badge.active-light {
+      color: #fde047;
+    }
+
+    .gear-badge.active-water {
+      color: #38bdf8;
+    }
+
+    .gear-badge.locked {
+      color: #64748b;
+    }
+
+    .hud-mini-btn {
+      padding: 6px 9px;
+      font-size: 0.74rem;
+      border-radius: 8px;
+    }
+
+    /* MISSION STRIP */
+    .mission-banner {
+      flex: 0 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 5px 12px;
+      background: linear-gradient(90deg, rgba(127, 29, 29, 0.42), rgba(15, 23, 42, 0.88), rgba(20, 83, 45, 0.35));
+      border-bottom: 1px solid rgba(148, 163, 184, 0.2);
+      font-size: clamp(0.72rem, 1.5vw, 0.84rem);
+      font-weight: 700;
+      z-index: 12;
+    }
+
+    .mission-left {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      min-width: 0;
+    }
+
+    .mission-text {
+      color: #fef08a;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .chase-alert-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-size: 0.7rem;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      background: rgba(239, 68, 68, 0.22);
+      border: 1px solid var(--blood-red);
+      color: #fecaca;
+      animation: pulseDanger 0.75s ease-in-out infinite alternate;
+      white-space: nowrap;
+    }
+
+    @keyframes pulseDanger {
+      0% { opacity: 0.65; transform: scale(0.98); }
+      100% { opacity: 1; transform: scale(1.03); }
+    }
+
+    /* PLAYFIELD CANVAS AREA */
+    .arena-wrapper {
+      flex: 1 1 auto;
+      position: relative;
+      width: 100%;
+      overflow: hidden;
+      background: #030406;
+    }
+
+    #game-canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+    }
+
+    /* RED DANGER VIGNETTE WHEN GHOST CLOSE */
+    #danger-vignette {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0;
+      background: radial-gradient(circle at center, transparent 42%, rgba(220, 38, 38, 0.58) 100%);
+      transition: opacity 0.14s ease;
+      z-index: 5;
+    }
+
+    /* ON-SCREEN ROBLOX TOUCH / ACTION CONTROLS */
+    .controls-overlay {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 10;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      padding: clamp(10px, 2.2vh, 18px) clamp(10px, 2.5vw, 20px);
+    }
+
+    /* Virtual Joystick */
+    .joystick-zone {
+      pointer-events: auto;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .joystick-base {
+      position: relative;
+      width: clamp(98px, 15vw, 122px);
+      height: clamp(98px, 15vw, 122px);
+      border-radius: 50%;
+      background: rgba(10, 14, 22, 0.58);
+      border: 2px solid rgba(148, 163, 184, 0.36);
+      backdrop-filter: blur(4px);
+      box-shadow: inset 0 0 18px rgba(0, 0, 0, 0.75);
+      touch-action: none;
+    }
+
+    .joystick-knob {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 44px;
+      height: 44px;
+      margin: -22px 0 0 -22px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 30%, #4ade80, #14532d);
+      border: 2px solid #bbf7d0;
+      box-shadow: 0 0 14px rgba(74, 222, 128, 0.55);
+      pointer-events: none;
+    }
+
+    .control-caption {
+      font-size: 0.65rem;
+      font-weight: 700;
+      color: rgba(226, 232, 240, 0.8);
+      background: rgba(5, 8, 12, 0.72);
+      padding: 2px 7px;
+      border-radius: 6px;
+      border: 1px solid rgba(148, 163, 184, 0.25);
+    }
+
+    /* Right Action Buttons: Sprint + Creepy Hand Interact */
+    .action-pad {
+      pointer-events: auto;
+      display: flex;
+      align-items: flex-end;
+      gap: 10px;
+    }
+
+    .action-circle-btn {
+      width: clamp(68px, 11vw, 84px);
+      height: clamp(68px, 11vw, 84px);
+      border-radius: 50%;
+      border: 2px solid rgba(251, 191, 36, 0.72);
+      background: radial-gradient(circle at 30% 25%, rgba(69, 26, 3, 0.92), rgba(15, 8, 4, 0.94));
+      color: #fef3c7;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      font-size: 0.68rem;
+      font-weight: 800;
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.75);
+      cursor: pointer;
+      touch-action: none;
+      transition: transform 0.12s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+    }
+
+    .action-circle-btn.sprinting {
+      transform: scale(0.93);
+      border-color: #fde047;
+      box-shadow: 0 0 24px rgba(250, 204, 21, 0.75);
+      background: radial-gradient(circle at 30% 25%, #b45309, #451a03);
+    }
+
+    .action-circle-btn.exhausted {
+      opacity: 0.5;
+      border-color: #ef4444;
+    }
+
+    .interact-hand-btn {
+      width: clamp(78px, 12.5vw, 94px);
+      height: clamp(78px, 12.5vw, 94px);
+      border-radius: 50%;
+      border: 2px solid rgba(74, 222, 128, 0.55);
+      background: radial-gradient(circle at 30% 25%, rgba(16, 42, 32, 0.94), rgba(6, 12, 14, 0.96));
+      color: #dcfce7;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      font-size: 0.66rem;
+      font-weight: 800;
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.78);
+      cursor: pointer;
+      touch-action: none;
+      transition: transform 0.15s ease, box-shadow 0.2s ease, opacity 0.2s ease;
+      opacity: 0.65;
+    }
+
+    .interact-hand-btn.ready {
+      opacity: 1;
+      border-color: #4ade80;
+      box-shadow: 0 0 26px rgba(74, 222, 128, 0.75), inset 0 0 18px rgba(74, 222, 128, 0.3);
+      animation: readyPulse 0.85s ease-in-out infinite alternate;
+    }
+
+    @keyframes readyPulse {
+      0% { transform: scale(1); }
+      100% { transform: scale(1.07); }
+    }
+
+    /* FLOATING PROMPT ABOVE CANVAS BOTTOM */
+    #interact-toast {
+      position: absolute;
+      top: 10px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 11;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(8, 12, 18, 0.9);
+      border: 1.5px solid var(--ghost-green);
+      color: #dcfce7;
+      font-size: 0.78rem;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.75);
+      pointer-events: none;
+    }
+
+    /* ==================== 3. MODALS (ZERO-SCROLL FIT) ==================== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 4, 8, 0.84);
+      backdrop-filter: blur(7px);
+      z-index: 50;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 10px;
+    }
+
+    .modal-panel {
+      width: min(760px, 96vw);
+      max-height: 94dvh;
+      overflow-y: auto;
+      background: linear-gradient(165deg, rgba(12, 16, 24, 0.98), rgba(6, 8, 13, 0.99));
+      border: 1.5px solid rgba(239, 68, 68, 0.55);
+      border-radius: 16px;
+      padding: clamp(12px, 2vh, 18px);
+      box-shadow: 0 22px 60px rgba(0, 0, 0, 0.95), inset 0 0 24px rgba(239, 68, 68, 0.12);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .modal-panel.stage3-wide {
+      width: min(940px, 97vw);
+      overflow: hidden;
+      padding: clamp(10px, 1.5vh, 14px);
+      gap: 8px;
+    }
+
+    /* QUESTION TIMER BAR */
+    .q-header-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .q-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 8px;
+      font-size: 0.74rem;
+      font-weight: 800;
+      background: rgba(239, 68, 68, 0.2);
+      border: 1px solid rgba(239, 68, 68, 0.55);
+      color: #fecaca;
+    }
+
+    .q-timer-wrap {
+      width: 100%;
+      height: 12px;
+      background: rgba(2, 4, 8, 0.95);
+      border: 1px solid rgba(239, 68, 68, 0.55);
+      border-radius: 999px;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .q-timer-fill {
+      height: 100%;
+      width: 100%;
+      background: linear-gradient(90deg, #ef4444, #f59e0b, #4ade80);
+      transition: width 0.08s linear;
+    }
+
+    .q-chase-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: #fca5a5;
+    }
+
+    .q-prompt-box {
+      background: rgba(4, 7, 12, 0.88);
+      border: 1px solid rgba(148, 163, 184, 0.3);
+      border-left: 4px solid var(--ghost-green);
+      border-radius: 10px;
+      padding: clamp(10px, 1.8vh, 14px);
+      font-size: clamp(0.84rem, 1.8vw, 0.98rem);
+      line-height: 1.48;
+      color: #f8fafc;
+      font-weight: 600;
+    }
+
+    .q-options-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    @media (max-width: 560px) {
+      .q-options-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .q-option-btn {
+      justify-content: flex-start;
+      text-align: left;
+      padding: 10px 12px;
+      line-height: 1.32;
+      font-size: clamp(0.78rem, 1.6vw, 0.88rem);
+    }
+
+    /* STAGE 3 COMPACT 2-COLUMN ZERO-SCROLL PARAGRAPH BUILDER */
+    .s3-columns {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      align-items: stretch;
+    }
+
+    @media (max-width: 680px) {
+      .s3-columns {
+        grid-template-columns: 1fr 1fr;
+        gap: 6px;
+      }
+    }
+
+    .s3-col {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .s3-col-title {
+      font-size: 0.7rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--ghost-green);
+    }
+
+    .s3-slot {
+      min-height: 54px;
+      border-radius: 9px;
+      border: 1.5px dashed rgba(148, 163, 184, 0.45);
+      background: rgba(5, 8, 14, 0.82);
+      padding: 5px 8px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      cursor: pointer;
+      transition: border-color 0.16s ease, background 0.16s ease;
+    }
+
+    .s3-slot.drag-over {
+      border-color: var(--ghost-cyan);
+      background: rgba(34, 211, 238, 0.14);
+    }
+
+    .s3-slot.filled {
+      border-style: solid;
+      border-color: var(--ghost-green);
+      background: rgba(20, 83, 45, 0.22);
+    }
+
+    .s3-slot-tag {
+      font-size: 0.64rem;
+      font-weight: 800;
+      color: #fde047;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .s3-slot-text {
+      font-size: clamp(0.66rem, 1.25vw, 0.76rem);
+      line-height: 1.28;
+      color: #e2e8f0;
+      margin-top: 2px;
+    }
+
+    .s3-card-item {
+      border-radius: 9px;
+      border: 1.5px solid rgba(74, 222, 128, 0.38);
+      background: linear-gradient(155deg, rgba(17, 25, 37, 0.96), rgba(9, 13, 20, 0.98));
+      padding: 6px 8px;
+      display: flex;
+      align-items: flex-start;
+      gap: 6px;
+      cursor: grab;
+      font-size: clamp(0.66rem, 1.25vw, 0.76rem);
+      line-height: 1.28;
+      color: #f1f5f9;
+      transition: transform 0.15s ease, opacity 0.15s ease, border-color 0.15s ease;
+    }
+
+    .s3-card-item:hover {
+      border-color: var(--ghost-green);
+      transform: translateY(-1px);
+    }
+
+    .s3-card-item.used {
+      opacity: 0.3;
+      pointer-events: none;
+    }
+
+    .kw-highlight {
+      background: rgba(250, 204, 21, 0.28);
+      color: #fef08a;
+      padding: 0 3px;
+      border-radius: 3px;
+      font-weight: 800;
+    }
+
+    .s3-action-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 2px;
+    }
+
+    /* JUMPSCARE / FEEDBACK MODAL */
+    .jumpscare-banner {
+      text-align: center;
+      padding: 8px;
+      border-radius: 10px;
+      background: rgba(127, 29, 29, 0.35);
+      border: 1px solid var(--blood-red);
+    }
+
+    .edu-tip-box {
+      background: rgba(15, 23, 42, 0.92);
+      border: 1px solid rgba(74, 222, 128, 0.4);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 0.84rem;
+      line-height: 1.48;
+      color: #e2e8f0;
+    }
+
+    /* LEADERBOARD TABLE */
+    .lb-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: clamp(0.74rem, 1.5vw, 0.84rem);
+    }
+
+    .lb-table th, .lb-table td {
+      padding: 7px 8px;
+      text-align: left;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.2);
+    }
+
+    .lb-table th {
+      color: var(--ghost-green);
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      background: rgba(15, 23, 42, 0.8);
+    }
+
+    .lb-row-current {
+      background: rgba(74, 222, 128, 0.16);
+      font-weight: 800;
+      color: #fef08a;
+    }
+
+    /* NOTA CARDS */
+    .nota-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    @media (max-width: 600px) {
+      .nota-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .nota-item {
+      background: rgba(15, 23, 42, 0.88);
+      border: 1px solid rgba(148, 163, 184, 0.28);
+      border-left: 4px solid var(--ghost-green);
+      border-radius: 10px;
+      padding: 10px;
+      font-size: 0.8rem;
+      line-height: 1.42;
+    }
+
+    .nota-item h4 {
+      color: #fde047;
+      margin-bottom: 4px;
+      font-size: 0.86rem;
+    }
+
+    .cert-box {
+      border: 2px solid #fbbf24;
+      border-radius: 14px;
+      padding: 12px 14px;
+      background: radial-gradient(circle at top, rgba(251, 191, 36, 0.16), rgba(9, 13, 22, 0.96));
+      text-align: center;
+    }
+
+    .cert-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .cert-stat-pill {
+      background: rgba(2, 6, 12, 0.75);
+      border: 1px solid rgba(251, 191, 36, 0.35);
+      border-radius: 9px;
+      padding: 6px;
+    }
+
+    /* FINISHER SUBTITLE OVERLAY */
+    #finisher-caption {
+      position: absolute;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: min(680px, 92vw);
+      padding: 10px 16px;
+      border-radius: 12px;
+      background: rgba(4, 7, 12, 0.88);
+      border: 1.5px solid #38bdf8;
+      color: #f0f9ff;
+      text-align: center;
+      font-weight: 800;
+      font-size: clamp(0.84rem, 1.9vw, 1.04rem);
+      z-index: 30;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.85);
+    }
+
+    @media (max-width: 640px) {
+      .hud-chip.hide-sm {
+        display: none;
+      }
+      .hud-header {
+        padding: 4px 7px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- CUSTOM CREEPY HAND SVG CURSOR (DESKTOP HOVER) -->
+  <div id="creepy-cursor" aria-hidden="true">
+    <svg viewBox="0 0 64 64" width="34" height="34" fill="none">
+      <path d="M22 36V13c0-2.5 3.6-2.8 4-0.4l1 15V8c0-2.8 4-2.8 4.2 0l0.6 19 2-17c0.4-2.6 4.2-2.2 4 0.5l-1 18 3.8-13c0.8-2.4 4.3-1.4 3.6 1.2L39 36l6.2-5.5c2-1.8 4.6 0.8 2.8 3.2L39 48c-2.5 3.6-6.2 6-11.2 6H24c-6.2 0-10-4.6-10-10.5V28c0-2.6 3.8-2.8 4.1-0.2L20 36h2z" fill="#cbd5e1" stroke="#0f172a" stroke-width="2.5" stroke-linejoin="round"/>
+      <path d="M23.5 10l0.5-4.5M29 5.5l0.3-4.5M35.5 7.5l0.8-4.5M42 13.5l1.6-4" stroke="#4ade80" stroke-width="2.4" stroke-linecap="round"/>
+      <path d="M22 44c4-2 9-2 13 0" stroke="#64748b" stroke-width="2" stroke-linecap="round"/>
+    </svg>
+  </div>
+
+  <!-- ==================== 1. START SCREEN ==================== -->
+  <section id="start-screen">
+    <canvas id="preview-canvas"></canvas>
+
+    <div class="start-top-bar">
+      <div class="roblox-tag">
+        <span class="hand-icon red-glow" data-hand="18"></span>
+        <span>BAHASA MELAYU TINGKATAN 3</span>
+      </div>
+      <button id="start-mute-btn" class="horror-btn hud-mini-btn clickable-hand" type="button">
+        <span class="hand-icon" data-hand="18"></span>
+        <span id="start-mute-label">Bunyi: AKTIF</span>
+      </button>
+    </div>
+
+    <div class="start-center-header">
+      <h1 class="horror-title main-title-text">BAYANG DI AMBANG MALAM</h1>
+      <p class="main-subtitle-text">Gerak Bebas • Lari Pecut Stamina • Jawab Cepat AI-AH-AC-AP Atau Ditangkap Hantu!</p>
+    </div>
+
+    <div class="start-box">
+      <div class="input-wrap">
+        <label for="student-name-input">
+          <span>Nama Murid (Wajib Diisi)</span>
+          <span style="color:#fbbf24;">3 Nyawa / Tahap</span>
+        </label>
+        <input
+          id="student-name-input"
+          class="name-input"
+          type="text"
+          maxlength="28"
+          placeholder="Taip nama penuh atau nama panggilan anda..."
+          autocomplete="off"
+        />
+        <div id="name-warning" class="name-warning"></div>
+      </div>
+
+      <div class="start-actions-grid">
+        <button id="btn-start-game" class="horror-btn danger-btn full-row clickable-hand" type="button">
+          <span class="hand-icon red-glow" data-hand="24"></span>
+          <span>MULA PERMAINAN</span>
+        </button>
+        <button id="btn-open-nota" class="horror-btn clickable-hand" type="button">
+          <span class="hand-icon" data-hand="20"></span>
+          <span>Nota Ringkas AI-AH-AC-AP</span>
+        </button>
+        <button id="btn-open-lb" class="horror-btn amber-btn clickable-hand" type="button">
+          <span class="hand-icon amber-glow" data-hand="20"></span>
+          <span>Papan Pendahulu</span>
+        </button>
+      </div>
+
+      <div class="controls-mini-hint">
+        Komputer: <strong>WASD / Anak Panah</strong> Gerak • <strong>SHIFT</strong> Sprint • <strong>E / Klik Ikon Tangan</strong> Interaksi<br/>
+        Telefon Pintar: <strong>Kayu Ria Maya</strong> + Butang <strong>SPRINT</strong> &amp; <strong>Tangan Seram</strong>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 2. GAMEPLAY SCREEN (ZERO-SCROLL) ==================== -->
+  <section id="game-screen" class="hidden">
+    <!-- TOP HUD -->
+    <header class="hud-header">
+      <div class="hud-cluster">
+        <div class="hud-chip">
+          <span class="hud-k">Pemain</span>
+          <span id="hud-name" class="hud-v">-</span>
+        </div>
+        <div class="hud-chip">
+          <span class="hud-k">Tahap</span>
+          <span id="hud-stage" class="hud-v" style="color:#4ade80;">T1: Ruang Tamu</span>
+        </div>
+        <div class="hud-chip">
+          <span class="hud-k">Nyawa (3 Max)</span>
+          <div id="hud-lives" class="hearts-row">
+            <span class="heart-pip">♥</span>
+            <span class="heart-pip">♥</span>
+            <span class="heart-pip">♥</span>
+          </div>
+        </div>
+        <div class="hud-chip">
+          <span class="hud-k">Markah / Kombo</span>
+          <span id="hud-score" class="hud-v" style="color:#fde047;">0 (x1)</span>
+        </div>
+      </div>
+
+      <div class="hud-cluster">
+        <div class="hud-chip">
+          <span class="hud-k" id="hud-stamina-label">Stamina Sprint</span>
+          <div class="meter-track">
+            <div id="hud-stamina-fill" class="stamina-bar-fill"></div>
+          </div>
+        </div>
+        <div class="hud-chip hide-sm">
+          <span class="hud-k">Alatan</span>
+          <span id="hud-gear" class="gear-badge locked">Tiada Lampu Suluh</span>
+        </div>
+        <button id="hud-nota-btn" class="horror-btn hud-mini-btn clickable-hand" type="button">
+          <span class="hand-icon" data-hand="16"></span>
+          <span>Nota</span>
+        </button>
+        <button id="hud-mute-btn" class="horror-btn hud-mini-btn clickable-hand" type="button">
+          <span class="hand-icon" data-hand="16"></span>
+          <span id="hud-mute-label">Bunyi</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- MISSION STRIP -->
+    <div class="mission-banner">
+      <div class="mission-left">
+        <span class="hand-icon amber-glow" data-hand="18"></span>
+        <span id="mission-text" class="mission-text">Misi: Siasat 4 objek berhantu di Ruang Tamu (0/4)</span>
+      </div>
+      <div id="chase-indicator" class="chase-alert-pill hidden">
+        <span>⚠ HANTU MENGEJAR!</span>
+      </div>
+    </div>
+
+    <!-- PLAYFIELD CANVAS -->
+    <div class="arena-wrapper" id="arena-wrapper">
+      <canvas id="game-canvas"></canvas>
+      <div id="danger-vignette"></div>
+
+      <div id="interact-toast" class="hidden">
+        <span class="hand-icon" data-hand="18"></span>
+        <span id="interact-toast-text">Tekan E atau Ikon Tangan Seram!</span>
+      </div>
+
+      <div id="finisher-caption" class="hidden"></div>
+
+      <!-- ROBLOX-STYLE ON-SCREEN CONTROLS -->
+      <div class="controls-overlay" id="controls-overlay">
+        <div class="joystick-zone">
+          <div class="joystick-base" id="joystick-base">
+            <div class="joystick-knob" id="joystick-knob"></div>
+          </div>
+          <span class="control-caption">GERAK (WASD)</span>
+        </div>
+
+        <div class="action-pad">
+          <button id="btn-sprint" class="action-circle-btn clickable-hand" type="button">
+            <span style="font-size:1.1rem;">⚡</span>
+            <span>SPRINT</span>
+            <span id="sprint-pct-label" style="font-size:0.62rem;color:#fde047;">100%</span>
+          </button>
+
+          <button id="btn-interact" class="interact-hand-btn clickable-hand" type="button">
+            <span class="hand-icon" data-hand="30"></span>
+            <span id="interact-btn-label">SENTUH (E)</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== MODAL 1: FAST QUESTION (STAGE 1 & 2) ==================== -->
+  <div id="question-modal" class="modal-backdrop hidden">
+    <div class="modal-panel">
+      <div class="q-header-row">
+        <div class="q-badge">
+          <span class="hand-icon red-glow" data-hand="18"></span>
+          <span id="q-source-label">SERANGAN HANTU — JAWAB PANTAS!</span>
+        </div>
+        <span id="q-time-text" style="font-weight:800;color:#fde047;font-size:0.88rem;">14.0s</span>
+      </div>
+
+      <div class="q-timer-wrap">
+        <div id="q-timer-fill" class="q-timer-fill"></div>
+      </div>
+      <div class="q-chase-strip">
+        <span id="q-ghost-warning">Hantu semakin menghampiri! Jawab cepat sebelum ditangkap!</span>
+        <span id="q-progress-pill" style="color:#4ade80;">1 / 4</span>
+      </div>
+
+      <div id="q-prompt-box" class="q-prompt-box"></div>
+      <div id="q-options-grid" class="q-options-grid"></div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 2: STAGE 3 PARAGRAPH ORDERING (2-COL ZERO-SCROLL) ==================== -->
+  <div id="stage3-modal" class="modal-backdrop hidden">
+    <div class="modal-panel stage3-wide">
+      <div class="q-header-row">
+        <div class="q-badge">
+          <span class="hand-icon red-glow" data-hand="18"></span>
+          <span id="s3-phase-title">FASA 1/3 — CAS AIR AJAIB (SUSUN AI → AH → AC → AP)</span>
+        </div>
+        <span id="s3-time-text" style="font-weight:800;color:#fde047;font-size:0.86rem;">35.0s</span>
+      </div>
+
+      <div class="q-timer-wrap" style="height:10px;">
+        <div id="s3-timer-fill" class="q-timer-fill"></div>
+      </div>
+
+      <div class="s3-columns">
+        <!-- LEFT COLUMN: 4 TARGET SLOTS -->
+        <div class="s3-col">
+          <div class="s3-col-title">Susunan Perenggan (Klik slot untuk kosongkan)</div>
+          <div id="s3-slots-container" style="display:flex;flex-direction:column;gap:5px;"></div>
+        </div>
+
+        <!-- RIGHT COLUMN: 4 SHUFFLED SENTENCES -->
+        <div class="s3-col">
+          <div class="s3-col-title">Pilihan Ayat (Klik atau Seret ke Kiri)</div>
+          <div id="s3-pool-container" style="display:flex;flex-direction:column;gap:5px;"></div>
+        </div>
+      </div>
+
+      <div class="s3-action-bar">
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <button id="s3-hint-btn" class="horror-btn amber-btn hud-mini-btn clickable-hand" type="button">
+            <span class="hand-icon amber-glow" data-hand="16"></span>
+            <span>Imbasan Penanda Wacana</span>
+          </button>
+          <button id="s3-reset-btn" class="horror-btn hud-mini-btn clickable-hand" type="button">
+            <span class="hand-icon" data-hand="16"></span>
+            <span>Susun Semula</span>
+          </button>
+        </div>
+        <button id="s3-submit-btn" class="horror-btn cyan-btn hud-mini-btn clickable-hand" type="button" style="padding:8px 16px;">
+          <span class="hand-icon" data-hand="18"></span>
+          <span>Mainkan Kombo</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 3: FEEDBACK / JUMPSCARE / LEVEL UP ==================== -->
+  <div id="feedback-modal" class="modal-backdrop hidden">
+    <div class="modal-panel" style="width:min(540px, 95vw);">
+      <div id="fb-banner" class="jumpscare-banner">
+        <h2 id="fb-title" class="horror-title" style="font-size:1.85rem;">TERKENA SERANGAN HANTU!</h2>
+        <p id="fb-subtitle" style="font-size:0.84rem;color:#fecaca;margin-top:4px;font-weight:700;"></p>
+      </div>
+      <div id="fb-edu-box" class="edu-tip-box"></div>
+      <div id="fb-actions" style="display:flex;justify-content:center;gap:10px;flex-wrap:wrap;"></div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 4: NOTA RINGKAS AI-AH-AC-AP ==================== -->
+  <div id="nota-modal" class="modal-backdrop hidden">
+    <div class="modal-panel">
+      <div class="q-header-row">
+        <h2 class="horror-title" style="font-size:1.7rem;">NOTA ULANG KAJI: AI • AH • AC • AP</h2>
+        <button id="btn-close-nota" class="horror-btn hud-mini-btn clickable-hand" type="button">
+          <span class="hand-icon" data-hand="16"></span>
+          <span>Tutup</span>
+        </button>
+      </div>
+      <div class="nota-grid">
+        <div class="nota-item" style="border-left-color:#4ade80;">
+          <h4>1. AI — Ayat Isi (Ayat Topik)</h4>
+          <p>Menyatakan isi utama atau fokus perenggan secara tepat dan terus menjawab kehendak soalan karangan.</p>
+          <p style="margin-top:4px;color:#86efac;"><strong>Penanda Wacana:</strong> Antara punca/kebaikan/keburukan/kepentingan..., Selain itu..., Di samping itu...</p>
+        </div>
+        <div class="nota-item" style="border-left-color:#38bdf8;">
+          <h4>2. AH — Ayat Huraian</h4>
+          <p>Menghuraikan sebab (mengapa), cara (bagaimana) atau kesan daripada Ayat Isi agar lebih jelas dan mendalam.</p>
+          <p style="margin-top:4px;color:#7dd3fc;"><strong>Penanda Wacana:</strong> Hal ini dikatakan demikian kerana..., Tambahan pula..., Kesannya..., Malahan...</p>
+        </div>
+        <div class="nota-item" style="border-left-color:#fbbf24;">
+          <h4>3. AC — Ayat Contoh</h4>
+          <p>Memberikan bukti konkrit, situasi sebenar, atau contoh khusus untuk menyokong huraian yang telah diberikan.</p>
+          <p style="margin-top:4px;color:#fde68a;"><strong>Penanda Wacana:</strong> Sebagai contoh..., Misalnya..., Tamsilnya..., Antaranya termasuklah...</p>
+        </div>
+        <div class="nota-item" style="border-left-color:#f87171;">
+          <h4>4. AP — Ayat Penegas</h4>
+          <p>Menegaskan semula isi utama perenggan sebagai penutup kukuh supaya karangan tersusun dan meyakinkan.</p>
+          <p style="margin-top:4px;color:#fca5a5;"><strong>Penanda Wacana:</strong> Jelaslah bahawa..., Tegasnya..., Sesungguhnya..., Izharnya...</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 5: LEADERBOARD (TIADA BUTANG PADAM) ==================== -->
+  <div id="lb-modal" class="modal-backdrop hidden">
+    <div class="modal-panel" style="width:min(660px, 96vw);">
+      <div class="q-header-row">
+        <h2 class="horror-title" style="font-size:1.75rem;">PAPAN PENDAHULU (TOP 10)</h2>
+        <button id="btn-close-lb" class="horror-btn hud-mini-btn clickable-hand" type="button">
+          <span class="hand-icon" data-hand="16"></span>
+          <span>Tutup</span>
+        </button>
+      </div>
+      <div style="overflow-x:auto;">
+        <table class="lb-table">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Nama Murid</th>
+              <th>Markah</th>
+              <th>Tahap</th>
+              <th>Lencana</th>
+            </tr>
+          </thead>
+          <tbody id="lb-tbody"></tbody>
+        </table>
+      </div>
+      <p style="font-size:0.72rem;color:#94a3b8;text-align:center;">
+        Rekod pencapaian murid disimpan secara kekal di pelayar ini.
+      </p>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 6: VICTORY / GAME END SUMMARY ==================== -->
+  <div id="victory-modal" class="modal-backdrop hidden">
+    <div class="modal-panel" style="width:min(720px, 96vw);">
+      <div class="cert-box">
+        <div style="font-size:0.72rem;font-weight:800;letter-spacing:0.1em;color:#fde047;text-transform:uppercase;">
+          SIJIL KELANGSUNGAN HIDUP • BAHASA MELAYU TINGKATAN 3
+        </div>
+        <h2 id="end-cert-title" class="horror-title" style="font-size:2rem;margin-top:3px;">BERJAYA KELUAR DARI RUMAH HANTU!</h2>
+        <p id="end-cert-desc" style="font-size:0.86rem;color:#e2e8f0;margin-top:4px;"></p>
+
+        <div class="cert-stats">
+          <div class="cert-stat-pill">
+            <div class="hud-k">Nama Murid</div>
+            <div id="end-stat-name" class="hud-v" style="color:#4ade80;">-</div>
+          </div>
+          <div class="cert-stat-pill">
+            <div class="hud-k">Jumlah Markah</div>
+            <div id="end-stat-score" class="hud-v" style="color:#fde047;">0</div>
+          </div>
+          <div class="cert-stat-pill">
+            <div class="hud-k">Lencana &amp; Ketepatan</div>
+            <div id="end-stat-badge" class="hud-v" style="color:#38bdf8;">-</div>
+          </div>
+        </div>
+      </div>
+
+      <div style="max-height:220px;overflow-y:auto;border:1px solid rgba(148,163,184,0.22);border-radius:10px;">
+        <table class="lb-table">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Nama Murid</th>
+              <th>Markah</th>
+              <th>Tahap</th>
+              <th>Lencana</th>
+            </tr>
+          </thead>
+          <tbody id="end-lb-tbody"></tbody>
+        </table>
+      </div>
+
+      <div style="display:flex;justify-content:center;gap:10px;flex-wrap:wrap;">
+        <button id="btn-play-again" class="horror-btn danger-btn clickable-hand" type="button" style="padding:10px 22px;">
+          <span class="hand-icon red-glow" data-hand="20"></span>
+          <span>Main Semula</span>
+        </button>
+        <button id="btn-back-menu" class="horror-btn clickable-hand" type="button" style="padding:10px 20px;">
+          <span class="hand-icon" data-hand="20"></span>
+          <span>Skrin Utama</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      /* =====================================================================
+         1. INLINE CREEPY HAND SVG GENERATOR & CUSTOM DESKTOP CURSOR
+      ===================================================================== */
+      function createCreepyHandSVG(size) {
+        const s = size || 20;
+        return `<svg viewBox="0 0 64 64" width="${s}" height="${s}" fill="none" aria-hidden="true">
+          <path d="M22 36V13c0-2.5 3.6-2.8 4-0.4l1 15V8c0-2.8 4-2.8 4.2 0l0.6 19 2-17c0.4-2.6 4.2-2.2 4 0.5l-1 18 3.8-13c0.8-2.4 4.3-1.4 3.6 1.2L39 36l6.2-5.5c2-1.8 4.6 0.8 2.8 3.2L39 48c-2.5 3.6-6.2 6-11.2 6H24c-6.2 0-10-4.6-10-10.5V28c0-2.6 3.8-2.8 4.1-0.2L20 36h2z" fill="#dbeafe" stroke="#090d16" stroke-width="2.6" stroke-linejoin="round"/>
+          <path d="M23.5 10l0.5-4.5M29 5.5l0.3-4.5M35.5 7.5l0.8-4.5M42 13.5l1.6-4" stroke="#4ade80" stroke-width="2.5" stroke-linecap="round"/>
+          <path d="M21 43c4-2.2 9.5-2.2 13.5 0" stroke="#475569" stroke-width="2" stroke-linecap="round"/>
+        </svg>`;
+      }
+
+      function populateCreepyHands() {
+        document.querySelectorAll("[data-hand]").forEach((el) => {
+          el.innerHTML = createCreepyHandSVG(Number(el.getAttribute("data-hand")) || 20);
+        });
+      }
+
+      // Desktop creepy-hand pointer follower
+      const creepyCursorEl = document.getElementById("creepy-cursor");
+      const isTouchDevice = "ontouchstart" in window || navigator.maxTouchPoints > 0;
+      if (!isTouchDevice) {
+        document.addEventListener("mousemove", (e) => {
+          const target = e.target;
+          const isInteractive = target && (target.closest("button, .clickable-hand, .s3-slot, .s3-card-item") !== null);
+          if (isInteractive) {
+            document.body.classList.add("custom-hand-active");
+            creepyCursorEl.style.display = "block";
+            creepyCursorEl.style.left = e.clientX + "px";
+            creepyCursorEl.style.top = e.clientY + "px";
+          } else {
+            document.body.classList.remove("custom-hand-active");
+            creepyCursorEl.style.display = "none";
+          }
+        });
+      }
+
+      /* =====================================================================
+         2. WEB AUDIO API — HORROR AMBIENCE, CHASE MUSIC & SFX
+      ===================================================================== */
+      const AudioEngine = {
+        ctx: null,
+        muted: false,
+        chaseInterval: null,
+        ambientNodes: null,
+        chaseMode: false,
+        chaseStep: 0,
+
+        init() {
+          try {
+            if (!this.ctx) {
+              const AC = window.AudioContext || window.webkitAudioContext;
+              this.ctx = new AC();
+            }
+            if (this.ctx.state === "suspended") {
+              this.ctx.resume();
+            }
+          } catch (e) {
+            // Ignore audio init errors gracefully
+          }
+        },
+
+        toggleMute() {
+          this.muted = !this.muted;
+          if (this.muted) {
+            this.stopAmbience();
+            this.stopChaseMusic();
+          } else {
+            this.init();
+            if (Game.running && !Game.inFinisher) {
+              this.startAmbience();
+              if (this.chaseMode) this.startChaseMusic();
+            }
+          }
+          const txt = this.muted ? "Bunyi: SENYAP" : "Bunyi: AKTIF";
+          document.getElementById("start-mute-label").textContent = txt;
+          document.getElementById("hud-mute-label").textContent = this.muted ? "Senyap" : "Bunyi";
+        },
+
+        startAmbience() {
+          if (this.muted || !this.ctx || this.ambientNodes) return;
+          try {
+            const osc = this.ctx.createOscillator();
+            const lfo = this.ctx.createOscillator();
+            const lfoGain = this.ctx.createGain();
+            const gain = this.ctx.createGain();
+            const filter = this.ctx.createBiquadFilter();
+
+            osc.type = "sawtooth";
+            osc.frequency.value = 48;
+            filter.type = "lowpass";
+            filter.frequency.value = 140;
+
+            lfo.frequency.value = 0.28;
+            lfoGain.gain.value = 40;
+            lfo.connect(lfoGain);
+            lfoGain.connect(filter.frequency);
+
+            gain.gain.value = 0.045;
+            osc.connect(filter);
+            filter.connect(gain);
+            gain.connect(this.ctx.destination);
+
+            osc.start();
+            lfo.start();
+            this.ambientNodes = { osc, lfo, gain };
+          } catch (e) {}
+        },
+
+        stopAmbience() {
+          if (!this.ambientNodes) return;
+          try {
+            this.ambientNodes.osc.stop();
+            this.ambientNodes.lfo.stop();
+          } catch (e) {}
+          this.ambientNodes = null;
+        },
+
+        startChaseMusic() {
+          this.chaseMode = true;
+          if (this.muted || !this.ctx || this.chaseInterval) return;
+          this.chaseStep = 0;
+          // Tense Roblox-horror style heartbeat + eerie dissonant synth stabs
+          const eerieNotes = [220, 233.08, 196, 207.65, 293.66, 277.18, 233.08, 185];
+          this.chaseInterval = setInterval(() => {
+            if (this.muted || !this.ctx || this.ctx.state !== "running") return;
+            const now = this.ctx.currentTime;
+            const step = this.chaseStep++;
+
+            // Heartbeat thump (lub-dub)
+            if (step % 2 === 0) {
+              this.playHeartThump(now, 66, 0.22);
+              this.playHeartThump(now + 0.14, 52, 0.14);
+            }
+
+            // Dissonant horror violin/synth stab
+            if (step % 2 === 1 || step % 4 === 0) {
+              const freq = eerieNotes[step % eerieNotes.length];
+              const osc = this.ctx.createOscillator();
+              const osc2 = this.ctx.createOscillator();
+              const gain = this.ctx.createGain();
+              const filter = this.ctx.createBiquadFilter();
+
+              osc.type = "sawtooth";
+              osc2.type = "triangle";
+              osc.frequency.setValueAtTime(freq, now);
+              osc2.frequency.setValueAtTime(freq * 1.035, now); // unsettling detune
+
+              filter.type = "bandpass";
+              filter.frequency.setValueAtTime(920, now);
+              filter.Q.value = 3.5;
+
+              gain.gain.setValueAtTime(0.001, now);
+              gain.gain.linearRampToValueAtTime(0.065, now + 0.04);
+              gain.gain.exponentialRampToValueAtTime(0.001, now + 0.34);
+
+              osc.connect(filter);
+              osc2.connect(filter);
+              filter.connect(gain);
+              gain.connect(this.ctx.destination);
+
+              osc.start(now);
+              osc2.start(now);
+              osc.stop(now + 0.36);
+              osc2.stop(now + 0.36);
+            }
+          }, 340);
+        },
+
+        stopChaseMusic() {
+          this.chaseMode = false;
+          if (this.chaseInterval) {
+            clearInterval(this.chaseInterval);
+            this.chaseInterval = null;
+          }
+        },
+
+        playHeartThump(when, freq, vol) {
+          try {
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+            osc.type = "sine";
+            osc.frequency.setValueAtTime(freq, when);
+            osc.frequency.exponentialRampToValueAtTime(28, when + 0.12);
+            gain.gain.setValueAtTime(vol, when);
+            gain.gain.exponentialRampToValueAtTime(0.001, when + 0.14);
+            osc.connect(gain);
+            gain.connect(this.ctx.destination);
+            osc.start(when);
+            osc.stop(when + 0.15);
+          } catch (e) {}
+        },
+
+        playFootstep(sprinting) {
+          if (this.muted || !this.ctx) return;
+          try {
+            const now = this.ctx.currentTime;
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+            osc.type = "triangle";
+            osc.frequency.setValueAtTime(sprinting ? 140 : 105, now);
+            osc.frequency.exponentialRampToValueAtTime(45, now + 0.06);
+            gain.gain.setValueAtTime(sprinting ? 0.08 : 0.045, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.07);
+            osc.connect(gain);
+            gain.connect(this.ctx.destination);
+            osc.start(now);
+            osc.stop(now + 0.08);
+          } catch (e) {}
+        },
+
+        playPickup() {
+          if (this.muted || !this.ctx) return;
+          try {
+            const now = this.ctx.currentTime;
+            [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
+              const osc = this.ctx.createOscillator();
+              const g = this.ctx.createGain();
+              osc.type = "sine";
+              osc.frequency.setValueAtTime(f, now + i * 0.07);
+              g.gain.setValueAtTime(0.11, now + i * 0.07);
+              g.gain.exponentialRampToValueAtTime(0.001, now + i * 0.07 + 0.26);
+              osc.connect(g);
+              g.connect(this.ctx.destination);
+              osc.start(now + i * 0.07);
+              osc.stop(now + i * 0.07 + 0.28);
+            });
+          } catch (e) {}
+        },
+
+        playCorrectBlast() {
+          if (this.muted || !this.ctx) return;
+          try {
+            const now = this.ctx.currentTime;
+            [440, 554.37, 659.25, 880].forEach((f, idx) => {
+              const osc = this.ctx.createOscillator();
+              const g = this.ctx.createGain();
+              osc.type = "triangle";
+              osc.frequency.setValueAtTime(f, now + idx * 0.05);
+              g.gain.setValueAtTime(0.12, now + idx * 0.05);
+              g.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.05 + 0.35);
+              osc.connect(g);
+              g.connect(this.ctx.destination);
+              osc.start(now + idx * 0.05);
+              osc.stop(now + idx * 0.05 + 0.37);
+            });
+          } catch (e) {}
+        },
+
+        playJumpscare() {
+          if (this.muted || !this.ctx) return;
+          try {
+            const now = this.ctx.currentTime;
+            // Dissonant screech + noise burst
+            [185, 207, 466, 740].forEach((f) => {
+              const osc = this.ctx.createOscillator();
+              const g = this.ctx.createGain();
+              osc.type = "sawtooth";
+              osc.frequency.setValueAtTime(f, now);
+              osc.frequency.exponentialRampToValueAtTime(f * 0.52, now + 0.65);
+              g.gain.setValueAtTime(0.13, now);
+              g.gain.exponentialRampToValueAtTime(0.001, now + 0.68);
+              osc.connect(g);
+              g.connect(this.ctx.destination);
+              osc.start(now);
+              osc.stop(now + 0.7);
+            });
+
+            // White noise roar
+            const bufferSize = this.ctx.sampleRate * 0.45;
+            const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
+            const data = buffer.getChannelData(0);
+            for (let i = 0; i < bufferSize; i++) data[i] = (Math.random() * 2 - 1) * (1 - i / bufferSize);
+            const noise = this.ctx.createBufferSource();
+            noise.buffer = buffer;
+            const nGain = this.ctx.createGain();
+            nGain.gain.setValueAtTime(0.18, now);
+            nGain.gain.exponentialRampToValueAtTime(0.001, now + 0.45);
+            noise.connect(nGain);
+            nGain.connect(this.ctx.destination);
+            noise.start(now);
+          } catch (e) {}
+        },
+
+        playMagicWaterFinisher() {
+          if (this.muted || !this.ctx) return;
+          try {
+            const now = this.ctx.currentTime;
+            // 1. Pressurized magic water spray hiss (bandpass noise)
+            const sprayDur = 2.4;
+            const bufSize = Math.floor(this.ctx.sampleRate * sprayDur);
+            const buf = this.ctx.createBuffer(1, bufSize, this.ctx.sampleRate);
+            const d = buf.getChannelData(0);
+            for (let i = 0; i < bufSize; i++) d[i] = Math.random() * 2 - 1;
+            const noise = this.ctx.createBufferSource();
+            noise.buffer = buf;
+
+            const bp = this.ctx.createBiquadFilter();
+            bp.type = "bandpass";
+            bp.frequency.setValueAtTime(2200, now);
+            bp.frequency.linearRampToValueAtTime(3400, now + 1.2);
+            bp.Q.value = 1.2;
+
+            const ng = this.ctx.createGain();
+            ng.gain.setValueAtTime(0.001, now);
+            ng.gain.linearRampToValueAtTime(0.18, now + 0.25);
+            ng.gain.linearRampToValueAtTime(0.14, now + 2.0);
+            ng.gain.exponentialRampToValueAtTime(0.001, now + sprayDur);
+
+            noise.connect(bp);
+            bp.connect(ng);
+            ng.connect(this.ctx.destination);
+            noise.start(now);
+
+            // 2. Boss ghost agonizing writhing wail (wobbling descending screech)
+            const wail = this.ctx.createOscillator();
+            const vib = this.ctx.createOscillator();
+            const vibGain = this.ctx.createGain();
+            const wg = this.ctx.createGain();
+
+            wail.type = "sawtooth";
+            wail.frequency.setValueAtTime(680, now + 0.2);
+            wail.frequency.exponentialRampToValueAtTime(140, now + 2.5);
+
+            vib.frequency.value = 16; // rapid pain tremble
+            vibGain.gain.value = 55;
+            vib.connect(vibGain);
+            vibGain.connect(wail.frequency);
+
+            wg.gain.setValueAtTime(0.001, now + 0.2);
+            wg.gain.linearRampToValueAtTime(0.16, now + 0.45);
+            wg.gain.exponentialRampToValueAtTime(0.001, now + 2.55);
+
+            wail.connect(wg);
+            wg.connect(this.ctx.destination);
+            wail.start(now + 0.2);
+            vib.start(now + 0.2);
+            wail.stop(now + 2.6);
+            vib.stop(now + 2.6);
+
+            // 3. Sunrise escape victory chord at +2.7s
+            [261.63, 329.63, 392.0, 523.25, 659.25].forEach((freq, idx) => {
+              const osc = this.ctx.createOscillator();
+              const g = this.ctx.createGain();
+              osc.type = "triangle";
+              osc.frequency.setValueAtTime(freq, now + 2.7 + idx * 0.08);
+              g.gain.setValueAtTime(0.09, now + 2.7 + idx * 0.08);
+              g.gain.exponentialRampToValueAtTime(0.001, now + 4.4);
+              osc.connect(g);
+              g.connect(this.ctx.destination);
+              osc.start(now + 2.7 + idx * 0.08);
+              osc.stop(now + 4.5);
+            });
+          } catch (e) {}
+        }
+      };
+
+      /* =====================================================================
+         3. EDUCATIONAL CONTENT — BAHASA MELAYU TINGKATAN 3 (AI, AH, AC, AP)
+      ===================================================================== */
+      const STAGE1_QUESTIONS = [
+        {
+          objectName: "Peti Misteri: Teras Rimba",
+          prompt: "Apakah fungsi utama <strong>Ayat Isi (AI)</strong> dalam sesuatu perenggan isi karangan Bahasa Melayu Tingkatan 3?",
+          options: [
+            { label: "AI — Menyatakan isi utama / fokus perenggan yang menjawab kehendak soalan", correct: true },
+            { label: "AH — Memberikan bukti contoh khusus dan situasi sebenar sahaja", correct: false },
+            { label: "AC — Menutup perenggan dengan kata penegas seperti Jelaslah bahawa", correct: false },
+            { label: "AP — Menghuraikan kronologi cerita secara panjang lebar tanpa isi", correct: false }
+          ],
+          tip: "<strong>Ayat Isi (AI)</strong> diletakkan pada permulaan perenggan untuk menyatakan idea utama yang terus menjawab tugasan karangan (contoh penanda wacana: <em>Antara punca..., Selain itu...</em>)."
+        },
+        {
+          objectName: "Peti Misteri: Kristal Gunung",
+          prompt: "Kenal pasti jenis ayat berikut:<br/><em>\"Sebagai contoh, pihak sekolah boleh menganjurkan kempen gotong-royong dan pertandingan kelas terbersih pada setiap bulan.\"</em>",
+          options: [
+            { label: "AI — Ayat Isi", correct: false },
+            { label: "AH — Ayat Huraian", correct: false },
+            { label: "AC — Ayat Contoh", correct: true },
+            { label: "AP — Ayat Penegas", correct: false }
+          ],
+          tip: "Frasa <strong>\"Sebagai contoh\"</strong> merupakan penanda wacana khusus bagi <strong>Ayat Contoh (AC)</strong> untuk mengemukakan bukti atau aktiviti konkrit."
+        },
+        {
+          objectName: "Peti Misteri: Ikatan Zamrud",
+          prompt: "Ayat manakah yang paling tepat berfungsi sebagai <strong>Ayat Penegas (AP)</strong> untuk menutup perenggan?",
+          options: [
+            { label: "Hal ini dikatakan demikian kerana remaja kurang pengawasan ibu bapa.", correct: false },
+            { label: "Tegasnya, disiplin diri yang tinggi mampu membentuk remaja yang cemerlang.", correct: true },
+            { label: "Misalnya, murid dapat menyertai kelab sukan dan unit beruniform di sekolah.", correct: false },
+            { label: "Antara langkah berkesan ialah mengadakan kempen kesedaran di media massa.", correct: false }
+          ],
+          tip: "<strong>Ayat Penegas (AP)</strong> menggunakan penanda wacana seperti <em>Tegasnya, Jelaslah bahawa,</em> atau <em>Sesungguhnya</em> bagi merumuskan dan menegaskan semula isi utama perenggan."
+        },
+        {
+          objectName: "Peti Misteri: Azimat Emas",
+          prompt: "Kenal pasti jenis ayat berikut:<br/><em>\"Hal ini dikatakan demikian kerana aktiviti bersukan dapat melancarkan peredaran darah serta menyingkirkan toksin melalui peluh.\"</em>",
+          options: [
+            { label: "AI — Ayat Isi", correct: false },
+            { label: "AH — Ayat Huraian", correct: true },
+            { label: "AC — Ayat Contoh", correct: false },
+            { label: "AP — Ayat Penegas", correct: false }
+          ],
+          tip: "Penanda wacana <strong>\"Hal ini dikatakan demikian kerana\"</strong> menerangkan sebab dan mekanisme isi utama — ini ialah ciri utama <strong>Ayat Huraian (AH)</strong>."
+        }
+      ];
+
+      const STAGE2_QUESTIONS = [
+        {
+          prompt: "Kenal pasti jenis ayat karangan berikut:<br/><em>\"Antara punca pencemaran sungai di negara kita ialah sikap tidak bertanggungjawab segelintir pengusaha kilang yang membuang sisa toksik ke dalam sungai.\"</em>",
+          answer: "AI",
+          tip: "Ayat ini memperkenalkan idea utama perenggan dengan penanda wacana <strong>\"Antara punca...\"</strong>. Oleh itu, ini ialah <strong>Ayat Isi (AI)</strong>."
+        },
+        {
+          prompt: "Kenal pasti jenis ayat karangan berikut:<br/><em>\"Sebagai tamsilnya, murid boleh memanfaatkan aplikasi kamus digital dan portal pembelajaran interaktif untuk membuat ulang kaji pelajaran.\"</em>",
+          answer: "AC",
+          tip: "Frasa <strong>\"Sebagai tamsilnya\"</strong> (sama maksud dengan <em>sebagai contoh</em>) memperkenalkan contoh khusus, iaitu <strong>Ayat Contoh (AC)</strong>."
+        },
+        {
+          prompt: "Kenal pasti jenis ayat karangan berikut:<br/><em>\"Pembuangan sampah secara berleluasa akan menyebabkan sistem saliran tersumbat sehingga mengundang bencana banjir kilat apabila hujan lebat turun.\"</em>",
+          answer: "AH",
+          tip: "Ayat ini menjelaskan <strong>kesan dan sebab-akibat</strong> daripada isi utama. Ini ialah <strong>Ayat Huraian (AH)</strong>."
+        },
+        {
+          prompt: "Kenal pasti jenis ayat karangan berikut:<br/><em>\"Jelaslah bahawa, peranan ibu bapa amat penting dalam memupuk semangat patriotik dalam jiwa anak-anak sejak kecil lagi.\"</em>",
+          answer: "AP",
+          tip: "Penanda wacana <strong>\"Jelaslah bahawa\"</strong> menutup perenggan dengan menegaskan semula isi utama, iaitu <strong>Ayat Penegas (AP)</strong>."
+        },
+        {
+          prompt: "Kenal pasti jenis ayat karangan berikut:<br/><em>\"Tambahan pula, amalan menabung melatih remaja supaya berjimat cermat dan bersedia menghadapi sebarang kecemasan pada masa hadapan.\"</em>",
+          answer: "AH",
+          tip: "Frasa <strong>\"Tambahan pula\"</strong> digunakan untuk menyambung dan memperluas penjelasan isi utama, iaitu <strong>Ayat Huraian (AH)</strong>."
+        },
+        {
+          prompt: "Kenal pasti jenis ayat karangan berikut:<br/><em>\"Sesungguhnya, pemakanan seimbang merupakan asas utama untuk melahirkan generasi remaja yang sihat dan cerdas.\"</em>",
+          answer: "AP",
+          tip: "Penanda wacana <strong>\"Sesungguhnya\"</strong> pada penghujung perenggan berfungsi sebagai <strong>Ayat Penegas (AP)</strong>."
+        }
+      ];
+
+      const STAGE3_PHASES = [
+        {
+          title: "FASA 1/3 — Keburukan Internet (Susun AI → AH → AC → AP)",
+          keywords: [
+            "Antara keburukan internet",
+            "Tambahan pula",
+            "Sebagai contoh",
+            "Jelaslah bahawa"
+          ],
+          sentences: [
+            {
+              type: "AI",
+              text: "Antara keburukan internet kepada masyarakat sekeliling ialah internet dapat mengakibatkan kelalaian kepada pengguna."
+            },
+            {
+              type: "AH",
+              text: "Penggunaan internet tanpa kawalan had dan masa akan menyebabkan masa berharga seseorang terbuang begitu sahaja. Tambahan pula apabila internet digunakan bagi tujuan yang tidak mendatangkan manfaat kepada mereka sendiri."
+            },
+            {
+              type: "AC",
+              text: "Sebagai contoh, pengguna menggunakan kemudahan internet untuk melayari media sosial seperti Facebook, Instagram, Twitter dan sebagainya tanpa mengira batas waktu."
+            },
+            {
+              type: "AP",
+              text: "Jelaslah bahawa, penggunaan internet dapat mengakibatkan kelalaian kepada pengguna."
+            }
+          ],
+          tip: "Susunan tepat: <strong>AI</strong> (<em>Antara keburukan internet...</em>) → <strong>AH</strong> (<em>Penggunaan internet tanpa kawalan... Tambahan pula...</em>) → <strong>AC</strong> (<em>Sebagai contoh...</em>) → <strong>AP</strong> (<em>Jelaslah bahawa...</em>)."
+        },
+        {
+          title: "FASA 2/3 — Kepentingan Memelihara Hutan (Susun AI → AH → AC → AP)",
+          keywords: [
+            "Antara kepentingan memelihara hutan",
+            "Tambahan pula",
+            "Sebagai contoh",
+            "Tegasnya"
+          ],
+          sentences: [
+            {
+              type: "AI",
+              text: "Antara kepentingan memelihara hutan termasuklah dapat mengekalkan keseimbangan ekosistem dan habitat semula jadi flora serta fauna."
+            },
+            {
+              type: "AH",
+              text: "Hutan simpan yang terpelihara membekalkan sumber makanan serta tempat perlindungan selamat bagi mengelakkan kepupusan hidupan liar. Tambahan pula, pokok-pokok hijau menyerap gas karbon dioksida demi menstabilkan suhu bumi."
+            },
+            {
+              type: "AC",
+              text: "Sebagai contoh, hutan hujan tropika seperti Taman Negara dan Hutan Belum menjadi habitat penting kepada harimau Malaya, gajah pygmy dan burung enggang."
+            },
+            {
+              type: "AP",
+              text: "Tegasnya, pemuliharaan kawasan hutan amat penting demi menjamin kelestarian alam sekitar untuk generasi akan datang."
+            }
+          ],
+          tip: "Perhatikan urutan logik: <strong>AI</strong> memperkenalkan kepentingan hutan, <strong>AH</strong> menerangkan sebab/fungsi, <strong>AC</strong> memberi contoh Taman Negara & Hutan Belum, dan <strong>AP</strong> menutup dengan <em>Tegasnya</em>."
+        },
+        {
+          title: "FASA 3/3 — Amalan Membaca Remaja (Susun AI → AH → AC → AP)",
+          keywords: [
+            "Antara kebaikan amalan membaca",
+            "Selain itu",
+            "Misalnya",
+            "Sesungguhnya"
+          ],
+          sentences: [
+            {
+              type: "AI",
+              text: "Antara kebaikan amalan membaca dalam kalangan remaja ialah dapat meluaskan ilmu pengetahuan serta mematangkan pemikiran mereka."
+            },
+            {
+              type: "AH",
+              text: "Melalui bahan bacaan ilmiah, remaja mampu memahami isu semasa di dalam dan di luar negara dengan lebih kritis. Selain itu, tabiat membaca turut memperkaya penguasaan kosa kata dalam penulisan karangan."
+            },
+            {
+              type: "AC",
+              text: "Misalnya, remaja boleh meluangkan masa di perpustakaan atau membaca e-buku berkaitan sains, sejarah, biografi tokoh dan majalah pendidikan pada waktu terluang."
+            },
+            {
+              type: "AP",
+              text: "Sesungguhnya, amalan membaca merupakan kunci utama dalam melahirkan remaja yang berilmu dan berdaya saing."
+            }
+          ],
+          tip: "Urutan tepat: <strong>AI</strong> (<em>Antara kebaikan amalan membaca...</em>) → <strong>AH</strong> (<em>Melalui bahan bacaan ilmiah... Selain itu...</em>) → <strong>AC</strong> (<em>Misalnya...</em>) → <strong>AP</strong> (<em>Sesungguhnya...</em>)."
+        }
+      ];
+
+      /* =====================================================================
+         4. LEADERBOARD SYSTEM (LOCALSTORAGE — STRICTLY NO DELETE BUTTON)
+      ===================================================================== */
+      const LB_KEY = "malam_seram_bm_t3_leaderboard_v1";
+
+      function getLeaderboard() {
+        try {
+          const raw = localStorage.getItem(LB_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+          }
+        } catch (e) {}
+        const seed = [
+          { id: "seed1", name: "Aiman Hakimi", score: 2450, stage: "Tamat (T3)", badge: "Pemburu Hantu Agung" },
+          { id: "seed2", name: "Nurul Izzah", score: 1850, stage: "Tahap 3", badge: "Pengawal Cahaya" },
+          { id: "seed3", name: "Danish Irfan", score: 1120, stage: "Tahap 2", badge: "Pelari Berani" }
+        ];
+        try {
+          localStorage.setItem(LB_KEY, JSON.stringify(seed));
+        } catch (e) {}
+        return seed;
+      }
+
+      function computeBadge(score, clearedAll) {
+        if (clearedAll && score >= 2200) return "Wira Penakluk Hantu";
+        if (clearedAll) return "Penyelamat Subuh";
+        if (score >= 1200) return "Pelari Tangkal";
+        return "Perintis Berani";
+      }
+
+      function saveLeaderboardRecord(name, score, stageLabel, clearedAll) {
+        const list = getLeaderboard();
+        const rec = {
+          id: "rec_" + Date.now() + "_" + Math.floor(Math.random() * 999),
+          name: name,
+          score: score,
+          stage: stageLabel,
+          badge: computeBadge(score, clearedAll)
+        };
+        list.push(rec);
+        list.sort((a, b) => b.score - a.score);
+        const top10 = list.slice(0, 10);
+        try {
+          localStorage.setItem(LB_KEY, JSON.stringify(top10));
+        } catch (e) {}
+        return { top10, currentId: rec.id, badge: rec.badge };
+      }
+
+      function renderLeaderboardInto(tbodyId, highlightId) {
+        const tbody = document.getElementById(tbodyId);
+        const list = getLeaderboard();
+        tbody.innerHTML = "";
+        list.forEach((row, idx) => {
+          const tr = document.createElement("tr");
+          if (highlightId && row.id === highlightId) {
+            tr.className = "lb-row-current";
+          }
+          const medal = idx === 0 ? "🥇" : idx === 1 ? "🥈" : idx === 2 ? "🥉" : (idx + 1);
+          tr.innerHTML = `
+            <td>${medal}</td>
+            <td>${escapeHTML(row.name)}${highlightId && row.id === highlightId ? " ★" : ""}</td>
+            <td style="color:#fde047;font-weight:800;">${row.score}</td>
+            <td>${escapeHTML(row.stage)}</td>
+            <td style="color:#86efac;">${escapeHTML(row.badge)}</td>
+          `;
+          tbody.appendChild(tr);
+        });
+      }
+
+      function escapeHTML(str) {
+        return String(str)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      /* =====================================================================
+         5. STAGE MAPS & ENTITY DEFINITIONS (ROBLOX 2.5D TOP-DOWN WORLD)
+      ===================================================================== */
+      const WORLD_W = 1040;
+      const WORLD_H = 680;
+
+      function buildStageMap(stage) {
+        if (stage === 1) {
+          // TAHAP 1: Ruang Legar Rumah Agam (4 Peti Misteri)
+          return {
+            name: "T1: Ruang Legar",
+            floorColor: "#1b1411",
+            plankColor: "#241a15",
+            wallColor: "#2b262c",
+            rug: { x: 350, y: 230, w: 340, h: 220, color: "#451219" },
+            walls: [
+              // Outer border walls
+              { x: 0, y: 0, w: WORLD_W, h: 36, type: "wall" },
+              { x: 0, y: WORLD_H - 36, w: WORLD_W, h: 36, type: "wall" },
+              { x: 0, y: 0, w: 36, h: WORLD_H, type: "wall" },
+              { x: WORLD_W - 36, y: 0, w: 36, h: WORLD_H, type: "wall" },
+              // Mansion living room furniture obstacles
+              { x: 425, y: 295, w: 190, h: 90, type: "table", label: "Meja Usang" },
+              { x: 185, y: 155, w: 110, h: 48, type: "sofa" },
+              { x: 745, y: 155, w: 110, h: 48, type: "sofa" },
+              { x: 185, y: 485, w: 90, h: 52, type: "shelf" },
+              { x: 765, y: 485, w: 90, h: 52, type: "shelf" }
+            ],
+            spawn: { x: 520, y: 560 },
+            markers: [
+              { id: "m1", x: 130, y: 115, kind: "object", qIndex: 0, label: "Peti: Teras Rimba", done: false },
+              { id: "m2", x: 905, y: 115, kind: "object", qIndex: 1, label: "Peti: Kristal Gunung", done: false },
+              { id: "m3", x: 130, y: 565, kind: "object", qIndex: 2, label: "Peti: Ikatan Zamrud", done: false },
+              { id: "m4", x: 905, y: 565, kind: "object", qIndex: 3, label: "Peti: Azimat Emas", done: false }
+            ],
+            pickupPos: { x: 520, y: 115, kind: "flashlight", label: "Lampu Suluh" },
+            ghosts: [
+              {
+                id: "g_patrol",
+                name: "Roh Bayang",
+                variant: "shadow",
+                x: 520,
+                y: 170,
+                speed: 98,
+                hp: 1,
+                maxHp: 1,
+                active: true,
+                stunTimer: 0,
+                patrolAngle: 0
+              }
+            ]
+          };
+        }
+
+        if (stage === 2) {
+          // TAHAP 2: Koridor Gelap — Dikejar 4 Hantu Penceroboh
+          return {
+            name: "T2: Koridor Gelap",
+            floorColor: "#11131a",
+            plankColor: "#171b24",
+            wallColor: "#1f2430",
+            rug: { x: 70, y: 295, w: 900, h: 90, color: "#3d0f18" },
+            walls: [
+              { x: 0, y: 0, w: WORLD_W, h: 36, type: "wall" },
+              { x: 0, y: WORLD_H - 36, w: WORLD_W, h: 36, type: "wall" },
+              { x: 0, y: 0, w: 36, h: WORLD_H, type: "wall" },
+              { x: WORLD_W - 36, y: 0, w: 36, h: WORLD_H, type: "wall" },
+              // Corridor pillars & alcoves
+              { x: 240, y: 165, w: 68, h: 85, type: "pillar" },
+              { x: 240, y: 430, w: 68, h: 85, type: "pillar" },
+              { x: 500, y: 150, w: 72, h: 95, type: "pillar" },
+              { x: 500, y: 435, w: 72, h: 95, type: "pillar" },
+              { x: 750, y: 165, w: 68, h: 85, type: "pillar" },
+              { x: 750, y: 430, w: 68, h: 85, type: "pillar" }
+            ],
+            spawn: { x: 115, y: 340 },
+            markers: [
+              { id: "t1", x: 145, y: 115, kind: "talisman", qIndex: 0, label: "Tangkal Cahaya I", done: false },
+              { id: "t2", x: 395, y: 565, kind: "talisman", qIndex: 1, label: "Tangkal Cahaya II", done: false },
+              { id: "t3", x: 395, y: 115, kind: "talisman", qIndex: 2, label: "Tangkal Cahaya III", done: false },
+              { id: "t4", x: 650, y: 565, kind: "talisman", qIndex: 3, label: "Tangkal Cahaya IV", done: false },
+              { id: "t5", x: 650, y: 115, kind: "talisman", qIndex: 4, label: "Tangkal Cahaya V", done: false },
+              { id: "t6", x: 915, y: 550, kind: "talisman", qIndex: 5, label: "Tangkal Cahaya VI", done: false }
+            ],
+            pickupPos: { x: 925, y: 340, kind: "water", label: "Botol Air Ajaib" },
+            ghosts: [
+              { id: "g1", name: "Hantu Tombak Bayang", variant: "spear", x: 430, y: 200, speed: 108, hp: 2, maxHp: 2, active: true, stunTimer: 0 },
+              { id: "g2", name: "Hantu Kembar Api", variant: "pistols", x: 620, y: 480, speed: 114, hp: 1, maxHp: 1, active: true, stunTimer: 0 },
+              { id: "g3", name: "Hantu Pemburu Malam", variant: "rifle", x: 830, y: 180, speed: 104, hp: 2, maxHp: 2, active: true, stunTimer: 0 },
+              { id: "g4", name: "Hantu Kapak Berparut X", variant: "axe", x: 860, y: 510, speed: 118, hp: 1, maxHp: 1, active: true, stunTimer: 0 }
+            ]
+          };
+        }
+
+        // TAHAP 3: Dewan Ritual Ketua Hantu
+        return {
+          name: "T3: Dewan Ritual",
+          floorColor: "#140d10",
+          plankColor: "#1d1216",
+          wallColor: "#26171d",
+          rug: { x: 380, y: 210, w: 280, h: 260, color: "#4c0e1b" },
+          walls: [
+            { x: 0, y: 0, w: WORLD_W, h: 36, type: "wall" },
+            { x: 0, y: WORLD_H - 36, w: WORLD_W, h: 36, type: "wall" },
+            { x: 0, y: 0, w: 36, h: WORLD_H, type: "wall" },
+            { x: WORLD_W - 36, y: 0, w: 36, h: WORLD_H, type: "wall" },
+            // Ritual hall pillars around central boss arena
+            { x: 255, y: 195, w: 58, h: 58, type: "brazier" },
+            { x: 727, y: 195, w: 58, h: 58, type: "brazier" },
+            { x: 255, y: 430, w: 58, h: 58, type: "brazier" },
+            { x: 727, y: 430, w: 58, h: 58, type: "brazier" }
+          ],
+          spawn: { x: 520, y: 585 },
+          markers: [
+            { id: "r1", x: 145, y: 340, kind: "ritual", qIndex: 0, label: "Bulatan Ritual I", done: false },
+            { id: "r2", x: 895, y: 340, kind: "ritual", qIndex: 1, label: "Bulatan Ritual II", done: false },
+            { id: "r3", x: 520, y: 155, kind: "ritual", qIndex: 2, label: "Bulatan Ritual III", done: false }
+          ],
+          pickupPos: null,
+          ghosts: [
+            {
+              id: "boss",
+              name: "Raja Hantu Rumah Agam",
+              variant: "boss",
+              x: 520,
+              y: 265,
+              speed: 118,
+              hp: 3,
+              maxHp: 3,
+              active: true,
+              stunTimer: 0
+            }
+          ]
+        };
+      }
+
+      /* =====================================================================
+         6. GAME STATE & INPUT CONTROLLER
+      ===================================================================== */
+      const Game = {
+        running: false,
+        paused: false,
+        inFinisher: false,
+        studentName: "",
+        stage: 1,
+        lives: 3,
+        score: 0,
+        combo: 1,
+        correctCount: 0,
+        totalAnswered: 0,
+        hasFlashlight: false,
+        hasMagicWater: false,
+        powerOut: false,
+        pickupSpawned: false,
+        map: null,
+        player: {
+          x: 520,
+          y: 560,
+          r: 18,
+          angle: -Math.PI / 2,
+          stamina: 100,
+          exhausted: false,
+          sprinting: false,
+          invuln: 0,
+          walkCycle: 0,
+          stepTimer: 0,
+          tremble: 0
+        },
+        camera: { x: 0, y: 0 },
+        shakeTime: 0,
+        shakeIntensity: 0,
+        particles: [],
+        nearbyTarget: null,
+        activeQuestion: null,
+        questionTimer: 0,
+        questionMaxTime: 15,
+        finisherTime: 0,
+        stage2DoneCount: 0,
+        stage3PhaseDone: 0,
+        // Stage 3 builder state
+        s3Slots: [null, null, null, null],
+        s3Pool: [],
+        s3HintActive: false,
+        s3DragIndex: null
+      };
+
+      const Keys = {
+        up: false,
+        down: false,
+        left: false,
+        right: false,
+        shift: false
+      };
+
+      const Joystick = {
+        active: false,
+        dx: 0,
+        dy: 0,
+        touchId: null
+      };
+
+      let touchSprintHeld = false;
+
+      /* =====================================================================
+         7. CANVAS SETUP & RESPONSIVE RESIZING
+      ===================================================================== */
+      const previewCanvas = document.getElementById("preview-canvas");
+      const previewCtx = previewCanvas.getContext("2d");
+      const gameCanvas = document.getElementById("game-canvas");
+      const ctx = gameCanvas.getContext("2d");
+
+      function resizeCanvases() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+        // Start preview canvas
+        const pw = window.innerWidth;
+        const ph = window.innerHeight;
+        previewCanvas.width = Math.floor(pw * dpr);
+        previewCanvas.height = Math.floor(ph * dpr);
+        previewCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        // Game canvas inside arena-wrapper
+        const wrap = document.getElementById("arena-wrapper");
+        const gw = wrap.clientWidth || window.innerWidth;
+        const gh = wrap.clientHeight || (window.innerHeight - 90);
+        gameCanvas.width = Math.floor(gw * dpr);
+        gameCanvas.height = Math.floor(gh * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+
+      window.addEventListener("resize", resizeCanvases);
+
+      /* =====================================================================
+         8. DRAWING HELPERS — ROBLOX BLOCKY CHARACTERS, GHOSTS & CREEPY HANDS
+      ===================================================================== */
+      function drawRoundedRect(c, x, y, w, h, r) {
+        c.beginPath();
+        c.moveTo(x + r, y);
+        c.lineTo(x + w - r, y);
+        c.quadraticCurveTo(x + w, y, x + w, y + r);
+        c.lineTo(x + w, y + h - r);
+        c.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+        c.lineTo(x + r, y + h);
+        c.quadraticCurveTo(x, y + h, x, y + h - r);
+        c.lineTo(x, y + r);
+        c.quadraticCurveTo(x, y, x + r, y);
+        c.closePath();
+      }
+
+      // Draw Roblox-style terrified male player (2.5D top-down blocky)
+      function drawRobloxBoy(c, x, y, angle, walkCycle, options) {
+        const opts = options || {};
+        const trembleX = opts.tremble ? (Math.random() - 0.5) * opts.tremble * 3.5 : 0;
+        const trembleY = opts.tremble ? (Math.random() - 0.5) * opts.tremble * 3.5 : 0;
+        const swing = Math.sin(walkCycle) * (opts.sprinting ? 8 : 5);
+        const happy = Boolean(opts.happy);
+        const blink = opts.invuln > 0 && Math.floor(opts.invuln * 14) % 2 === 0;
+
+        c.save();
+        c.translate(x + trembleX, y + trembleY);
+        if (blink) c.globalAlpha = 0.52;
+
+        // Ground shadow
+        c.fillStyle = "rgba(0,0,0,0.52)";
+        c.beginPath();
+        c.ellipse(0, 14, 18, 10, 0, 0, Math.PI * 2);
+        c.fill();
+
+        // Blocky legs (Roblox style)
+        c.fillStyle = "#1e293b";
+        drawRoundedRect(c, -11, 5 + swing * 0.45, 9, 13, 2);
+        c.fill();
+        drawRoundedRect(c, 2, 5 - swing * 0.45, 9, 13, 2);
+        c.fill();
+
+        // Blocky torso (casual blue-teal hoodie/jacket)
+        c.fillStyle = "#1d4ed8";
+        drawRoundedRect(c, -13, -12, 26, 21, 4);
+        c.fill();
+        c.strokeStyle = "#0f172a";
+        c.lineWidth = 2;
+        c.stroke();
+
+        // Jacket zipper + white inner shirt
+        c.fillStyle = "#e2e8f0";
+        c.fillRect(-3, -11, 6, 18);
+
+        // Left & right blocky arms
+        c.fillStyle = "#2563eb";
+        drawRoundedRect(c, -19, -10 - swing * 0.4, 7, 17, 2);
+        c.fill();
+        c.stroke();
+
+        // Right arm (holds Flashlight or Magic Water)
+        c.save();
+        c.translate(15, -5);
+        const holdAngle = opts.holdingBottle ? -0.35 : Math.sin(walkCycle) * 0.12;
+        c.rotate(holdAngle);
+        c.fillStyle = "#2563eb";
+        drawRoundedRect(c, -3, -4, 7, 17, 2);
+        c.fill();
+        c.stroke();
+
+        // Flashlight in hand
+        if (opts.hasFlashlight && !opts.holdingBottle) {
+          c.fillStyle = "#334155";
+          c.fillRect(-2, 10, 6, 11);
+          c.fillStyle = "#fde047";
+          c.fillRect(-3, 19, 8, 3);
+        }
+
+        // Magic Water Bottle in hand
+        if (opts.holdingBottle) {
+          c.fillStyle = "#38bdf8";
+          drawRoundedRect(c, -4, 8, 10, 14, 3);
+          c.fill();
+          c.strokeStyle = "#e0f2fe";
+          c.lineWidth = 1.5;
+          c.stroke();
+          c.fillStyle = "#fbbf24";
+          c.fillRect(-2, 5, 6, 4);
+        }
+        c.restore();
+
+        // Blocky Roblox Head
+        c.fillStyle = "#fcd3a8";
+        drawRoundedRect(c, -12, -31, 24, 21, 5);
+        c.fill();
+        c.strokeStyle = "#0f172a";
+        c.lineWidth = 2;
+        c.stroke();
+
+        // Messy dark hair block
+        c.fillStyle = "#111827";
+        drawRoundedRect(c, -13, -34, 26, 9, 3);
+        c.fill();
+
+        // Facial expression (terrified vs happy sunrise escape)
+        if (happy) {
+          c.fillStyle = "#0f172a";
+          c.beginPath();
+          c.arc(-5, -21, 2.3, 0, Math.PI * 2);
+          c.arc(5, -21, 2.3, 0, Math.PI * 2);
+          c.fill();
+          c.strokeStyle = "#0f172a";
+          c.lineWidth = 2;
+          c.beginPath();
+          c.arc(0, -16, 4.5, 0.1 * Math.PI, 0.9 * Math.PI);
+          c.stroke();
+        } else {
+          // Wide terrified eyes
+          c.fillStyle = "#ffffff";
+          c.beginPath();
+          c.arc(-5, -21, 3.6, 0, Math.PI * 2);
+          c.arc(5, -21, 3.6, 0, Math.PI * 2);
+          c.fill();
+          c.fillStyle = "#020617";
+          c.beginPath();
+          c.arc(-5 + Math.cos(angle) * 1.1, -21 + Math.sin(angle) * 1.1, 1.5, 0, Math.PI * 2);
+          c.arc(5 + Math.cos(angle) * 1.1, -21 + Math.sin(angle) * 1.1, 1.5, 0, Math.PI * 2);
+          c.fill();
+
+          // Open panicked mouth
+          c.fillStyle = "#7f1d1d";
+          c.beginPath();
+          c.ellipse(0, -14.5, 3.8, 2.8, 0, 0, Math.PI * 2);
+          c.fill();
+
+          // Blue sweat drop on forehead
+          c.fillStyle = "#38bdf8";
+          c.beginPath();
+          c.moveTo(9, -28);
+          c.quadraticCurveTo(12, -23, 9, -22);
+          c.quadraticCurveTo(6, -23, 9, -28);
+          c.fill();
+        }
+
+        // Facing arrow hint on ground
+        if (!opts.noIndicator) {
+          c.strokeStyle = "rgba(74, 222, 128, 0.5)";
+          c.lineWidth = 2;
+          c.beginPath();
+          c.moveTo(Math.cos(angle) * 20, Math.sin(angle) * 20);
+          c.lineTo(Math.cos(angle) * 28, Math.sin(angle) * 28);
+          c.stroke();
+        }
+
+        c.restore();
+      }
+
+      // Draw Roblox-style Ghosts (4 Stage 2 Ghosts + Stage 1 Shadow + Stage 3 Boss)
+      function drawGhost(c, ghost, time, extraOpts) {
+        const opts = extraOpts || {};
+        const isBoss = ghost.variant === "boss";
+        const scale = (isBoss ? 1.55 : 1.05) * (opts.scaleMul || 1);
+        const bob = Math.sin(time * 4.5 + ghost.x * 0.02) * 5;
+        const writheX = opts.writhing ? (Math.random() - 0.5) * 18 : 0;
+        const writheY = opts.writhing ? (Math.random() - 0.5) * 14 : 0;
+
+        c.save();
+        c.translate(ghost.x + writheX, ghost.y + bob + writheY);
+        c.scale(scale, scale);
+        if (ghost.stunTimer > 0) c.globalAlpha = 0.55;
+        if (opts.alpha !== undefined) c.globalAlpha = opts.alpha;
+
+        // Spectral aura under ghost
+        const auraGrad = c.createRadialGradient(0, 0, 6, 0, 0, isBoss ? 48 : 30);
+        if (isBoss) {
+          auraGrad.addColorStop(0, "rgba(74, 222, 128, 0.58)");
+          auraGrad.addColorStop(0.55, "rgba(16, 185, 129, 0.28)");
+          auraGrad.addColorStop(1, "rgba(74, 222, 128, 0)");
+        } else if (ghost.variant === "pistols") {
+          auraGrad.addColorStop(0, "rgba(56, 189, 248, 0.45)");
+          auraGrad.addColorStop(1, "rgba(56, 189, 248, 0)");
+        } else {
+          auraGrad.addColorStop(0, "rgba(74, 222, 128, 0.35)");
+          auraGrad.addColorStop(1, "rgba(74, 222, 128, 0)");
+        }
+        c.fillStyle = auraGrad;
+        c.beginPath();
+        c.arc(0, 0, isBoss ? 48 : 30, 0, Math.PI * 2);
+        c.fill();
+
+        // Tattered floating ghost robe (blocky Roblox silhouette)
+        const cloakColor = isBoss
+          ? "#0c0a0e"
+          : ghost.variant === "rifle"
+            ? "#334155"
+            : ghost.variant === "pistols"
+              ? "#1e1b2e"
+              : "#111827";
+
+        c.fillStyle = cloakColor;
+        c.beginPath();
+        c.moveTo(-15, -12);
+        c.lineTo(15, -12);
+        c.lineTo(18, 16);
+        // Jagged spectral bottom edge
+        c.lineTo(10, 11 + Math.sin(time * 8) * 3);
+        c.lineTo(2, 18);
+        c.lineTo(-6, 11 - Math.sin(time * 8) * 3);
+        c.lineTo(-16, 17);
+        c.closePath();
+        c.fill();
+        c.strokeStyle = isBoss ? "#ef4444" : "rgba(148, 163, 184, 0.45)";
+        c.lineWidth = 1.6;
+        c.stroke();
+
+        // Special glowing X scar for Hantu Kapak Parut X
+        if (ghost.variant === "axe") {
+          c.strokeStyle = "#ef4444";
+          c.lineWidth = 2.6;
+          c.beginPath();
+          c.moveTo(-7, -6);
+          c.lineTo(7, 7);
+          c.moveTo(7, -6);
+          c.lineTo(-7, 7);
+          c.stroke();
+        }
+
+        // Boss green fire shield ring
+        if (isBoss && !opts.writhing) {
+          c.strokeStyle = "rgba(74, 222, 128, 0.68)";
+          c.lineWidth = 2.6;
+          c.setLineDash([7, 5]);
+          c.beginPath();
+          c.arc(0, -4, 34, time * 1.4, time * 1.4 + Math.PI * 2);
+          c.stroke();
+          c.setLineDash([]);
+        }
+
+        // Ghost Weapons by Variant
+        if (ghost.variant === "spear") {
+          c.strokeStyle = "#cbd5e1";
+          c.lineWidth = 3;
+          c.beginPath();
+          c.moveTo(16, 16);
+          c.lineTo(22, -26);
+          c.stroke();
+          c.fillStyle = "#4ade80";
+          c.beginPath();
+          c.moveTo(22, -33);
+          c.lineTo(17, -23);
+          c.lineTo(27, -23);
+          c.closePath();
+          c.fill();
+        } else if (ghost.variant === "pistols") {
+          // Dual blue-flame pistols
+          c.fillStyle = "#64748b";
+          c.fillRect(-26, -3, 11, 5);
+          c.fillRect(15, -3, 11, 5);
+          c.fillStyle = "#38bdf8";
+          c.beginPath();
+          c.arc(-27, -1, 4, 0, Math.PI * 2);
+          c.arc(27, -1, 4, 0, Math.PI * 2);
+          c.fill();
+        } else if (ghost.variant === "rifle") {
+          // Antique long rifle
+          c.fillStyle = "#78350f";
+          c.fillRect(12, -2, 22, 4);
+          c.fillStyle = "#94a3b8";
+          c.fillRect(22, -4, 15, 3);
+        } else if (ghost.variant === "axe") {
+          // Double-bladed battle axe
+          c.strokeStyle = "#94a3b8";
+          c.lineWidth = 3;
+          c.beginPath();
+          c.moveTo(18, 12);
+          c.lineTo(22, -22);
+          c.stroke();
+          c.fillStyle = "#e2e8f0";
+          c.beginPath();
+          c.arc(22, -18, 9, -0.7, 0.7);
+          c.arc(22, -18, 9, Math.PI - 0.7, Math.PI + 0.7);
+          c.fill();
+        }
+
+        // Blocky Ghost Head
+        c.fillStyle = isBoss ? "#cbd5e1" : "#d1d5db";
+        drawRoundedRect(c, -12, -32, 24, 21, 4);
+        c.fill();
+        c.strokeStyle = "#090d16";
+        c.lineWidth = 1.8;
+        c.stroke();
+
+        // Boss silver/grey wild hair
+        if (isBoss) {
+          c.fillStyle = "#94a3b8";
+          c.beginPath();
+          c.moveTo(-15, -24);
+          c.lineTo(-12, -38);
+          c.lineTo(-4, -33);
+          c.lineTo(0, -40);
+          c.lineTo(6, -33);
+          c.lineTo(13, -38);
+          c.lineTo(15, -24);
+          c.closePath();
+          c.fill();
+        }
+
+        // Glowing eyes (wide terrified white if writhing in pain from Magic Water!)
+        if (opts.writhing) {
+          c.fillStyle = "#ffffff";
+          c.beginPath();
+          c.arc(-5, -22, 4.2, 0, Math.PI * 2);
+          c.arc(5, -22, 4.2, 0, Math.PI * 2);
+          c.fill();
+          c.fillStyle = "#38bdf8";
+          c.beginPath();
+          c.arc(-5, -22, 1.8, 0, Math.PI * 2);
+          c.arc(5, -22, 1.8, 0, Math.PI * 2);
+          c.fill();
+          // Screaming mouth
+          c.fillStyle = "#020617";
+          c.beginPath();
+          c.ellipse(0, -14, 5.5, 4.8, 0, 0, Math.PI * 2);
+          c.fill();
+        } else {
+          c.fillStyle = isBoss || ghost.variant === "axe" || ghost.variant === "spear" ? "#ef4444" : "#38bdf8";
+          c.shadowColor = c.fillStyle;
+          c.shadowBlur = 10;
+          c.beginPath();
+          c.arc(-5, -22, 3, 0, Math.PI * 2);
+          c.arc(5, -22, 3, 0, Math.PI * 2);
+          c.fill();
+          c.shadowBlur = 0;
+
+          // Sinister jagged mouth
+          c.strokeStyle = "#020617";
+          c.lineWidth = 2;
+          c.beginPath();
+          c.moveTo(-6, -15);
+          c.lineTo(-3, -13);
+          c.lineTo(0, -15);
+          c.lineTo(3, -13);
+          c.lineTo(6, -15);
+          c.stroke();
+        }
+
+        c.restore();
+
+        // Nameplate & HP bar above ghost
+        if (!opts.hideLabel) {
+          c.save();
+          c.font = "700 11px 'Plus Jakarta Sans', sans-serif";
+          c.textAlign = "center";
+          const yOff = isBoss ? -76 : -50;
+          c.fillStyle = "rgba(4, 6, 10, 0.76)";
+          const w = Math.max(88, c.measureText(ghost.name).width + 14);
+          drawRoundedRect(c, ghost.x - w / 2, ghost.y + yOff - 12, w, 17, 5);
+          c.fill();
+          c.fillStyle = isBoss ? "#fca5a5" : "#e2e8f0";
+          c.fillText(ghost.name, ghost.x, ghost.y + yOff);
+
+          if (ghost.maxHp > 1) {
+            const bw = 54;
+            c.fillStyle = "rgba(0,0,0,0.8)";
+            c.fillRect(ghost.x - bw / 2, ghost.y + yOff + 7, bw, 5);
+            c.fillStyle = "#ef4444";
+            c.fillRect(ghost.x - bw / 2, ghost.y + yOff + 7, bw * (ghost.hp / ghost.maxHp), 5);
+          }
+          c.restore();
+        }
+      }
+
+      // Draw Creepy Ghost Hand Marker on Canvas (replaces all white dots!)
+      function drawCreepyHandMarker(c, x, y, label, color, time, isNearby) {
+        const pulse = 1 + Math.sin(time * 5.2) * 0.1;
+        const reach = Math.sin(time * 4.5) * 3;
+        c.save();
+        c.translate(x, y);
+
+        // Glowing ritual ring
+        c.strokeStyle = isNearby ? "#fde047" : color;
+        c.lineWidth = isNearby ? 3 : 2;
+        c.beginPath();
+        c.arc(0, 0, 22 * pulse, 0, Math.PI * 2);
+        c.stroke();
+
+        c.fillStyle = isNearby ? "rgba(250, 204, 21, 0.22)" : "rgba(74, 222, 128, 0.14)";
+        c.beginPath();
+        c.arc(0, 0, 20, 0, Math.PI * 2);
+        c.fill();
+
+        // Stylized creepy reaching hand silhouette
+        c.save();
+        c.translate(0, reach - 2);
+        c.scale(isNearby ? 1.15 : 0.96, isNearby ? 1.15 : 0.96);
+        c.fillStyle = "#e2e8f0";
+        c.strokeStyle = "#090d16";
+        c.lineWidth = 1.6;
+        // Palm
+        drawRoundedRect(c, -8, -2, 16, 13, 4);
+        c.fill();
+        c.stroke();
+        // 4 eerie long fingers + thumb
+        const fingers = [
+          { fx: -7, fy: -12, h: 12 },
+          { fx: -2.5, fy: -15, h: 15 },
+          { fx: 2, fy: -14, h: 14 },
+          { fx: 6, fy: -10, h: 11 }
+        ];
+        fingers.forEach((f) => {
+          drawRoundedRect(c, f.fx - 1.7, f.fy, 3.4, f.h, 1.5);
+          c.fill();
+          c.stroke();
+          // Glowing claw tip
+          c.fillStyle = isNearby ? "#fbbf24" : color;
+          c.beginPath();
+          c.arc(f.fx, f.fy - 1, 1.5, 0, Math.PI * 2);
+          c.fill();
+          c.fillStyle = "#e2e8f0";
+        });
+        c.restore();
+
+        // Label badge below marker
+        c.font = "800 11px 'Plus Jakarta Sans', sans-serif";
+        c.textAlign = "center";
+        const tw = c.measureText(label).width + 14;
+        c.fillStyle = "rgba(4, 7, 12, 0.86)";
+        drawRoundedRect(c, -tw / 2, 24, tw, 18, 6);
+        c.fill();
+        c.strokeStyle = isNearby ? "#fde047" : color;
+        c.lineWidth = 1;
+        c.stroke();
+        c.fillStyle = isNearby ? "#fef08a" : "#f8fafc";
+        c.fillText(label, 0, 37);
+
+        c.restore();
+      }
+
+      /* =====================================================================
+         9. START SCREEN ANIMATED HORROR PREVIEW CANVAS
+      ===================================================================== */
+      function renderStartPreview(ts) {
+        if (!document.getElementById("start-screen").classList.contains("hidden")) {
+          const t = ts * 0.001;
+          const w = window.innerWidth;
+          const h = window.innerHeight;
+
+          // Night sky + haunted mansion backdrop
+          const bg = previewCtx.createLinearGradient(0, 0, 0, h);
+          bg.addColorStop(0, "#05070c");
+          bg.addColorStop(0.55, "#10141f");
+          bg.addColorStop(1, "#040507");
+          previewCtx.fillStyle = bg;
+          previewCtx.fillRect(0, 0, w, h);
+
+          // Eerie blood-tinted full moon
+          previewCtx.fillStyle = "rgba(254, 240, 138, 0.14)";
+          previewCtx.beginPath();
+          previewCtx.arc(w * 0.8, h * 0.18, 66, 0, Math.PI * 2);
+          previewCtx.fill();
+          previewCtx.fillStyle = "#fef9c3";
+          previewCtx.beginPath();
+          previewCtx.arc(w * 0.8, h * 0.18, 34, 0, Math.PI * 2);
+          previewCtx.fill();
+
+          // Haunted Mansion silhouette
+          previewCtx.fillStyle = "#090c12";
+          const mx = w * 0.5;
+          const my = h * 0.54;
+          previewCtx.fillRect(mx - 190, my - 95, 380, 155);
+          previewCtx.beginPath();
+          previewCtx.moveTo(mx - 215, my - 95);
+          previewCtx.lineTo(mx, my - 195);
+          previewCtx.lineTo(mx + 215, my - 95);
+          previewCtx.closePath();
+          previewCtx.fill();
+
+          // Flickering haunted windows
+          const flicker = Math.sin(t * 11) > -0.65 ? 0.85 : 0.25;
+          previewCtx.fillStyle = `rgba(251, 191, 36, ${flicker * 0.65})`;
+          [-110, -35, 35, 110].forEach((ox) => {
+            previewCtx.fillRect(mx + ox - 14, my - 65, 28, 36);
+          });
+
+          // Ground mist
+          for (let i = 0; i < 6; i++) {
+            const gx = ((t * 22 + i * 240) % (w + 300)) - 150;
+            const grd = previewCtx.createRadialGradient(gx, h * 0.64, 10, gx, h * 0.64, 160);
+            grd.addColorStop(0, "rgba(148, 163, 184, 0.09)");
+            grd.addColorStop(1, "rgba(148, 163, 184, 0)");
+            previewCtx.fillStyle = grd;
+            previewCtx.fillRect(gx - 160, h * 0.45, 320, 260);
+          }
+
+          // Frightened Roblox boy running on left, Boss ghost chasing on right
+          const boyX = w * 0.27 + Math.sin(t * 1.4) * 26;
+          const boyY = h * 0.54;
+          drawRobloxBoy(previewCtx, boyX, boyY, 0, t * 9, {
+            tremble: 0.7,
+            hasFlashlight: true,
+            noIndicator: true
+          });
+
+          drawGhost(previewCtx, {
+            name: "Raja Hantu",
+            variant: "boss",
+            x: w * 0.74 - Math.sin(t * 1.4) * 24,
+            y: h * 0.52,
+            hp: 3,
+            maxHp: 3,
+            stunTimer: 0
+          }, t, { hideLabel: true, scaleMul: 0.92 });
+        }
+        requestAnimationFrame(renderStartPreview);
+      }
+
+      /* =====================================================================
+         10. PHYSICS, COLLISIONS & STAGE FLOW
+      ===================================================================== */
+      function circleRectCollide(cx, cy, r, rect) {
+        const nearestX = Math.max(rect.x, Math.min(cx, rect.x + rect.w));
+        const nearestY = Math.max(rect.y, Math.min(cy, rect.y + rect.h));
+        const dx = cx - nearestX;
+        const dy = cy - nearestY;
+        return dx * dx + dy * dy < r * r;
+      }
+
+      function moveWithCollisions(entity, dx, dy, radius, walls) {
+        const nx = entity.x + dx;
+        let blockedX = false;
+        for (let i = 0; i < walls.length; i++) {
+          if (circleRectCollide(nx, entity.y, radius, walls[i])) {
+            blockedX = true;
+            break;
+          }
+        }
+        if (!blockedX) entity.x = nx;
+
+        const ny = entity.y + dy;
+        let blockedY = false;
+        for (let i = 0; i < walls.length; i++) {
+          if (circleRectCollide(entity.x, ny, radius, walls[i])) {
+            blockedY = true;
+            break;
+          }
+        }
+        if (!blockedY) entity.y = ny;
+      }
+
+      function spawnParticles(x, y, color, count, speed) {
+        for (let i = 0; i < count; i++) {
+          const a = Math.random() * Math.PI * 2;
+          const sp = (0.4 + Math.random() * 0.9) * (speed || 120);
+          Game.particles.push({
+            x,
+            y,
+            vx: Math.cos(a) * sp,
+            vy: Math.sin(a) * sp,
+            life: 0.5 + Math.random() * 0.5,
+            maxLife: 1,
+            size: 2.5 + Math.random() * 4.5,
+            color
+          });
+        }
+      }
+
+      function loadStage(stageNum) {
+        Game.stage = stageNum;
+        Game.lives = 3; // STRICT 3 LIVES RESTORED AT START OF EVERY STAGE
+        Game.powerOut = false;
+        Game.pickupSpawned = false;
+        Game.inFinisher = false;
+        Game.paused = false;
+        Game.stage2DoneCount = 0;
+        Game.stage3PhaseDone = 0;
+        Game.particles = [];
+        Game.map = buildStageMap(stageNum);
+
+        Game.player.x = Game.map.spawn.x;
+        Game.player.y = Game.map.spawn.y;
+        Game.player.stamina = 100;
+        Game.player.exhausted = false;
+        Game.player.invuln = 1.6;
+        Game.player.angle = stageNum === 2 ? 0 : -Math.PI / 2;
+
+        if (stageNum >= 2) Game.hasFlashlight = true;
+        if (stageNum >= 3) Game.hasMagicWater = true;
+
+        updateHUD();
+        updateMissionBanner();
+
+        // Manage Horror Chase Music based on stage
+        AudioEngine.startAmbience();
+        if (stageNum >= 2) {
+          AudioEngine.startChaseMusic();
+        } else {
+          AudioEngine.stopChaseMusic();
+        }
+      }
+
+      function updateHUD() {
+        document.getElementById("hud-name").textContent = Game.studentName;
+        document.getElementById("hud-stage").textContent = Game.map ? Game.map.name : "-";
+        document.getElementById("hud-score").textContent = `${Game.score} (x${Game.combo})`;
+
+        const livesEl = document.getElementById("hud-lives");
+        livesEl.innerHTML = "";
+        for (let i = 0; i < 3; i++) {
+          const span = document.createElement("span");
+          span.className = "heart-pip" + (i >= Game.lives ? " lost" : "");
+          span.textContent = "♥";
+          livesEl.appendChild(span);
+        }
+
+        const gearEl = document.getElementById("hud-gear");
+        if (Game.hasMagicWater) {
+          gearEl.className = "gear-badge active-water";
+          gearEl.textContent = "🔦 Lampu + 🧪 Air Ajaib";
+        } else if (Game.hasFlashlight) {
+          gearEl.className = "gear-badge active-light";
+          gearEl.textContent = "🔦 Lampu Suluh AKTIF";
+        } else {
+          gearEl.className = "gear-badge locked";
+          gearEl.textContent = "Tiada Lampu Suluh";
+        }
+      }
+
+      function updateMissionBanner() {
+        const el = document.getElementById("mission-text");
+        if (Game.stage === 1) {
+          if (Game.pickupSpawned) {
+            el.textContent = "⚡ LAMPU TERPADAM! Cari & ambil LAMPU SULUH yang terjatuh di lantai!";
+          } else {
+            const done = Game.map.markers.filter((m) => m.done).length;
+            el.textContent = `Tahap 1: Buka 4 Peti Misteri di Ruang Legar dengan ikon tangan seram (${done}/4)`;
+          }
+        } else if (Game.stage === 2) {
+          if (Game.pickupSpawned) {
+            el.textContent = "🧪 SEMUA HANTU TEWAS! Ambil BOTOL AIR AJAIB bercahaya biru untuk ke Tahap 3!";
+          } else {
+            el.textContent = `Tahap 2: Suluh & tewaskan 4 Hantu Penceroboh (${Game.stage2DoneCount}/6 pusingan)`;
+          }
+        } else if (Game.stage === 3) {
+          el.textContent = `Tahap 3 (BOSS): Aktifkan 3 Bulatan Ritual AI→AH→AC→AP (${Game.stage3PhaseDone}/3)`;
+        }
+      }
+
+      /* =====================================================================
+         11. INTERACTION & QUESTION SYSTEM (ANSWER FAST OR GET CAUGHT!)
+      ===================================================================== */
+      function findNearestInteractive() {
+        if (!Game.map) return null;
+        let best = null;
+        let bestDist = 76;
+
+        // Check pickup item first
+        if (Game.pickupSpawned && Game.map.pickupPos) {
+          const p = Game.map.pickupPos;
+          const d = Math.hypot(Game.player.x - p.x, Game.player.y - p.y);
+          if (d < 80) {
+            return { type: "pickup", data: p, dist: d };
+          }
+        }
+
+        // Check stage markers
+        for (let i = 0; i < Game.map.markers.length; i++) {
+          const m = Game.map.markers[i];
+          if (m.done) continue;
+          const d = Math.hypot(Game.player.x - m.x, Game.player.y - m.y);
+          if (d < bestDist) {
+            bestDist = d;
+            best = { type: "marker", data: m, dist: d };
+          }
+        }
+
+        // In Stage 2, allow striking nearby active ghost with flashlight question
+        if (!best && Game.stage === 2 && !Game.pickupSpawned) {
+          const nextMarker = Game.map.markers.find((m) => !m.done);
+          if (nextMarker) {
+            for (let i = 0; i < Game.map.ghosts.length; i++) {
+              const g = Game.map.ghosts[i];
+              if (!g.active) continue;
+              const d = Math.hypot(Game.player.x - g.x, Game.player.y - g.y);
+              if (d < 88) {
+                best = { type: "ghostAttack", data: { label: `Suluh ${g.name}`, marker: nextMarker, ghost: g }, dist: d };
+                break;
+              }
+            }
+          }
+        }
+        return best;
+      }
+
+      function triggerInteract() {
+        if (!Game.running || Game.paused || Game.inFinisher) return;
+        const target = findNearestInteractive();
+        if (!target) return;
+
+        if (target.type === "pickup") {
+          AudioEngine.playPickup();
+          spawnParticles(target.data.x, target.data.y, "#fde047", 28, 160);
+          Game.score += 150;
+          if (target.data.kind === "flashlight") {
+            Game.hasFlashlight = true;
+            Game.powerOut = false;
+            showLevelUpModal(
+              "LAMPU SULUH DITEMUI! — NAIK TAHAP 2",
+              "Bekalan cahaya di tangan anda! Sedia menentang 4 Hantu Penceroboh di Koridor Gelap. 3 Nyawa anda telah dipulihkan penuh!",
+              () => loadStage(2)
+            );
+          } else if (target.data.kind === "water") {
+            Game.hasMagicWater = true;
+            showLevelUpModal(
+              "BOTOL AIR AJAIB DITEMUI! — NAIK TAHAP 3",
+              "Anda menemui Botol Air Ajaib! Masuk ke Dewan Ritual, aktifkan 3 Bulatan Ritual AI-AH-AC-AP dan sembur Raja Hantu! 3 Nyawa dipulihkan penuh!",
+              () => loadStage(3)
+            );
+          }
+          return;
+        }
+
+        if (target.type === "ghostAttack") {
+          openFastQuestionModal(target.data.marker, false, target.data.ghost);
+          return;
+        }
+
+        if (target.type === "marker") {
+          if (Game.stage === 1 || Game.stage === 2) {
+            openFastQuestionModal(target.data, false);
+          } else if (Game.stage === 3) {
+            openStage3Modal(target.data);
+          }
+        }
+      }
+
+      // Triggered when a chasing ghost catches/ambushes the player!
+      function triggerGhostAmbush(ghost) {
+        if (Game.paused || Game.inFinisher || Game.player.invuln > 0) return;
+
+        // If pickup is already spawned (all questions cleared), touching ghost directly hurts
+        if (Game.pickupSpawned) {
+          applyGhostDamage(
+            `${ghost.name} menerkam anda!`,
+            "Teruskan berlari pecut menggunakan Sprint (SHIFT) dan ambil item yang bercahaya!"
+          );
+          return;
+        }
+
+        // Find next unfinished challenge so player must ANSWER FAST OR DIE!
+        const nextMarker = Game.map.markers.find((m) => !m.done);
+        if (!nextMarker) {
+          applyGhostDamage(
+            `${ghost.name} menangkap anda!`,
+            "Gunakan Sprint untuk menjauhkan diri daripada hantu."
+          );
+          return;
+        }
+
+        if (Game.stage === 1 || Game.stage === 2) {
+          openFastQuestionModal(nextMarker, true, ghost);
+        } else if (Game.stage === 3) {
+          openStage3Modal(nextMarker, true, ghost);
+        }
+      }
+
+      function openFastQuestionModal(marker, isAmbush, ambushGhost) {
+        Game.paused = true;
+        AudioEngine.startChaseMusic();
+
+        const isS1 = Game.stage === 1;
+        const qData = isS1 ? STAGE1_QUESTIONS[marker.qIndex] : STAGE2_QUESTIONS[marker.qIndex];
+
+        Game.activeQuestion = {
+          stage: Game.stage,
+          marker,
+          qData,
+          isAmbush,
+          ambushGhost
+        };
+        Game.questionMaxTime = isAmbush ? 11 : (isS1 ? 16 : 13);
+        Game.questionTimer = Game.questionMaxTime;
+
+        document.getElementById("q-source-label").textContent = isAmbush
+          ? `⚠ DISERGAP ${(ambushGhost ? ambushGhost.name : "HANTU").toUpperCase()}! JAWAB CEPAT!`
+          : `${marker.label.toUpperCase()} — JAWAB PANTAS!`;
+
+        document.getElementById("q-ghost-warning").textContent = isAmbush
+          ? "Hantu di belakang anda! Jawab betul untuk menghalaunya atau nyawa melayang!"
+          : "Jawab cepat sebelum pemasa tamat dan hantu menerkam!";
+
+        const total = isS1 ? 4 : 6;
+        const current = isS1 ? (Game.map.markers.filter((m) => m.done).length + 1) : (Game.stage2DoneCount + 1);
+        document.getElementById("q-progress-pill").textContent = `${current} / ${total}`;
+
+        document.getElementById("q-prompt-box").innerHTML = qData.prompt;
+
+        const grid = document.getElementById("q-options-grid");
+        grid.innerHTML = "";
+
+        if (isS1) {
+          qData.options.forEach((opt) => {
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "horror-btn q-option-btn clickable-hand";
+            btn.innerHTML = `<span class="hand-icon" data-hand="20">${createCreepyHandSVG(20)}</span><span>${opt.label}</span>`;
+            btn.addEventListener("click", () => handleFastAnswer(opt.correct));
+            grid.appendChild(btn);
+          });
+        } else {
+          const choices = [
+            { code: "AI", text: "AI — Ayat Isi (Ayat Topik)" },
+            { code: "AH", text: "AH — Ayat Huraian" },
+            { code: "AC", text: "AC — Ayat Contoh" },
+            { code: "AP", text: "AP — Ayat Penegas" }
+          ];
+          choices.forEach((ch) => {
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "horror-btn q-option-btn clickable-hand";
+            btn.innerHTML = `<span class="hand-icon" data-hand="20">${createCreepyHandSVG(20)}</span><span><strong>${ch.code}</strong> — ${ch.text.split("— ")[1]}</span>`;
+            btn.addEventListener("click", () => handleFastAnswer(ch.code === qData.answer));
+            grid.appendChild(btn);
+          });
+        }
+
+        document.getElementById("question-modal").classList.remove("hidden");
+      }
+
+      function handleFastAnswer(isCorrect) {
+        if (!Game.activeQuestion) return;
+        const { marker, qData, ambushGhost } = Game.activeQuestion;
+        Game.activeQuestion = null;
+        Game.totalAnswered++;
+        document.getElementById("question-modal").classList.add("hidden");
+
+        if (isCorrect) {
+          Game.correctCount++;
+          AudioEngine.playCorrectBlast();
+          const timeBonus = Math.round(Game.questionTimer * 12);
+          Game.score += (180 + timeBonus) * Game.combo;
+          Game.combo = Math.min(3, Game.combo + 1);
+          marker.done = true;
+
+          // Blast back nearby ghosts & damage active ghost in Stage 2
+          spawnParticles(Game.player.x, Game.player.y, "#4ade80", 26, 170);
+          pushGhostsAway(210);
+
+          if (Game.stage === 1) {
+            const doneCount = Game.map.markers.filter((m) => m.done).length;
+            if (doneCount >= 4) {
+              Game.powerOut = true;
+              Game.pickupSpawned = true;
+              AudioEngine.playJumpscare();
+              Game.shakeTime = 0.45;
+              Game.shakeIntensity = 9;
+              showQuickToast("⚡ ELEKTRIK TERPUTUS! Cari Lampu Suluh yang berkelip!");
+            } else {
+              showQuickToast(`✓ BETUL! Mohor ${marker.label} dibuka! (${doneCount}/4)`);
+            }
+            if (Game.stage === 1 && !Game.powerOut) AudioEngine.stopChaseMusic();
+          } else if (Game.stage === 2) {
+            Game.stage2DoneCount++;
+            spawnParticles(Game.player.x, Game.player.y, "#fef08a", 34, 240);
+            damageStage2Ghost(ambushGhost);
+            if (Game.stage2DoneCount >= 6) {
+              Game.map.ghosts.forEach((g) => (g.active = false));
+              Game.pickupSpawned = true;
+              AudioEngine.stopChaseMusic();
+              showQuickToast("🧪 SEMUA HANTU TEWAS! Ambil Botol Air Ajaib bercahaya biru!");
+            } else {
+              showQuickToast(`🔦 PANCARAN LAMPU SULUH MENCEDERAKAN HANTU! (${Game.stage2DoneCount}/6)`);
+            }
+          }
+
+          Game.player.invuln = 1.6;
+          Game.paused = false;
+          updateHUD();
+          updateMissionBanner();
+        } else {
+          applyGhostDamage(
+            "JAWAPAN SALAH — HANTU MENYERANG!",
+            qData.tip
+          );
+        }
+      }
+
+      function damageStage2Ghost(preferredGhost) {
+        const target = (preferredGhost && preferredGhost.active)
+          ? preferredGhost
+          : Game.map.ghosts.find((g) => g.active);
+        if (!target) return;
+        target.hp -= 1;
+        target.stunTimer = 2.0;
+        spawnParticles(target.x, target.y, "#38bdf8", 24, 160);
+        if (target.hp <= 0) {
+          target.active = false;
+          spawnParticles(target.x, target.y, "#f87171", 34, 210);
+        }
+      }
+
+      /* =====================================================================
+         12. STAGE 3 PARAGRAPH ORDERING MODAL (2-COL ZERO-SCROLL + DRAG/CLICK)
+      ===================================================================== */
+      function openStage3Modal(marker, isAmbush, ambushGhost) {
+        Game.paused = true;
+        AudioEngine.startChaseMusic();
+
+        const phase = STAGE3_PHASES[marker.qIndex];
+        Game.activeQuestion = {
+          stage: 3,
+          marker,
+          phase,
+          isAmbush,
+          ambushGhost
+        };
+        Game.questionMaxTime = isAmbush ? 32 : 40;
+        Game.questionTimer = Game.questionMaxTime;
+
+        Game.s3Slots = [null, null, null, null];
+        Game.s3HintActive = false;
+
+        // Shuffle the 4 sentences
+        const indices = [0, 1, 2, 3];
+        for (let i = indices.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          const tmp = indices[i];
+          indices[i] = indices[j];
+          indices[j] = tmp;
+        }
+        Game.s3Pool = indices.map((origIdx) => ({
+          ...phase.sentences[origIdx],
+          used: false
+        }));
+
+        document.getElementById("s3-phase-title").textContent = isAmbush
+          ? `⚠ SERANGAN RAJA HANTU! ${phase.title}`
+          : phase.title;
+
+        renderStage3Builder();
+        document.getElementById("stage3-modal").classList.remove("hidden");
+      }
+
+      function formatWithKeywords(text, keywords, active) {
+        let safe = escapeHTML(text);
+        if (!active || !keywords) return safe;
+        keywords.forEach((kw) => {
+          const escapedKw = escapeHTML(kw);
+          safe = safe.replace(escapedKw, `<span class="kw-highlight">${escapedKw}</span>`);
+        });
+        return safe;
+      }
+
+      function renderStage3Builder() {
+        const phase = Game.activeQuestion.phase;
+        const slotLabels = [
+          { code: "AI", desc: "1. Ayat Isi (AI)" },
+          { code: "AH", desc: "2. Ayat Huraian (AH)" },
+          { code: "AC", desc: "3. Ayat Contoh (AC)" },
+          { code: "AP", desc: "4. Ayat Penegas (AP)" }
+        ];
+
+        const slotsWrap = document.getElementById("s3-slots-container");
+        slotsWrap.innerHTML = "";
+        slotLabels.forEach((sl, idx) => {
+          const itemIdx = Game.s3Slots[idx];
+          const div = document.createElement("div");
+          div.className = "s3-slot clickable-hand" + (itemIdx !== null ? " filled" : "");
+          div.dataset.slotIndex = idx;
+
+          if (itemIdx !== null) {
+            const card = Game.s3Pool[itemIdx];
+            div.innerHTML = `
+              <div class="s3-slot-tag">
+                <span>${sl.desc}</span>
+                <span style="color:#fca5a5;">✕ Keluarkan</span>
+              </div>
+              <div class="s3-slot-text">${formatWithKeywords(card.text, phase.keywords, Game.s3HintActive)}</div>
+            `;
+          } else {
+            div.innerHTML = `
+              <div class="s3-slot-tag">
+                <span>${sl.desc}</span>
+                <span style="color:#64748b;">Kosong</span>
+              </div>
+              <div class="s3-slot-text" style="color:#64748b;font-style:italic;">Klik ayat di kanan atau seret ke sini...</div>
+            `;
+          }
+
+          // Click filled slot to return card
+          div.addEventListener("click", () => {
+            if (Game.s3Slots[idx] !== null) {
+              Game.s3Pool[Game.s3Slots[idx]].used = false;
+              Game.s3Slots[idx] = null;
+              renderStage3Builder();
+            }
+          });
+
+          // Drag-and-drop handlers
+          div.addEventListener("dragover", (e) => {
+            e.preventDefault();
+            div.classList.add("drag-over");
+          });
+          div.addEventListener("dragleave", () => div.classList.remove("drag-over"));
+          div.addEventListener("drop", (e) => {
+            e.preventDefault();
+            div.classList.remove("drag-over");
+            if (Game.s3DragIndex !== null && !Game.s3Pool[Game.s3DragIndex].used) {
+              if (Game.s3Slots[idx] !== null) {
+                Game.s3Pool[Game.s3Slots[idx]].used = false;
+              }
+              Game.s3Slots[idx] = Game.s3DragIndex;
+              Game.s3Pool[Game.s3DragIndex].used = true;
+              Game.s3DragIndex = null;
+              renderStage3Builder();
+            }
+          });
+
+          slotsWrap.appendChild(div);
+        });
+
+        const poolWrap = document.getElementById("s3-pool-container");
+        poolWrap.innerHTML = "";
+        Game.s3Pool.forEach((item, idx) => {
+          const card = document.createElement("div");
+          card.className = "s3-card-item clickable-hand" + (item.used ? " used" : "");
+          card.draggable = !item.used;
+          card.innerHTML = `
+            <span class="hand-icon" data-hand="16">${createCreepyHandSVG(16)}</span>
+            <span>${formatWithKeywords(item.text, phase.keywords, Game.s3HintActive)}</span>
+          `;
+
+          card.addEventListener("click", () => {
+            if (item.used) return;
+            const emptyIdx = Game.s3Slots.indexOf(null);
+            if (emptyIdx !== -1) {
+              Game.s3Slots[emptyIdx] = idx;
+              item.used = true;
+              renderStage3Builder();
+            }
+          });
+
+          card.addEventListener("dragstart", () => {
+            Game.s3DragIndex = idx;
+          });
+
+          poolWrap.appendChild(card);
+        });
+      }
+
+      function submitStage3Order() {
+        if (!Game.activeQuestion || Game.activeQuestion.stage !== 3) return;
+        if (Game.s3Slots.includes(null)) {
+          const btn = document.getElementById("s3-submit-btn");
+          btn.classList.add("shake-anim");
+          setTimeout(() => btn.classList.remove("shake-anim"), 420);
+          return;
+        }
+
+        const expected = ["AI", "AH", "AC", "AP"];
+        const isAllCorrect = expected.every((code, idx) => Game.s3Pool[Game.s3Slots[idx]].type === code);
+
+        const { marker, phase } = Game.activeQuestion;
+        Game.activeQuestion = null;
+        Game.totalAnswered++;
+        document.getElementById("stage3-modal").classList.add("hidden");
+
+        if (isAllCorrect) {
+          Game.correctCount++;
+          AudioEngine.playCorrectBlast();
+          const bonus = Math.round(Game.questionTimer * 15);
+          Game.score += (350 + bonus) * Game.combo;
+          Game.combo = Math.min(3, Game.combo + 1);
+          marker.done = true;
+          Game.stage3PhaseDone++;
+
+          const boss = Game.map.ghosts[0];
+          if (boss) {
+            boss.hp = Math.max(0, 3 - Game.stage3PhaseDone);
+            boss.stunTimer = 2.4;
+            spawnParticles(boss.x, boss.y, "#38bdf8", 38, 220);
+          }
+          pushGhostsAway(230);
+          updateHUD();
+          updateMissionBanner();
+
+          if (Game.stage3PhaseDone >= 3) {
+            // TRIGGER MAGIC WATER SPRAY FINISHER CINEMATIC!
+            startFinisherCinematic();
+          } else {
+            Game.player.invuln = 2.0;
+            Game.paused = false;
+            showQuickToast(`🧪 CAS AIR AJAIB ${Game.stage3PhaseDone}/3 BERJAYA! Perisai Raja Hantu retak!`);
+          }
+        } else {
+          applyGhostDamage(
+            "SUSUNAN PERENGGAN SALAH — RAJA HANTU MENYERANG!",
+            phase.tip
+          );
+        }
+      }
+
+      /* =====================================================================
+         13. DAMAGE, JUMPSCARE, LEVEL UP & DEFEAT HANDLING
+      ===================================================================== */
+      function pushGhostsAway(dist) {
+        if (!Game.map) return;
+        Game.map.ghosts.forEach((g) => {
+          if (!g.active) return;
+          const ang = Math.atan2(g.y - Game.player.y, g.x - Game.player.x);
+          g.x = Math.max(70, Math.min(WORLD_W - 70, Game.player.x + Math.cos(ang) * dist));
+          g.y = Math.max(70, Math.min(WORLD_H - 70, Game.player.y + Math.sin(ang) * dist));
+          g.stunTimer = Math.max(g.stunTimer, 1.5);
+        });
+      }
+
+      function applyGhostDamage(title, eduTip) {
+        Game.paused = true;
+        Game.lives = Math.max(0, Game.lives - 1);
+        Game.combo = 1;
+        Game.shakeTime = 0.6;
+        Game.shakeIntensity = 13;
+        AudioEngine.playJumpscare();
+        updateHUD();
+
+        const modal = document.getElementById("feedback-modal");
+        const banner = document.getElementById("fb-banner");
+        banner.style.background = "rgba(127, 29, 29, 0.45)";
+        banner.style.borderColor = "#ef4444";
+
+        const actions = document.getElementById("fb-actions");
+        actions.innerHTML = "";
+
+        if (Game.lives <= 0) {
+          AudioEngine.stopChaseMusic();
+          document.getElementById("fb-title").textContent = `DITANGKAP HANTU DI TAHAP ${Game.stage}!`;
+          document.getElementById("fb-subtitle").textContent = "Ketiga-tiga nyawa anda telah habis.";
+          document.getElementById("fb-edu-box").innerHTML = `<strong>Ulasan Pendidikan AI-AH-AC-AP:</strong><br/>${eduTip}`;
+
+          const retryBtn = document.createElement("button");
+          retryBtn.type = "button";
+          retryBtn.className = "horror-btn danger-btn clickable-hand";
+          retryBtn.innerHTML = `<span class="hand-icon red-glow">${createCreepyHandSVG(20)}</span><span>Cuba Semula Tahap ${Game.stage} (3 Nyawa)</span>`;
+          retryBtn.addEventListener("click", () => {
+            modal.classList.add("hidden");
+            loadStage(Game.stage);
+          });
+
+          const endBtn = document.createElement("button");
+          endBtn.type = "button";
+          endBtn.className = "horror-btn amber-btn clickable-hand";
+          endBtn.innerHTML = `<span class="hand-icon amber-glow">${createCreepyHandSVG(20)}</span><span>Tamatkan &amp; Simpan Markah</span>`;
+          endBtn.addEventListener("click", () => {
+            modal.classList.add("hidden");
+            finishGameAndShowSummary(false);
+          });
+
+          actions.appendChild(retryBtn);
+          actions.appendChild(endBtn);
+        } else {
+          document.getElementById("fb-title").textContent = title;
+          document.getElementById("fb-subtitle").textContent = `Anda kehilangan 1 nyawa! Baki nyawa: ${Game.lives}/3. Lari pecut sekarang!`;
+          document.getElementById("fb-edu-box").innerHTML = `<strong>Ulasan Ringkas AI-AH-AC-AP:</strong><br/>${eduTip}`;
+
+          const contBtn = document.createElement("button");
+          contBtn.type = "button";
+          contBtn.className = "horror-btn clickable-hand";
+          contBtn.innerHTML = `<span class="hand-icon">${createCreepyHandSVG(20)}</span><span>Bangun &amp; Terus Lari!</span>`;
+          contBtn.addEventListener("click", () => {
+            modal.classList.add("hidden");
+            pushGhostsAway(240);
+            Game.player.invuln = 2.4;
+            Game.paused = false;
+            if (Game.stage === 1 && !Game.powerOut) AudioEngine.stopChaseMusic();
+          });
+          actions.appendChild(contBtn);
+        }
+
+        modal.classList.remove("hidden");
+      }
+
+      function showLevelUpModal(title, message, onContinue) {
+        Game.paused = true;
+        AudioEngine.stopChaseMusic();
+
+        const modal = document.getElementById("feedback-modal");
+        const banner = document.getElementById("fb-banner");
+        banner.style.background = "rgba(20, 83, 45, 0.42)";
+        banner.style.borderColor = "#4ade80";
+
+        document.getElementById("fb-title").textContent = title;
+        document.getElementById("fb-subtitle").textContent = "TAHNIAH! NAIK TAHAP (+150 MARKAH)";
+        document.getElementById("fb-edu-box").innerHTML = message;
+
+        const actions = document.getElementById("fb-actions");
+        actions.innerHTML = "";
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "horror-btn cyan-btn clickable-hand";
+        btn.innerHTML = `<span class="hand-icon">${createCreepyHandSVG(20)}</span><span>Teruskan Misi!</span>`;
+        btn.addEventListener("click", () => {
+          modal.classList.add("hidden");
+          onContinue();
+        });
+        actions.appendChild(btn);
+
+        modal.classList.remove("hidden");
+      }
+
+      let toastTimeout = null;
+      function showQuickToast(text) {
+        const toast = document.getElementById("interact-toast");
+        document.getElementById("interact-toast-text").textContent = text;
+        toast.classList.remove("hidden");
+        clearTimeout(toastTimeout);
+        toastTimeout = setTimeout(() => {
+          if (!Game.nearbyTarget) toast.classList.add("hidden");
+        }, 2800);
+      }
+
+      /* =====================================================================
+         14. FINISHER CINEMATIC — SEMBURAN AIR AJAIB & LARI KELUAR RUMAH HANTU
+      ===================================================================== */
+      function startFinisherCinematic() {
+        Game.inFinisher = true;
+        Game.paused = true;
+        Game.finisherTime = 0;
+        Game.particles = [];
+        AudioEngine.stopChaseMusic();
+        AudioEngine.stopAmbience();
+        AudioEngine.playMagicWaterFinisher();
+
+        document.getElementById("controls-overlay").classList.add("hidden");
+        document.getElementById("interact-toast").classList.add("hidden");
+        document.getElementById("chase-indicator").classList.add("hidden");
+        document.getElementById("finisher-caption").classList.remove("hidden");
+      }
+
+      function renderFinisherCinematic(dt, vw, vh) {
+        Game.finisherTime += dt;
+        const t = Game.finisherTime;
+        const caption = document.getElementById("finisher-caption");
+
+        // Dark dramatic background transitioning to golden dawn after t > 4.2s
+        const dawnMix = Math.max(0, Math.min(1, (t - 4.0) / 1.4));
+        const bg = ctx.createLinearGradient(0, 0, 0, vh);
+        if (dawnMix < 0.1) {
+          bg.addColorStop(0, "#05070e");
+          bg.addColorStop(1, "#180b12");
+        } else {
+          bg.addColorStop(0, "#1e3a5f");
+          bg.addColorStop(0.55, "#f59e0b");
+          bg.addColorStop(1, "#fef08a");
+        }
+        ctx.fillStyle = bg;
+        ctx.fillRect(0, 0, vw, vh);
+
+        // Floor plane
+        ctx.fillStyle = dawnMix > 0.3 ? "#2b3a2e" : "#161015";
+        ctx.fillRect(0, vh * 0.62, vw, vh * 0.38);
+
+        const boyX = vw * 0.28;
+        const boyY = vh * 0.62;
+        const bossX = vw * 0.72;
+        const bossY = vh * 0.56;
+
+        if (t < 1.2) {
+          // ACT 1: Raising Magic Water Bottle
+          caption.textContent = "🧪 CAS AIR AJAIB 100%! Pemain mengangkat Botol Air Ajaib menentang Raja Hantu!";
+          drawRobloxBoy(ctx, boyX, boyY, 0, t * 4, { holdingBottle: true, noIndicator: true });
+          drawGhost(ctx, { name: "Raja Hantu Rumah Agam", variant: "boss", x: bossX, y: bossY, hp: 1, maxHp: 3, stunTimer: 0 }, t, { hideLabel: true, scaleMul: 1.25 });
+
+          // Radiant aura around bottle
+          const rg = ctx.createRadialGradient(boyX + 20, boyY, 4, boyX + 20, boyY, 55);
+          rg.addColorStop(0, "rgba(56, 189, 248, 0.85)");
+          rg.addColorStop(1, "rgba(56, 189, 248, 0)");
+          ctx.fillStyle = rg;
+          ctx.beginPath();
+          ctx.arc(boyX + 20, boyY, 55, 0, Math.PI * 2);
+          ctx.fill();
+        } else if (t < 3.9) {
+          // ACT 2: Spraying Magic Water + Boss Ghost Writhing in Agony!
+          caption.textContent = "💦 SEMBURAN AIR AJAIB! Raja Hantu meronta-ronta kesakitan dan mula hancur berkecai!";
+          const shakeX = (Math.random() - 0.5) * 10;
+          const shakeY = (Math.random() - 0.5) * 8;
+          ctx.save();
+          ctx.translate(shakeX, shakeY);
+
+          drawRobloxBoy(ctx, boyX, boyY, 0, t * 6, { holdingBottle: true, noIndicator: true });
+
+          // High-pressure glowing cyan-gold Magic Water Jet
+          const sprayProgress = Math.min(1, (t - 1.2) / 0.35);
+          const jetEndX = boyX + 24 + (bossX - boyX - 24) * sprayProgress;
+          const jetEndY = boyY - 4 + (bossY - boyY) * sprayProgress;
+
+          const grad = ctx.createLinearGradient(boyX + 24, boyY, jetEndX, jetEndY);
+          grad.addColorStop(0, "#e0f2fe");
+          grad.addColorStop(0.5, "#38bdf8");
+          grad.addColorStop(1, "#fde047");
+
+          ctx.strokeStyle = grad;
+          ctx.lineWidth = 18 + Math.sin(t * 40) * 5;
+          ctx.lineCap = "round";
+          ctx.beginPath();
+          ctx.moveTo(boyX + 24, boyY - 2);
+          ctx.quadraticCurveTo((boyX + jetEndX) * 0.5, boyY - 26 + Math.sin(t * 25) * 8, jetEndX, jetEndY);
+          ctx.stroke();
+
+          // Boss shrinking & writhing violently
+          const painFrac = Math.max(0, (t - 1.5) / 2.3);
+          const bossScale = Math.max(0.25, 1.3 - painFrac * 0.95);
+          const bossAlpha = Math.max(0, 1 - Math.max(0, (t - 3.0) / 0.85));
+
+          if (bossAlpha > 0.05) {
+            drawGhost(ctx, {
+              name: "Raja Hantu",
+              variant: "boss",
+              x: bossX,
+              y: bossY,
+              hp: 0,
+              maxHp: 3,
+              stunTimer: 0
+            }, t * 3, {
+              writhing: true,
+              hideLabel: true,
+              scaleMul: bossScale,
+              alpha: bossAlpha
+            });
+          }
+
+          // Continuous steam & light particles on writhing boss
+          if (Math.random() < 0.85) {
+            spawnParticles(bossX, bossY - 12, Math.random() < 0.5 ? "#e0f2fe" : "#fde047", 4, 190);
+          }
+
+          ctx.restore();
+        } else {
+          // ACT 3: Haunted House Door Opens -> Boy Runs Out Into Morning Sunlight!
+          caption.textContent = "🌅 RAJA HANTU MUSNAH! Pintu rumah agam terbuka — anda berjaya berlari keluar dengan selamat!";
+
+          // Grand open mansion doorway with warm sunlight beams
+          const doorX = vw * 0.5;
+          const doorY = vh * 0.44;
+          const sunGrad = ctx.createRadialGradient(doorX, doorY, 15, doorX, doorY, vw * 0.45);
+          sunGrad.addColorStop(0, "rgba(254, 249, 195, 0.95)");
+          sunGrad.addColorStop(0.45, "rgba(251, 191, 36, 0.45)");
+          sunGrad.addColorStop(1, "rgba(251, 191, 36, 0)");
+          ctx.fillStyle = sunGrad;
+          ctx.fillRect(0, 0, vw, vh);
+
+          // Open double wooden door frame
+          ctx.fillStyle = "#1c1917";
+          ctx.fillRect(doorX - 86, doorY - 95, 22, 165);
+          ctx.fillRect(doorX + 64, doorY - 95, 22, 165);
+          ctx.fillRect(doorX - 86, doorY - 110, 172, 20);
+
+          // Happy boy sprinting out towards freedom
+          const runProg = Math.min(1, (t - 3.9) / 2.3);
+          const runnerX = vw * 0.25 + runProg * (vw * 0.55);
+          const runnerY = vh * 0.66 - Math.sin(runProg * Math.PI) * 18;
+          drawRobloxBoy(ctx, runnerX, runnerY, 0, t * 14, {
+            happy: true,
+            sprinting: true,
+            noIndicator: true
+          });
+        }
+
+        // Update & draw finisher particles
+        updateAndDrawParticles(dt);
+
+        if (t >= 6.4) {
+          Game.inFinisher = false;
+          document.getElementById("finisher-caption").classList.add("hidden");
+          finishGameAndShowSummary(true);
+        }
+      }
+
+      function finishGameAndShowSummary(clearedAll) {
+        Game.running = false;
+        Game.paused = true;
+        AudioEngine.stopChaseMusic();
+        AudioEngine.stopAmbience();
+
+        const stageLabel = clearedAll ? "Tamat (T3)" : `Tahap ${Game.stage}`;
+        const saved = saveLeaderboardRecord(Game.studentName, Game.score, stageLabel, clearedAll);
+
+        const acc = Game.totalAnswered > 0 ? Math.round((Game.correctCount / Game.totalAnswered) * 100) : 0;
+
+        document.getElementById("end-cert-title").textContent = clearedAll
+          ? "BERJAYA KELUAR DARI RUMAH HANTU!"
+          : `TAMAT PERMAINAN DI TAHAP ${Game.stage}`;
+
+        document.getElementById("end-cert-desc").textContent = clearedAll
+          ? `Syabas ${Game.studentName}! Anda menumpaskan Raja Hantu dengan Semburan Air Ajaib dan menguasai format perenggan AI-AH-AC-AP.`
+          : `Usaha hebat ${Game.studentName}! Markah anda telah direkodkan dalam Papan Pendahulu.`;
+
+        document.getElementById("end-stat-name").textContent = Game.studentName;
+        document.getElementById("end-stat-score").textContent = `${Game.score} pts`;
+        document.getElementById("end-stat-badge").textContent = `${saved.badge} (${acc}%)`;
+
+        renderLeaderboardInto("end-lb-tbody", saved.currentId);
+        document.getElementById("victory-modal").classList.remove("hidden");
+      }
+
+      /* =====================================================================
+         15. MAIN 60FPS GAME LOOP — UPDATE & RENDER
+      ===================================================================== */
+      function updateAndDrawParticles(dt) {
+        for (let i = Game.particles.length - 1; i >= 0; i--) {
+          const p = Game.particles[i];
+          p.x += p.vx * dt;
+          p.y += p.vy * dt;
+          p.life -= dt;
+          if (p.life <= 0) {
+            Game.particles.splice(i, 1);
+            continue;
+          }
+          ctx.save();
+          ctx.globalAlpha = Math.max(0, p.life);
+          ctx.fillStyle = p.color;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+      }
+
+      let lastFrameTs = 0;
+
+      function gameLoop(ts) {
+        const dt = Math.min(0.05, (ts - lastFrameTs) / 1000 || 0.016);
+        lastFrameTs = ts;
+        const timeSec = ts * 0.001;
+
+        if (Game.running) {
+          const wrap = document.getElementById("arena-wrapper");
+          const vw = wrap.clientWidth || window.innerWidth;
+          const vh = wrap.clientHeight || (window.innerHeight - 90);
+
+          if (Game.inFinisher) {
+            renderFinisherCinematic(dt, vw, vh);
+          } else {
+            // Update active question timer if modal open
+            if (Game.paused && Game.activeQuestion) {
+              Game.questionTimer -= dt;
+              const pct = Math.max(0, (Game.questionTimer / Game.questionMaxTime) * 100);
+              if (Game.activeQuestion.stage === 3) {
+                document.getElementById("s3-time-text").textContent = Math.max(0, Game.questionTimer).toFixed(1) + "s";
+                document.getElementById("s3-timer-fill").style.width = pct + "%";
+              } else {
+                document.getElementById("q-time-text").textContent = Math.max(0, Game.questionTimer).toFixed(1) + "s";
+                document.getElementById("q-timer-fill").style.width = pct + "%";
+              }
+
+              if (Game.questionTimer <= 0) {
+                const active = Game.activeQuestion;
+                Game.activeQuestion = null;
+                document.getElementById("question-modal").classList.add("hidden");
+                document.getElementById("stage3-modal").classList.add("hidden");
+                const tip = active.stage === 3 ? active.phase.tip : active.qData.tip;
+                applyGhostDamage("MASA TAMAT — HANTU BERJAYA MENANGKAP ANDA!", tip);
+              }
+            } else if (!Game.paused) {
+              updateWorld(dt, timeSec);
+            }
+
+            renderWorld(dt, timeSec, vw, vh);
+          }
+        }
+
+        requestAnimationFrame(gameLoop);
+      }
+
+      function updateWorld(dt, timeSec) {
+        const p = Game.player;
+        if (p.invuln > 0) p.invuln = Math.max(0, p.invuln - dt);
+        if (Game.shakeTime > 0) Game.shakeTime = Math.max(0, Game.shakeTime - dt);
+
+        // Combine keyboard + virtual joystick vector
+        let mx = 0;
+        let my = 0;
+        if (Keys.left) mx -= 1;
+        if (Keys.right) mx += 1;
+        if (Keys.up) my -= 1;
+        if (Keys.down) my += 1;
+        if (Joystick.active) {
+          mx += Joystick.dx;
+          my += Joystick.dy;
+        }
+
+        const mag = Math.hypot(mx, my);
+        const moving = mag > 0.08;
+        if (moving) {
+          mx /= Math.max(1, mag);
+          my /= Math.max(1, mag);
+          p.angle = Math.atan2(my, mx);
+        }
+
+        // Sprint with strict Stamina Bar & Exhaustion state
+        const wantsSprint = (Keys.shift || touchSprintHeld) && moving;
+        if (wantsSprint && !p.exhausted && p.stamina > 0) {
+          p.sprinting = true;
+          p.stamina = Math.max(0, p.stamina - 36 * dt);
+          if (p.stamina <= 0) {
+            p.exhausted = true;
+            p.sprinting = false;
+          }
+        } else {
+          p.sprinting = false;
+          const regenRate = moving ? 14 : 24;
+          p.stamina = Math.min(100, p.stamina + regenRate * dt);
+          if (p.exhausted && p.stamina >= 28) {
+            p.exhausted = false;
+          }
+        }
+
+        // Move player
+        const speed = p.sprinting ? 255 : (p.exhausted ? 128 : 165);
+        if (moving) {
+          moveWithCollisions(p, mx * speed * dt, my * speed * dt, p.r, Game.map.walls);
+          p.walkCycle += dt * (p.sprinting ? 14 : 9);
+          p.stepTimer -= dt;
+          if (p.stepTimer <= 0) {
+            AudioEngine.playFootstep(p.sprinting);
+            p.stepTimer = p.sprinting ? 0.24 : 0.38;
+          }
+        }
+
+        // Update Stamina HUD & Sprint Button UI
+        const stFill = document.getElementById("hud-stamina-fill");
+        stFill.style.width = `${Math.round(p.stamina)}%`;
+        stFill.classList.toggle("exhausted", p.exhausted);
+        document.getElementById("hud-stamina-label").textContent = p.exhausted ? "TERCUNGAP!" : "Stamina Sprint";
+        document.getElementById("sprint-pct-label").textContent = p.exhausted ? "LETIH" : `${Math.round(p.stamina)}%`;
+        const spBtn = document.getElementById("btn-sprint");
+        spBtn.classList.toggle("sprinting", p.sprinting);
+        spBtn.classList.toggle("exhausted", p.exhausted);
+
+        // Update Ghosts AI (Patrol in Stage 1, Relentless Chase in Stage 2 & 3)
+        let closestGhostDist = 9999;
+        let activeChase = false;
+
+        Game.map.ghosts.forEach((g) => {
+          if (!g.active) return;
+          if (g.stunTimer > 0) {
+            g.stunTimer = Math.max(0, g.stunTimer - dt);
+            return;
+          }
+
+          const distToPlayer = Math.hypot(p.x - g.x, p.y - g.y);
+          if (distToPlayer < closestGhostDist) closestGhostDist = distToPlayer;
+
+          let gx = 0;
+          let gy = 0;
+
+          if (Game.stage === 1 && distToPlayer > 210 && !Game.powerOut) {
+            // Patrol smoothly around the central living room table
+            g.patrolAngle += dt * 0.72;
+            const tx = 520 + Math.cos(g.patrolAngle) * 280;
+            const ty = 340 + Math.sin(g.patrolAngle) * 195;
+            const ang = Math.atan2(ty - g.y, tx - g.x);
+            gx = Math.cos(ang) * g.speed * 0.85 * dt;
+            gy = Math.sin(ang) * g.speed * 0.85 * dt;
+          } else {
+            // Chase the player directly!
+            activeChase = true;
+            const ang = Math.atan2(p.y - g.y, p.x - g.x);
+            const boost = Game.powerOut ? 1.15 : 1.0;
+            gx = Math.cos(ang) * g.speed * boost * dt;
+            gy = Math.sin(ang) * g.speed * boost * dt;
+          }
+
+          // Ghosts can glide smoothly around furniture with lighter collision radius
+          moveWithCollisions(g, gx, gy, 13, Game.map.walls.slice(0, 4));
+
+          // Catch radius check -> Answer Fast Or Die!
+          const catchDist = g.variant === "boss" ? 42 : 31;
+          if (distToPlayer < catchDist && p.invuln <= 0) {
+            triggerGhostAmbush(g);
+          }
+        });
+
+        // Player fear trembling + red danger vignette + chase music trigger
+        const dangerLevel = Math.max(0, Math.min(1, 1 - (closestGhostDist - 55) / 220));
+        p.tremble = dangerLevel;
+        document.getElementById("danger-vignette").style.opacity = (dangerLevel * 0.85).toFixed(2);
+        document.getElementById("chase-indicator").classList.toggle("hidden", !activeChase && Game.stage === 1);
+
+        if (Game.stage === 1) {
+          if (closestGhostDist < 210 || Game.powerOut) {
+            AudioEngine.startChaseMusic();
+          } else {
+            AudioEngine.stopChaseMusic();
+          }
+        }
+
+        // Check nearby interactive creepy hand marker
+        Game.nearbyTarget = findNearestInteractive();
+        const interactBtn = document.getElementById("btn-interact");
+        const toast = document.getElementById("interact-toast");
+        if (Game.nearbyTarget) {
+          interactBtn.classList.add("ready");
+          document.getElementById("interact-btn-label").textContent = "AMBIL / BUKA";
+          document.getElementById("interact-toast-text").textContent =
+            `Sentuh "${Game.nearbyTarget.data.label}" (Tekan E atau Ikon Tangan)`;
+          toast.classList.remove("hidden");
+        } else {
+          interactBtn.classList.remove("ready");
+          document.getElementById("interact-btn-label").textContent = "SENTUH (E)";
+        }
+      }
+
+      function renderWorld(dt, timeSec, vw, vh) {
+        // Smooth camera follow clamped to world bounds
+        const targetCamX = Math.max(0, Math.min(Math.max(0, WORLD_W - vw), Game.player.x - vw / 2));
+        const targetCamY = Math.max(0, Math.min(Math.max(0, WORLD_H - vh), Game.player.y - vh / 2));
+        const offsetX = vw > WORLD_W ? (vw - WORLD_W) / 2 : -targetCamX;
+        const offsetY = vh > WORLD_H ? (vh - WORLD_H) / 2 : -targetCamY;
+
+        ctx.fillStyle = "#030406";
+        ctx.fillRect(0, 0, vw, vh);
+
+        ctx.save();
+        let sx = 0;
+        let sy = 0;
+        if (Game.shakeTime > 0) {
+          sx = (Math.random() - 0.5) * Game.shakeIntensity;
+          sy = (Math.random() - 0.5) * Game.shakeIntensity;
+        }
+        ctx.translate(offsetX + sx, offsetY + sy);
+
+        // 1. Floorboards
+        ctx.fillStyle = Game.map.floorColor;
+        ctx.fillRect(0, 0, WORLD_W, WORLD_H);
+        ctx.strokeStyle = Game.map.plankColor;
+        ctx.lineWidth = 2;
+        for (let y = 36; y < WORLD_H - 36; y += 28) {
+          ctx.beginPath();
+          ctx.moveTo(36, y);
+          ctx.lineTo(WORLD_W - 36, y);
+          ctx.stroke();
+        }
+        for (let x = 36; x < WORLD_W - 36; x += 64) {
+          ctx.beginPath();
+          ctx.moveTo(x, 36);
+          ctx.lineTo(x, WORLD_H - 36);
+          ctx.stroke();
+        }
+
+        // Mansion rug
+        if (Game.map.rug) {
+          const r = Game.map.rug;
+          ctx.fillStyle = r.color;
+          drawRoundedRect(ctx, r.x, r.y, r.w, r.h, 8);
+          ctx.fill();
+          ctx.strokeStyle = "rgba(251, 191, 36, 0.25)";
+          ctx.lineWidth = 3;
+          ctx.stroke();
+        }
+
+        // Stage 3 Sealed Grand Exit Door at top center
+        if (Game.stage === 3) {
+          ctx.fillStyle = "#3f1d14";
+          ctx.fillRect(465, 8, 110, 32);
+          ctx.strokeStyle = "#fbbf24";
+          ctx.lineWidth = 2;
+          ctx.strokeRect(465, 8, 110, 32);
+          ctx.fillStyle = "#fde68a";
+          ctx.font = "800 10px 'Plus Jakarta Sans', sans-serif";
+          ctx.textAlign = "center";
+          ctx.fillText("PINTU KELUAR (BERKUNCI)", 520, 28);
+        }
+
+        // 2. Walls & Haunted Furniture
+        Game.map.walls.forEach((w) => {
+          if (w.type === "wall") {
+            ctx.fillStyle = Game.map.wallColor;
+            ctx.fillRect(w.x, w.y, w.w, w.h);
+            ctx.strokeStyle = "#090c12";
+            ctx.lineWidth = 2;
+            ctx.strokeRect(w.x, w.y, w.w, w.h);
+          } else if (w.type === "brazier") {
+            ctx.fillStyle = "#292524";
+            drawRoundedRect(ctx, w.x, w.y, w.w, w.h, 8);
+            ctx.fill();
+            // Flickering fire bowl
+            const fr = 15 + Math.sin(timeSec * 12 + w.x) * 3;
+            const fg = ctx.createRadialGradient(w.x + w.w / 2, w.y + w.h / 2, 2, w.x + w.w / 2, w.y + w.h / 2, fr * 2.2);
+            fg.addColorStop(0, "rgba(254, 240, 138, 0.95)");
+            fg.addColorStop(0.45, "rgba(239, 68, 68, 0.7)");
+            fg.addColorStop(1, "rgba(239, 68, 68, 0)");
+            ctx.fillStyle = fg;
+            ctx.beginPath();
+            ctx.arc(w.x + w.w / 2, w.y + w.h / 2, fr * 2.2, 0, Math.PI * 2);
+            ctx.fill();
+          } else {
+            // Table, sofa, shelf, pillar (2.5D top highlight)
+            ctx.fillStyle = "rgba(0,0,0,0.45)";
+            ctx.fillRect(w.x + 5, w.y + 8, w.w, w.h);
+            ctx.fillStyle = w.type === "pillar" ? "#273040" : "#3b261c";
+            drawRoundedRect(ctx, w.x, w.y, w.w, w.h, 6);
+            ctx.fill();
+            ctx.strokeStyle = "#120d0b";
+            ctx.lineWidth = 2;
+            ctx.stroke();
+            ctx.fillStyle = "rgba(255,255,255,0.06)";
+            ctx.fillRect(w.x + 4, w.y + 4, w.w - 8, 8);
+          }
+        });
+
+        // 3. Interactive Creepy Hand Markers
+        Game.map.markers.forEach((m) => {
+          if (m.done) return;
+          const isNear = Game.nearbyTarget && Game.nearbyTarget.type === "marker" && Game.nearbyTarget.data.id === m.id;
+          const markerColor = Game.stage === 3 ? "#38bdf8" : "#4ade80";
+          drawCreepyHandMarker(ctx, m.x, m.y, m.label, markerColor, timeSec, isNear);
+        });
+
+        // 4. Special Quest Pickup (Flashlight after Stage 1 / Magic Water after Stage 2)
+        if (Game.pickupSpawned && Game.map.pickupPos) {
+          const pk = Game.map.pickupPos;
+          const isNear = Game.nearbyTarget && Game.nearbyTarget.type === "pickup";
+          const col = pk.kind === "flashlight" ? "#fde047" : "#38bdf8";
+
+          // Beacon glow so player can spot it even in the dark!
+          const beacon = ctx.createRadialGradient(pk.x, pk.y, 4, pk.x, pk.y, 70 + Math.sin(timeSec * 6) * 14);
+          beacon.addColorStop(0, pk.kind === "flashlight" ? "rgba(253, 224, 71, 0.72)" : "rgba(56, 189, 248, 0.72)");
+          beacon.addColorStop(1, "rgba(0,0,0,0)");
+          ctx.fillStyle = beacon;
+          ctx.beginPath();
+          ctx.arc(pk.x, pk.y, 84, 0, Math.PI * 2);
+          ctx.fill();
+
+          drawCreepyHandMarker(ctx, pk.x, pk.y, `AMBIL ${pk.label.toUpperCase()}`, col, timeSec * 1.4, isNear);
+        }
+
+        // 5. Player & Active Ghosts (Y-sorted for 2.5D depth)
+        const drawables = [{ y: Game.player.y, type: "player" }];
+        Game.map.ghosts.forEach((g) => {
+          if (g.active) drawables.push({ y: g.y, type: "ghost", data: g });
+        });
+        drawables.sort((a, b) => a.y - b.y);
+
+        drawables.forEach((d) => {
+          if (d.type === "player") {
+            drawRobloxBoy(ctx, Game.player.x, Game.player.y, Game.player.angle, Game.player.walkCycle, {
+              sprinting: Game.player.sprinting,
+              tremble: Game.player.tremble,
+              invuln: Game.player.invuln,
+              hasFlashlight: Game.hasFlashlight,
+              holdingBottle: Game.stage === 3 && Game.hasMagicWater
+            });
+          } else {
+            drawGhost(ctx, d.data, timeSec);
+          }
+        });
+
+        // 6. Particles
+        updateAndDrawParticles(dt);
+
+        // 7. Dynamic Horror Darkness & Conical Flashlight Beam!
+        renderHorrorLighting(timeSec);
+
+        ctx.restore();
+      }
+
+      function renderHorrorLighting(timeSec) {
+        const px = Game.player.x;
+        const py = Game.player.y;
+        const ang = Game.player.angle;
+
+        // Stage 1 blackout before grabbing flashlight OR Stage 2 dark corridor OR Stage 3 moody attic
+        const isPitchDark = Game.powerOut || Game.stage === 2;
+        const darknessAlpha = Game.powerOut ? 0.88 : (Game.stage === 2 ? 0.86 : (Game.stage === 3 ? 0.56 : 0.42));
+
+        ctx.save();
+        if (Game.hasFlashlight && (Game.stage === 2 || Game.stage === 3)) {
+          // Use offscreen-like radial + cone darkness carving via composite trick on main canvas?
+          // Better: Draw darkness gradient centered away from beam + bright warm flashlight cone!
+          const darkGrad = ctx.createRadialGradient(px, py, 55, px, py, Game.stage === 2 ? 290 : 380);
+          darkGrad.addColorStop(0, "rgba(0, 0, 0, 0.04)");
+          darkGrad.addColorStop(0.5, `rgba(2, 4, 8, ${darknessAlpha * 0.65})`);
+          darkGrad.addColorStop(1, `rgba(2, 4, 8, ${darknessAlpha})`);
+          ctx.fillStyle = darkGrad;
+          ctx.fillRect(0, 0, WORLD_W, WORLD_H);
+
+          // Dynamic Flashlight Light Cone following player's facing direction
+          const coneLen = 310;
+          const spread = 0.48;
+          const beamGrad = ctx.createRadialGradient(px, py, 8, px, py, coneLen);
+          beamGrad.addColorStop(0, "rgba(254, 249, 195, 0.36)");
+          beamGrad.addColorStop(0.65, "rgba(254, 240, 138, 0.14)");
+          beamGrad.addColorStop(1, "rgba(254, 240, 138, 0)");
+
+          ctx.fillStyle = beamGrad;
+          ctx.beginPath();
+          ctx.moveTo(px, py);
+          ctx.arc(px, py, coneLen, ang - spread, ang + spread);
+          ctx.closePath();
+          ctx.fill();
+        } else {
+          const flicker = Game.powerOut ? 0 : Math.sin(timeSec * 8) * 14;
+          const rad = Game.powerOut ? 135 : 340 + flicker;
+          const dg = ctx.createRadialGradient(px, py, 35, px, py, rad);
+          dg.addColorStop(0, "rgba(0, 0, 0, 0.05)");
+          dg.addColorStop(1, `rgba(2, 4, 8, ${isPitchDark ? 0.9 : darknessAlpha})`);
+          ctx.fillStyle = dg;
+          ctx.fillRect(0, 0, WORLD_W, WORLD_H);
+        }
+
+        // Keep pickup beacon visible even through pitch-black power outage
+        if (Game.pickupSpawned && Game.map.pickupPos) {
+          const pk = Game.map.pickupPos;
+          const glow = ctx.createRadialGradient(pk.x, pk.y, 4, pk.x, pk.y, 75);
+          glow.addColorStop(0, pk.kind === "flashlight" ? "rgba(253, 224, 71, 0.55)" : "rgba(56, 189, 248, 0.55)");
+          glow.addColorStop(1, "rgba(0,0,0,0)");
+          ctx.fillStyle = glow;
+          ctx.beginPath();
+          ctx.arc(pk.x, pk.y, 75, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
+      }
+
+      /* =====================================================================
+         16. INPUT EVENT LISTENERS (KEYBOARD, TOUCH JOYSTICK, BUTTONS)
+      ===================================================================== */
+      window.addEventListener("keydown", (e) => {
+        const k = e.key.toLowerCase();
+        if (k === "w" || e.key === "ArrowUp") Keys.up = true;
+        if (k === "s" || e.key === "ArrowDown") Keys.down = true;
+        if (k === "a" || e.key === "ArrowLeft") Keys.left = true;
+        if (k === "d" || e.key === "ArrowRight") Keys.right = true;
+        if (e.key === "Shift") Keys.shift = true;
+        if ((k === "e" || e.code === "Space") && Game.running && !Game.paused) {
+          e.preventDefault();
+          triggerInteract();
+        }
+      });
+
+      window.addEventListener("keyup", (e) => {
+        const k = e.key.toLowerCase();
+        if (k === "w" || e.key === "ArrowUp") Keys.up = false;
+        if (k === "s" || e.key === "ArrowDown") Keys.down = false;
+        if (k === "a" || e.key === "ArrowLeft") Keys.left = false;
+        if (k === "d" || e.key === "ArrowRight") Keys.right = false;
+        if (e.key === "Shift") Keys.shift = false;
+      });
+
+      // Virtual Joystick (Touch + Mouse support)
+      const joyBase = document.getElementById("joystick-base");
+      const joyKnob = document.getElementById("joystick-knob");
+
+      function updateJoystickFromPoint(clientX, clientY) {
+        const rect = joyBase.getBoundingClientRect();
+        const cx = rect.left + rect.width / 2;
+        const cy = rect.top + rect.height / 2;
+        const maxR = rect.width * 0.36;
+        let dx = clientX - cx;
+        let dy = clientY - cy;
+        const dist = Math.hypot(dx, dy);
+        if (dist > maxR) {
+          dx = (dx / dist) * maxR;
+          dy = (dy / dist) * maxR;
+        }
+        joyKnob.style.transform = `translate(${dx}px, ${dy}px)`;
+        Joystick.dx = dx / maxR;
+        Joystick.dy = dy / maxR;
+      }
+
+      function resetJoystick() {
+        Joystick.active = false;
+        Joystick.dx = 0;
+        Joystick.dy = 0;
+        Joystick.touchId = null;
+        joyKnob.style.transform = "translate(0px, 0px)";
+      }
+
+      joyBase.addEventListener("touchstart", (e) => {
+        e.preventDefault();
+        const t = e.changedTouches[0];
+        Joystick.active = true;
+        Joystick.touchId = t.identifier;
+        updateJoystickFromPoint(t.clientX, t.clientY);
+      }, { passive: false });
+
+      window.addEventListener("touchmove", (e) => {
+        if (!Joystick.active) return;
+        for (let i = 0; i < e.changedTouches.length; i++) {
+          const t = e.changedTouches[i];
+          if (t.identifier === Joystick.touchId) {
+            updateJoystickFromPoint(t.clientX, t.clientY);
+          }
+        }
+      }, { passive: true });
+
+      window.addEventListener("touchend", (e) => {
+        for (let i = 0; i < e.changedTouches.length; i++) {
+          if (e.changedTouches[i].identifier === Joystick.touchId) resetJoystick();
+        }
+      });
+
+      // Mouse drag fallback on joystick
+      joyBase.addEventListener("mousedown", (e) => {
+        Joystick.active = true;
+        updateJoystickFromPoint(e.clientX, e.clientY);
+      });
+      window.addEventListener("mousemove", (e) => {
+        if (Joystick.active && Joystick.touchId === null) {
+          updateJoystickFromPoint(e.clientX, e.clientY);
+        }
+      });
+      window.addEventListener("mouseup", () => {
+        if (Joystick.active && Joystick.touchId === null) resetJoystick();
+      });
+
+      // Sprint Button (Hold)
+      const sprintBtn = document.getElementById("btn-sprint");
+      sprintBtn.addEventListener("touchstart", (e) => { e.preventDefault(); touchSprintHeld = true; }, { passive: false });
+      sprintBtn.addEventListener("touchend", () => { touchSprintHeld = false; });
+      sprintBtn.addEventListener("touchcancel", () => { touchSprintHeld = false; });
+      sprintBtn.addEventListener("mousedown", () => { touchSprintHeld = true; });
+      window.addEventListener("mouseup", () => { touchSprintHeld = false; });
+
+      // Creepy Hand Interact Button + Canvas Tap-to-Interact when close
+      document.getElementById("btn-interact").addEventListener("click", triggerInteract);
+      gameCanvas.addEventListener("click", () => {
+        if (Game.nearbyTarget) triggerInteract();
+      });
+
+      /* =====================================================================
+         17. UI BUTTON WIRING & GAME START
+      ===================================================================== */
+      function startNewGame() {
+        const input = document.getElementById("student-name-input");
+        const warn = document.getElementById("name-warning");
+        const name = input.value.trim();
+
+        if (!name) {
+          warn.textContent = "Sila masukkan Nama Murid dahulu sebelum memasuki rumah berhantu!";
+          input.classList.add("shake-anim");
+          setTimeout(() => input.classList.remove("shake-anim"), 420);
+          input.focus();
+          return;
+        }
+        warn.textContent = "";
+
+        AudioEngine.init();
+        Game.studentName = name;
+        Game.score = 0;
+        Game.combo = 1;
+        Game.correctCount = 0;
+        Game.totalAnswered = 0;
+        Game.hasFlashlight = false;
+        Game.hasMagicWater = false;
+        Game.running = true;
+
+        document.getElementById("start-screen").classList.add("hidden");
+        document.getElementById("victory-modal").classList.add("hidden");
+        document.getElementById("game-screen").classList.remove("hidden");
+        document.getElementById("controls-overlay").classList.remove("hidden");
+
+        resizeCanvases();
+        loadStage(1);
+      }
+
+      document.getElementById("btn-start-game").addEventListener("click", startNewGame);
+      document.getElementById("student-name-input").addEventListener("keydown", (e) => {
+        if (e.key === "Enter") startNewGame();
+      });
+
+      document.getElementById("start-mute-btn").addEventListener("click", () => {
+        AudioEngine.init();
+        AudioEngine.toggleMute();
+      });
+      document.getElementById("hud-mute-btn").addEventListener("click", () => {
+        AudioEngine.init();
+        AudioEngine.toggleMute();
+      });
+
+      // Nota Modal
+      let wasPausedBeforeNota = false;
+      function openNota() {
+        wasPausedBeforeNota = Game.paused;
+        if (Game.running) Game.paused = true;
+        document.getElementById("nota-modal").classList.remove("hidden");
+      }
+      function closeNota() {
+        document.getElementById("nota-modal").classList.add("hidden");
+        if (Game.running && !wasPausedBeforeNota && !Game.activeQuestion && !Game.inFinisher) {
+          Game.paused = false;
+        }
+      }
+      document.getElementById("btn-open-nota").addEventListener("click", openNota);
+      document.getElementById("hud-nota-btn").addEventListener("click", openNota);
+      document.getElementById("btn-close-nota").addEventListener("click", closeNota);
+
+      // Leaderboard Modal (No delete button anywhere)
+      document.getElementById("btn-open-lb").addEventListener("click", () => {
+        renderLeaderboardInto("lb-tbody", null);
+        document.getElementById("lb-modal").classList.remove("hidden");
+      });
+      document.getElementById("btn-close-lb").addEventListener("click", () => {
+        document.getElementById("lb-modal").classList.add("hidden");
+      });
+
+      // Stage 3 Builder Actions
+      document.getElementById("s3-hint-btn").addEventListener("click", () => {
+        Game.s3HintActive = !Game.s3HintActive;
+        renderStage3Builder();
+      });
+      document.getElementById("s3-reset-btn").addEventListener("click", () => {
+        Game.s3Slots = [null, null, null, null];
+        Game.s3Pool.forEach((p) => (p.used = false));
+        renderStage3Builder();
+      });
+      document.getElementById("s3-submit-btn").addEventListener("click", submitStage3Order);
+
+      // Victory Modal Actions
+      document.getElementById("btn-play-again").addEventListener("click", startNewGame);
+      document.getElementById("btn-back-menu").addEventListener("click", () => {
+        document.getElementById("victory-modal").classList.add("hidden");
+        document.getElementById("game-screen").classList.add("hidden");
+        document.getElementById("start-screen").classList.remove("hidden");
+        resizeCanvases();
+      });
+
+      /* =====================================================================
+         18. INITIALIZATION ON WINDOW LOAD
+      ===================================================================== */
+      window.onload = function () {
+        populateCreepyHands();
+        resizeCanvases();
+        getLeaderboard();
+        requestAnimationFrame(renderStartPreview);
+        requestAnimationFrame(gameLoop);
+      };
+    })();
+  </script>
+</body>
+</html>

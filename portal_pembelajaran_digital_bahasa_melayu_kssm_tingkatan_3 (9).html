@@ -1,0 +1,2529 @@
+<!DOCTYPE html>
+<html lang="ms" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Portal Pembelajaran Digital Bahasa Melayu KSSM Tingkatan 3</title>
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Plus Jakarta Sans, Merriweather & Amiri -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@700&family=Merriweather:wght@700;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            navy: '#0B1F3A',
+            navyLight: '#132B4D',
+            gold: '#D4AF37',
+            goldBright: '#F59E0B',
+            crimson: '#C8102E',
+            surface: '#F8FAFC',
+            ink: '#1E293B',
+            forestDark: '#06281E',
+            forestMid: '#0B3B2E',
+            forestLight: '#155441',
+            sageBorder: '#C7DEC8',
+            cream: '#F6FAF5',
+          },
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+            serif: ['Merriweather', 'Georgia', 'serif'],
+            jawi: ['Amiri', 'serif'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    :root {
+      --rf-bg-top: #0A3D2E;
+      --rf-bg-mid: #136B4E;
+      --rf-bg-bot: #0F766E;
+      --rf-heading: #FFFFFF;
+      --rf-subtext: #D1FAE5;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+      background-color: #072920;
+      color: #1E293B;
+      overflow-x: hidden;
+    }
+
+    /* Lapisan Latar Belakang Langit Dinamik Hutan Hujan (Fixed di belakang keseluruhan laman utama) */
+    #rainforest-sky-bg {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      background: linear-gradient(180deg, var(--rf-bg-top) 0%, var(--rf-bg-mid) 52%, var(--rf-bg-bot) 100%);
+      transition: background 0.55s ease;
+    }
+
+    /* Lapisan Diorama Hutan & Semua Haiwan Beranimasi (Fixed penuh di belakang tulisan laman utama) */
+    #rainforest-scene-bg {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+      pointer-events: none;
+      overflow: hidden;
+      transition: filter 0.65s ease, opacity 0.55s ease;
+    }
+    body.rf-sunset #rainforest-scene-bg {
+      filter: sepia(0.22) saturate(1.18) brightness(0.84);
+    }
+    body.rf-night #rainforest-scene-bg {
+      filter: brightness(0.46) contrast(1.12) hue-rotate(-8deg);
+    }
+
+    /* Kanvas Zarah Hutan Hujan (Debunga/Daun Siang, Bulan/Bintang/Kelip-kelip Malam) */
+    #rainforest-particles-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 2;
+      pointer-events: none;
+    }
+
+    /* Penyesuaian Kontras Tajuk Seksyen Di Atas Latar Rimba Penuh */
+    .rf-heading {
+      color: var(--rf-heading);
+      text-shadow: 0 3px 16px rgba(3, 18, 13, 0.72);
+      transition: color 0.5s ease, text-shadow 0.5s ease;
+    }
+    .rf-subtext {
+      color: var(--rf-subtext);
+      text-shadow: 0 2px 10px rgba(3, 18, 13, 0.75);
+      transition: color 0.5s ease;
+    }
+    body.rf-sunset .rf-heading {
+      color: #FFFBEB;
+      text-shadow: 0 3px 16px rgba(24, 16, 12, 0.78);
+    }
+    body.rf-sunset .rf-subtext {
+      color: #FDE68A;
+    }
+    body.rf-night .rf-heading {
+      color: #ECFDF5;
+      text-shadow: 0 3px 18px rgba(16, 185, 129, 0.45);
+    }
+    body.rf-night .rf-subtext {
+      color: #A7F3D0;
+    }
+
+    /* Animasi Keyframes Hutan Hujan Tropika */
+    @keyframes swayTree {
+      0%, 100% { transform: rotate(-2deg); }
+      50% { transform: rotate(2.4deg); }
+    }
+    @keyframes fernSway {
+      0%, 100% { transform: rotate(-3deg); }
+      50% { transform: rotate(3deg); }
+    }
+    @keyframes monkeySwing {
+      0%, 100% { transform: rotate(-16deg); }
+      50% { transform: rotate(16deg); }
+    }
+    @keyframes birdFly {
+      0% { transform: translateX(-160px) translateY(16px); opacity: 0; }
+      8% { opacity: 1; }
+      50% { transform: translateX(680px) translateY(-24px); opacity: 1; }
+      92% { opacity: 1; }
+      100% { transform: translateX(1560px) translateY(10px); opacity: 0; }
+    }
+    @keyframes birdFlySlow {
+      0% { transform: translateX(-140px) translateY(-10px); opacity: 0; }
+      10% { opacity: 0.95; }
+      55% { transform: translateX(720px) translateY(18px); opacity: 1; }
+      92% { opacity: 0.95; }
+      100% { transform: translateX(1540px) translateY(-12px); opacity: 0; }
+    }
+    @keyframes wingFlap {
+      0%, 100% { transform: scaleY(1); }
+      50% { transform: scaleY(0.25); }
+    }
+    @keyframes tigerBreathe {
+      0%, 100% { transform: scaleY(1) translateY(0px); }
+      50% { transform: scaleY(1.028) translateY(-1.6px); }
+    }
+    @keyframes tigerTail {
+      0%, 100% { transform: rotate(-10deg); }
+      50% { transform: rotate(15deg); }
+    }
+    @keyframes tigerBlink {
+      0%, 90%, 100% { transform: scaleY(1); }
+      95% { transform: scaleY(0.08); }
+    }
+    @keyframes riverFlow {
+      0% { stroke-dashoffset: 0; }
+      100% { stroke-dashoffset: -180; }
+    }
+    @keyframes lotusBob {
+      0%, 100% { transform: translate(0px, 0px) rotate(-2deg); }
+      50% { transform: translate(9px, -3px) rotate(3deg); }
+    }
+    @keyframes fishJump {
+      0%, 72%, 100% { transform: translate(0px, 18px) rotate(-25deg); opacity: 0; }
+      78% { opacity: 1; }
+      85% { transform: translate(22px, -18px) rotate(0deg); opacity: 1; }
+      93% { transform: translate(44px, 16px) rotate(35deg); opacity: 0.85; }
+    }
+    @keyframes butterflyFloatA {
+      0%, 100% { transform: translate(0px, 0px) rotate(-6deg); }
+      33% { transform: translate(24px, -18px) rotate(8deg); }
+      66% { transform: translate(-14px, -28px) rotate(-4deg); }
+    }
+    @keyframes butterflyFloatB {
+      0%, 100% { transform: translate(0px, 0px) rotate(5deg); }
+      40% { transform: translate(-22px, -16px) rotate(-10deg); }
+      75% { transform: translate(16px, -24px) rotate(6deg); }
+    }
+    @keyframes sunbeamPulse {
+      0%, 100% { opacity: 0.25; }
+      50% { opacity: 0.48; }
+    }
+    @keyframes birdHop {
+      0%, 82%, 100% { transform: translateY(0px); }
+      88% { transform: translateY(-6px); }
+      94% { transform: translateY(0px); }
+    }
+    @keyframes kancilNod {
+      0%, 100% { transform: rotate(0deg); }
+      45% { transform: rotate(-5deg); }
+      75% { transform: rotate(3deg); }
+    }
+
+    .anim-canopy { transform-origin: bottom center; animation: swayTree 6.2s ease-in-out infinite; }
+    .anim-canopy-rev { transform-origin: top center; animation: swayTree 7.4s ease-in-out infinite reverse; }
+    .anim-fern { transform-origin: bottom left; animation: fernSway 4.8s ease-in-out infinite; }
+    .anim-monkey { transform-origin: 50% 0%; animation: monkeySwing 3.2s ease-in-out infinite; }
+    .anim-bird-a { animation: birdFly 18s linear infinite; }
+    .anim-bird-b { animation: birdFlySlow 23s linear infinite 5s; }
+    .anim-bird-c { animation: birdFly 20s linear infinite 10s; }
+    .anim-wing { transform-origin: center; animation: wingFlap 0.38s ease-in-out infinite; }
+    .anim-tiger-body { transform-origin: bottom center; animation: tigerBreathe 4s ease-in-out infinite; }
+    .anim-tiger-tail { transform-origin: 12px 12px; animation: tigerTail 3.1s ease-in-out infinite; }
+    .anim-tiger-eye { transform-origin: center; animation: tigerBlink 5s ease-in-out infinite; }
+    .anim-river { stroke-dasharray: 28 22; animation: riverFlow 4s linear infinite; }
+    .anim-river-slow { stroke-dasharray: 42 28; animation: riverFlow 6.4s linear infinite; }
+    .anim-lotus { animation: lotusBob 4.8s ease-in-out infinite; }
+    .anim-fish { animation: fishJump 5.8s ease-in-out infinite; }
+    .anim-butterfly-a { animation: butterflyFloatA 6.5s ease-in-out infinite; }
+    .anim-butterfly-b { animation: butterflyFloatB 7.2s ease-in-out infinite 1.5s; }
+    .anim-sunbeam { animation: sunbeamPulse 5.4s ease-in-out infinite; }
+    .anim-bird-hop { animation: birdHop 4.6s ease-in-out infinite; }
+    .anim-kancil-head { transform-origin: 18px 26px; animation: kancilNod 4.8s ease-in-out infinite; }
+
+    /* Mod Jeda Animasi Rimba */
+    body.rf-paused .anim-canopy,
+    body.rf-paused .anim-canopy-rev,
+    body.rf-paused .anim-fern,
+    body.rf-paused .anim-monkey,
+    body.rf-paused .anim-bird-a,
+    body.rf-paused .anim-bird-b,
+    body.rf-paused .anim-bird-c,
+    body.rf-paused .anim-wing,
+    body.rf-paused .anim-tiger-body,
+    body.rf-paused .anim-tiger-tail,
+    body.rf-paused .anim-tiger-eye,
+    body.rf-paused .anim-river,
+    body.rf-paused .anim-river-slow,
+    body.rf-paused .anim-lotus,
+    body.rf-paused .anim-fish,
+    body.rf-paused .anim-butterfly-a,
+    body.rf-paused .anim-butterfly-b,
+    body.rf-paused .anim-sunbeam,
+    body.rf-paused .anim-bird-hop,
+    body.rf-paused .anim-kancil-head {
+      animation-play-state: paused !important;
+    }
+
+    /* Overlay Pop-up Skrin Penuh Modul */
+    .module-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      height: 100vh;
+      height: 100dvh;
+      background-color: #F8FAFC;
+      display: none;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .module-overlay.active {
+      display: flex;
+    }
+
+    /* Bekas Iframe Permainan Berskala 16:9 Responsif */
+    .live-game-stage {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      overflow: hidden;
+      background: #020617;
+    }
+    .game-preview-iframe {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 1280px;
+      height: 720px;
+      transform: scale(var(--game-scale, 0.3));
+      transform-origin: top left;
+      border: 0;
+    }
+
+    /* Gaya Sandaran Helaian A4 RPH (Times New Roman) */
+    .rph-paper-card {
+      font-family: "Times New Roman", Times, serif;
+      background: #ffffff;
+      color: #000000;
+      position: relative;
+    }
+    .rph-table-dashed {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 10.5px;
+    }
+    .rph-table-dashed td {
+      border: 1px dashed #94a3b8;
+      padding: 2px 5px;
+      vertical-align: top;
+    }
+    .rph-table-solid {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 10.5px;
+    }
+    .rph-table-solid td {
+      border: 1px solid #000000;
+      padding: 3px 5px;
+      vertical-align: top;
+    }
+
+    /* Gaya Cetak (@media print) */
+    @media print {
+      nav, footer, .no-print, #toast-container, #lightbox-modal, #rainforest-sky-bg, #rainforest-scene-bg, #rainforest-particles-canvas, #rainforest-mood-pill {
+        display: none !important;
+      }
+      body {
+        background: #ffffff !important;
+        color: #000000 !important;
+      }
+      .module-overlay.active {
+        position: static !important;
+        height: auto !important;
+        overflow: visible !important;
+      }
+    }
+  </style>
+</head>
+<body class="text-ink antialiased">
+
+  <!-- LAPISAN LATAR BELAKANG, DIORAMA HAIWAN HUTAN HUJAN & KANVAS ZARAH (FIXED PENUH DI BELAKANG LAMAN UTAMA) -->
+  <div id="rainforest-sky-bg" class="no-print" aria-hidden="true"></div>
+
+  <div id="rainforest-scene-bg" class="no-print select-none" aria-hidden="true">
+    <svg class="w-full h-full object-cover block" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMax slice" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Latar Belakang Penuh Hutan Hujan Malaysia dengan Harimau Malaya, Sang Kancil, monyet bergayut, burung enggang, rama-rama dan sungai mengalir">
+      <defs>
+        <linearGradient id="bgSunbeam" x1="0" y1="0" x2="0.28" y2="1">
+          <stop offset="0%" stop-color="#FDE68A" stop-opacity="0.42" />
+          <stop offset="100%" stop-color="#FDE68A" stop-opacity="0" />
+        </linearGradient>
+        <linearGradient id="dioramaRiver" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0%" stop-color="#0284C7" />
+          <stop offset="50%" stop-color="#14B8A6" />
+          <stop offset="100%" stop-color="#0EA5E9" />
+        </linearGradient>
+        <linearGradient id="dioramaTiger" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#FBBF24" />
+          <stop offset="100%" stop-color="#EA580C" />
+        </linearGradient>
+      </defs>
+
+      <!-- Matahari Pagi, Sinar Cahaya & Banjaran Rimba Berlapis -->
+      <circle cx="1220" cy="110" r="52" fill="#FDE68A" opacity="0.82" />
+      <circle cx="1220" cy="110" r="88" fill="#FDE68A" opacity="0.18" />
+      <g class="anim-sunbeam">
+        <polygon points="460,0 640,0 320,900 120,900" fill="url(#bgSunbeam)" />
+        <polygon points="820,0 1000,0 690,900 490,900" fill="url(#bgSunbeam)" />
+        <polygon points="1130,0 1300,0 1020,900 840,900" fill="url(#bgSunbeam)" />
+      </g>
+      <path d="M0,565 Q280,435 640,530 T1440,485 L1440,900 L0,900 Z" fill="#0F5132" opacity="0.62" />
+      <path d="M0,645 Q360,545 760,620 T1440,585 L1440,900 L0,900 Z" fill="#0B3D26" opacity="0.86" />
+
+      <!-- Pokok Besar Kiri & Kanopi Bergoyang -->
+      <g>
+        <path d="M-20,820 L10,130 L74,130 L96,820 Z" fill="#451A03" />
+        <path d="M56,220 Q205,155 360,185" stroke="#451A03" stroke-width="15" fill="none" stroke-linecap="round" />
+        <g class="anim-canopy">
+          <ellipse cx="64" cy="94" rx="170" ry="86" fill="#15803D" />
+          <ellipse cx="220" cy="134" rx="145" ry="66" fill="#16A34A" />
+          <ellipse cx="115" cy="58" rx="125" ry="54" fill="#22C55E" opacity="0.88" />
+        </g>
+      </g>
+
+      <!-- Pokok Besar Kanan, Dahan Panjang & Kanopi Bergoyang -->
+      <g>
+        <path d="M1350,820 L1372,135 L1438,135 L1462,820 Z" fill="#451A03" />
+        <path d="M1384,215 Q1185,150 950,188" stroke="#451A03" stroke-width="17" fill="none" stroke-linecap="round" />
+        <g class="anim-canopy-rev">
+          <ellipse cx="1365" cy="100" rx="180" ry="86" fill="#15803D" />
+          <ellipse cx="1220" cy="144" rx="142" ry="64" fill="#16A34A" />
+          <ellipse cx="1305" cy="64" rx="125" ry="54" fill="#22C55E" opacity="0.85" />
+        </g>
+      </g>
+
+      <!-- Akar Liana & Monyet Comel Bergayut Berayun (Kanan Atas) -->
+      <g transform="translate(1065, 182)">
+        <g class="anim-monkey">
+          <path d="M0,0 Q10,68 0,132" stroke="#65A30D" stroke-width="6" fill="none" stroke-linecap="round" />
+          <path d="M4,40 Q26,32 30,46" fill="#4ADE80" />
+          <path d="M-2,84 Q-24,76 -28,92" fill="#22C55E" />
+          <g transform="translate(-30, 118) scale(1.12)">
+            <path d="M38,44 Q72,34 68,12 Q64,-4 50,8" stroke="#78350F" stroke-width="5.5" fill="none" stroke-linecap="round" />
+            <path d="M22,22 Q16,2 27,5" stroke="#92400E" stroke-width="6.5" fill="none" stroke-linecap="round" />
+            <path d="M34,24 Q40,6 29,9" stroke="#92400E" stroke-width="6.5" fill="none" stroke-linecap="round" />
+            <ellipse cx="29" cy="40" rx="14" ry="17" fill="#92400E" />
+            <ellipse cx="29" cy="42" rx="9" ry="11" fill="#FDE68A" />
+            <path d="M22,55 L15,69" stroke="#78350F" stroke-width="5.5" stroke-linecap="round" />
+            <path d="M36,55 L43,69" stroke="#78350F" stroke-width="5.5" stroke-linecap="round" />
+            <circle cx="15" cy="22" r="5" fill="#92400E" />
+            <circle cx="43" cy="22" r="5" fill="#92400E" />
+            <circle cx="29" cy="22" r="13" fill="#92400E" />
+            <ellipse cx="29" cy="24" rx="9.5" ry="8" fill="#FDE68A" />
+            <circle cx="25" cy="21" r="1.8" fill="#0F172A" />
+            <circle cx="33" cy="21" r="1.8" fill="#0F172A" />
+            <path d="M25,27 Q29,30.5 33,27" stroke="#78350F" stroke-width="1.8" fill="none" stroke-linecap="round" />
+          </g>
+        </g>
+      </g>
+
+      <!-- 3 Ekor Rama-rama Tropika Terbang Bebas Di Belakang Tulisan -->
+      <g class="anim-butterfly-a" transform="translate(420, 320) scale(1.2)">
+        <ellipse cx="-6" cy="-4" rx="8" ry="5" fill="#FACC15" transform="rotate(-25 -6 -4)" />
+        <ellipse cx="6" cy="-4" rx="8" ry="5" fill="#FACC15" transform="rotate(25 6 -4)" />
+        <ellipse cx="-5" cy="4" rx="5" ry="4" fill="#F97316" />
+        <ellipse cx="5" cy="4" rx="5" ry="4" fill="#F97316" />
+        <rect x="-1.2" y="-6" width="2.4" height="12" rx="1" fill="#1E293B" />
+      </g>
+      <g class="anim-butterfly-b" transform="translate(860, 360) scale(1.18)">
+        <ellipse cx="-6" cy="-4" rx="8" ry="5" fill="#38BDF8" transform="rotate(-25 -6 -4)" />
+        <ellipse cx="6" cy="-4" rx="8" ry="5" fill="#38BDF8" transform="rotate(25 6 -4)" />
+        <ellipse cx="-5" cy="4" rx="5" ry="4" fill="#818CF8" />
+        <ellipse cx="5" cy="4" rx="5" ry="4" fill="#818CF8" />
+        <rect x="-1.2" y="-6" width="2.4" height="12" rx="1" fill="#0F172A" />
+      </g>
+      <g class="anim-butterfly-a" transform="translate(1220, 395) scale(1.05)">
+        <ellipse cx="-6" cy="-4" rx="8" ry="5" fill="#F472B6" transform="rotate(-25 -6 -4)" />
+        <ellipse cx="6" cy="-4" rx="8" ry="5" fill="#F472B6" transform="rotate(25 6 -4)" />
+        <ellipse cx="-5" cy="4" rx="5" ry="4" fill="#FB7185" />
+        <ellipse cx="5" cy="4" rx="5" ry="4" fill="#FB7185" />
+        <rect x="-1.2" y="-6" width="2.4" height="12" rx="1" fill="#0F172A" />
+      </g>
+
+      <!-- Tebing Kiri Berlumut & Sang Kancil (Ikon Rimba Melayu) -->
+      <g transform="translate(95, 610) scale(1.08)">
+        <path d="M-20,175 Q45,108 165,118 Q255,116 310,165 L325,195 L-30,195 Z" fill="#475569" />
+        <path d="M12,150 Q115,106 235,124 Q275,134 295,156 Q200,136 100,142 Z" fill="#22C55E" opacity="0.82" />
+        <!-- Sang Kancil Comel -->
+        <g transform="translate(125, 42)">
+          <!-- Kaki halus -->
+          <path d="M22,58 L18,86 M34,60 L33,86 M64,58 L62,86 M76,56 L82,86" stroke="#78350F" stroke-width="4.5" stroke-linecap="round" />
+          <!-- Badan & Ekor -->
+          <ellipse cx="50" cy="52" rx="30" ry="18" fill="#B45309" />
+          <ellipse cx="50" cy="60" rx="20" ry="8" fill="#FEF3C7" />
+          <ellipse cx="81" cy="46" rx="6" ry="4" fill="#FEF3C7" />
+          <!-- Leher & Kepala Beranimasi -->
+          <g class="anim-kancil-head">
+            <path d="M28,44 Q22,26 24,18" stroke="#B45309" stroke-width="11" stroke-linecap="round" />
+            <ellipse cx="16" cy="18" rx="14" ry="10" fill="#D97706" />
+            <ellipse cx="8" cy="21" rx="6" ry="4" fill="#FEF3C7" />
+            <circle cx="4" cy="20" r="2.2" fill="#0F172A" />
+            <circle cx="14" cy="16" r="2.2" fill="#0F172A" />
+            <ellipse cx="24" cy="7" rx="4" ry="9" fill="#B45309" transform="rotate(18 24 7)" />
+            <ellipse cx="17" cy="8" rx="3.5" ry="8" fill="#D97706" transform="rotate(-12 17 8)" />
+          </g>
+        </g>
+      </g>
+
+      <!-- Tebing Batu Berlumut & Harimau Malaya (Pak Belang) di Latar Kanan -->
+      <g transform="translate(935, 585) scale(1.18)">
+        <path d="M18,165 Q65,92 175,98 Q280,90 345,142 L365,185 L0,185 Z" fill="#475569" />
+        <path d="M35,142 Q125,94 230,106 Q295,116 335,144 Q235,126 130,132 Z" fill="#22C55E" opacity="0.8" />
+
+        <!-- Harimau Malaya -->
+        <g transform="translate(76, 18)">
+          <g transform="translate(154, 68)">
+            <g class="anim-tiger-tail">
+              <path d="M12,12 Q52,24 72,-8 Q80,-18 90,-8" stroke="#EA580C" stroke-width="10" fill="none" stroke-linecap="round" />
+              <path d="M38,16 L42,10 M58,6 L63,2 M76,-10 L82,-12" stroke="#0F172A" stroke-width="3.5" stroke-linecap="round" />
+            </g>
+          </g>
+          <g class="anim-tiger-body">
+            <ellipse cx="136" cy="88" rx="30" ry="16" fill="#C2410C" />
+            <rect x="24" y="80" width="46" height="15" rx="7.5" fill="#F59E0B" />
+            <rect x="44" y="85" width="40" height="13" rx="6.5" fill="#FBBF24" />
+            <path d="M40,86 C34,40 76,24 122,32 C156,38 170,62 164,88 Z" fill="url(#dioramaTiger)" />
+            <path d="M62,86 Q104,76 144,86 Z" fill="#FEF3C7" />
+            <path d="M74,34 L68,56 M92,31 L86,60 M110,32 L106,58 M128,36 L122,62 M144,45 L138,66" stroke="#0F172A" stroke-width="5" stroke-linecap="round" />
+            <g transform="translate(18, 12)">
+              <circle cx="14" cy="8" r="8" fill="#EA580C" />
+              <circle cx="46" cy="8" r="8" fill="#EA580C" />
+              <circle cx="14" cy="8" r="3.5" fill="#FEF3C7" />
+              <circle cx="46" cy="8" r="3.5" fill="#FEF3C7" />
+              <ellipse cx="30" cy="25" rx="24" ry="20" fill="#F59E0B" />
+              <ellipse cx="30" cy="33" rx="14" ry="11" fill="#FEF3C7" />
+              <path d="M30,8 L30,16 M20,10 L23,17 M40,10 L37,17" stroke="#0F172A" stroke-width="2.8" stroke-linecap="round" />
+              <g class="anim-tiger-eye">
+                <ellipse cx="21" cy="22" rx="3.4" ry="2.5" fill="#FEF08A" />
+                <circle cx="21" cy="22" r="1.5" fill="#0F172A" />
+                <ellipse cx="39" cy="22" rx="3.4" ry="2.5" fill="#FEF08A" />
+                <circle cx="39" cy="22" r="1.5" fill="#0F172A" />
+              </g>
+              <polygon points="25.5,29 34.5,29 30,35" fill="#7C2D12" />
+              <path d="M12,32 L2,31 M12,36 L4,39 M48,32 L58,31 M48,36 L56,39" stroke="#FEF3C7" stroke-width="1.4" stroke-linecap="round" />
+            </g>
+          </g>
+        </g>
+      </g>
+
+      <!-- Sungai Hutan Mengalir Penuh Merentasi Bahagian Bawah Skrin -->
+      <g transform="translate(0, 770)">
+        <path d="M0,18 Q360,-4 720,18 T1440,12 L1440,135 L0,135 Z" fill="url(#dioramaRiver)" />
+        <path class="anim-river" d="M-40,38 Q360,18 740,40 T1480,32" stroke="#BAE6FD" stroke-width="3.5" fill="none" opacity="0.75" stroke-linecap="round" />
+        <path class="anim-river-slow" d="M-50,68 Q390,48 760,70 T1490,62" stroke="#E0F2FE" stroke-width="2.6" fill="none" opacity="0.55" stroke-linecap="round" />
+        <path class="anim-river" d="M-30,98 Q360,82 740,100 T1470,92" stroke="#99F6E4" stroke-width="2.4" fill="none" opacity="0.6" stroke-linecap="round" />
+        <!-- Anak Ikan Melompat -->
+        <g class="anim-fish" transform="translate(765, 48)">
+          <ellipse cx="0" cy="0" rx="13" ry="6.5" fill="#FDE047" />
+          <polygon points="-12,0 -21,-7 -21,7" fill="#F59E0B" />
+          <circle cx="6" cy="-1.2" r="1.5" fill="#0F172A" />
+        </g>
+        <!-- Batu Sungai -->
+        <ellipse cx="320" cy="88" rx="34" ry="13" fill="#475569" />
+        <ellipse cx="356" cy="94" rx="18" ry="8.5" fill="#64748B" />
+        <!-- Daun & Bunga Teratai Terapung -->
+        <g class="anim-lotus" transform="translate(950, 58)">
+          <ellipse cx="0" cy="0" rx="28" ry="9" fill="#16A34A" />
+          <path d="M0,0 L24,-4 L19,4 Z" fill="#14B8A6" />
+          <circle cx="-5" cy="-5" r="6" fill="#F472B6" />
+          <circle cx="-5" cy="-6" r="2.5" fill="#FDE047" />
+        </g>
+        <g class="anim-lotus" transform="translate(1250, 82) scale(0.95)">
+          <ellipse cx="0" cy="0" rx="26" ry="8" fill="#15803D" />
+          <circle cx="3" cy="-4.5" r="5" fill="#FB7185" />
+        </g>
+      </g>
+
+      <!-- Paku-pakis Hadapan Sudut Kiri & Kanan Bawah -->
+      <g class="anim-fern" transform="translate(-14, 755)">
+        <path d="M0,150 Q48,54 134,18 Q80,80 46,150 Z" fill="#065F46" />
+        <path d="M24,150 Q92,84 180,68 Q106,110 60,150 Z" fill="#10B981" opacity="0.9" />
+      </g>
+    </svg>
+  </div>
+
+  <canvas id="rainforest-particles-canvas" class="no-print" aria-hidden="true"></canvas>
+
+  <!-- LENCANA TERAPUNG SUASANA RIMBA (SUDUT BAWAH KIRI) -->
+  <div id="rainforest-mood-pill" class="fixed bottom-4 left-4 z-30 flex items-center gap-2 px-3.5 py-2 rounded-full bg-forestDark/90 backdrop-blur-md text-white border border-amber-400/70 shadow-xl text-xs font-bold no-print">
+    <span id="rf-phase-label" class="whitespace-nowrap">☀️ Pagi Rimba</span>
+    <span class="opacity-35">|</span>
+    <button type="button" id="rf-toggle-btn" onclick="toggleRainforestAnimation()" class="px-2.5 py-0.5 rounded-full bg-white/15 hover:bg-white/25 text-[11px] font-extrabold transition">
+      ⏸️ Jeda
+    </button>
+  </div>
+
+  <!-- TOAST NOTIFICATION (Tiada alert() / confirm()) -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-[100] flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+  <!-- LIGHTBOX IMEJ (Untuk Lihat Penuh Seni Khat Modul 2) -->
+  <div id="lightbox-modal" class="hidden fixed inset-0 z-[90] bg-slate-950/90 backdrop-blur-sm flex items-center justify-center p-4 no-print" onclick="closeLightbox()">
+    <div class="relative max-w-4xl w-full bg-slate-900 rounded-2xl p-3 border border-gold/40 shadow-2xl" onclick="event.stopPropagation()">
+      <button type="button" onclick="closeLightbox()" class="absolute -top-3 -right-3 w-9 h-9 rounded-full bg-crimson text-white font-extrabold shadow-lg hover:bg-red-700 transition">✕</button>
+      <img id="lightbox-img" src="" alt="Paparan Penuh" class="w-full max-h-[80vh] object-contain rounded-xl bg-black" />
+      <p id="lightbox-caption" class="text-center text-xs text-amber-200 font-semibold mt-2"></p>
+    </div>
+  </div>
+
+  <!-- BAR NAVIGASI ATAS (STICKY NAVBAR) -->
+  <nav class="sticky top-0 z-40 bg-forestDark/90 backdrop-blur-md text-white border-b-2 border-gold shadow-lg no-print">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-14 sm:h-16 gap-3">
+        <!-- Identiti Portal -->
+        <a href="#utama" class="flex items-center gap-2.5 shrink-0 group">
+          <span class="w-8 h-8 rounded-xl bg-goldBright text-forestDark font-black flex items-center justify-center text-sm shadow">BM</span>
+          <div class="leading-tight">
+            <div class="text-xs sm:text-sm font-extrabold text-white group-hover:text-goldBright transition">BM KSSM Tingkatan 3</div>
+            <div class="text-[10px] text-amber-300 font-semibold hidden sm:block">Portal Pembelajaran Digital</div>
+          </div>
+        </a>
+
+        <!-- Pautan Navigasi Desktop (Hujung Kanan) -->
+        <div class="hidden lg:flex items-center gap-1 text-xs font-bold">
+          <a href="#utama" class="px-3 py-2 rounded-xl hover:bg-white/10 transition">Laman Utama</a>
+          <a href="#dskp" class="px-3 py-2 rounded-xl hover:bg-white/10 transition">DSKP</a>
+          <a href="#rujukan-rph" class="px-3 py-2 rounded-xl hover:bg-white/10 transition">RPH Guru</a>
+          <a href="#permainan" class="px-3 py-2 rounded-xl hover:bg-white/10 transition">Permainan</a>
+          <button type="button" onclick="openModuleView('modul1')" class="px-3 py-2 rounded-xl bg-goldBright/20 text-amber-200 hover:bg-goldBright hover:text-forestDark transition">Modul 1</button>
+          <button type="button" onclick="openModuleView('modul2')" class="px-3 py-2 rounded-xl bg-emerald-500/25 text-emerald-200 hover:bg-emerald-400 hover:text-forestDark transition">Modul 2</button>
+          <a href="#skema" class="px-3 py-2 rounded-xl hover:bg-white/10 transition">Skema</a>
+        </div>
+
+        <!-- Butang Menu Mudah Alih -->
+        <button type="button" id="mobile-menu-btn" aria-label="Buka Menu Navigasi" class="lg:hidden px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-bold transition">
+          ☰ Menu
+        </button>
+      </div>
+    </div>
+
+    <!-- Menu Mudah Alih -->
+    <div id="mobile-menu" class="hidden lg:hidden bg-forestDark border-t border-white/10 px-4 py-3 space-y-1.5 text-xs font-bold">
+      <a href="#utama" class="mobile-nav-link block px-3 py-2 rounded-xl hover:bg-white/10">Laman Utama</a>
+      <a href="#dskp" class="mobile-nav-link block px-3 py-2 rounded-xl hover:bg-white/10">DSKP</a>
+      <a href="#rujukan-rph" class="mobile-nav-link block px-3 py-2 rounded-xl hover:bg-white/10">RPH Guru</a>
+      <a href="#permainan" class="mobile-nav-link block px-3 py-2 rounded-xl hover:bg-white/10">Permainan</a>
+      <button type="button" onclick="toggleMobileMenu(false); openModuleView('modul1')" class="w-full text-left px-3 py-2 rounded-xl bg-goldBright text-forestDark font-extrabold">📘 Modul 1 (Konstruktivisme)</button>
+      <button type="button" onclick="toggleMobileMenu(false); openModuleView('modul2')" class="w-full text-left px-3 py-2 rounded-xl bg-emerald-400 text-forestDark font-extrabold">📗 Modul 2 (KWLH)</button>
+      <a href="#skema" class="mobile-nav-link block px-3 py-2 rounded-xl hover:bg-white/10">Skema</a>
+    </div>
+  </nav>
+
+  <!-- =========================================================================
+       HERO BANNER TELUS TERUS DI ATAS LATAR BELAKANG HAIWAN & HUTAN HUJAN PENUH
+       ========================================================================= -->
+  <header id="utama" class="relative z-10 text-white min-h-[540px] lg:min-h-[610px] flex items-center">
+    <!-- KANDUNGAN TEKS UTAMA & 4 BUTANG AKSES PANTAS TERUS DI HADAPAN RIMBA & HAIWAN -->
+    <div class="relative z-10 max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 pt-16 pb-20 sm:pt-20 sm:pb-24">
+      <div class="max-w-3xl mx-auto text-center flex flex-col items-center">
+        <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-forestDark/70 backdrop-blur-sm border border-amber-400/70 text-amber-300 text-xs font-bold tracking-wide uppercase mb-5 shadow-lg">
+          <span class="w-2 h-2 rounded-full bg-goldBright animate-pulse"></span>
+          Pendidikan Digital Malaysia &bull; KSSM Tingkatan 3
+        </div>
+        <h1 class="font-serif text-3xl sm:text-5xl xl:text-6xl font-black tracking-tight leading-tight mb-5" style="text-shadow: 0 4px 22px rgba(2, 16, 12, 0.85);">
+          Portal Pembelajaran Digital <span class="text-goldBright">Bahasa Melayu</span> KSSM Tingkatan 3
+        </h1>
+        <p class="text-emerald-50 text-sm sm:text-base lg:text-lg leading-relaxed mb-5 max-w-2xl mx-auto font-medium" style="text-shadow: 0 2px 14px rgba(2, 16, 12, 0.9);">
+          Hab pembelajaran digital bersepadu yang menghimpunkan DSKP rasmi, koleksi RPH guru, modul pengajaran interaktif berfasa mengikut <strong>Model Pengajaran Konstruktivisme</strong> dan <strong>Model Pengajaran KWLH</strong>, serta permainan gamifikasi PAK-21.
+        </p>
+        <div class="inline-flex flex-wrap items-center justify-center gap-2 px-4 py-2 rounded-xl bg-forestDark/70 backdrop-blur-sm border border-white/25 text-xs text-amber-200 font-semibold shadow-lg">
+          <span>👨‍🏫 Guru Pembina: <strong class="text-white">Eyvind</strong></span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- =========================================================================
+       KANDUNGAN UTAMA PORTAL
+       ========================================================================= -->
+  <main class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 space-y-14">
+
+    <!-- =========================================================================
+         2. SEKSYEN DSKP TINGKATAN 3 (#dskp)
+         ========================================================================= -->
+    <section id="dskp" class="scroll-mt-20 space-y-6">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
+        <div>
+          <span class="inline-block px-3 py-1 rounded-full bg-white/85 backdrop-blur-sm border border-sageBorder text-forestMid font-bold text-xs uppercase tracking-wider mb-2 shadow-sm">🌿 Seksyen 1 &bull; Dokumen Kurikulum</span>
+          <h2 class="rf-heading font-serif text-2xl sm:text-3xl font-bold">📖 DSKP Bahasa Melayu KSSM Tingkatan 3</h2>
+          <p class="rf-subtext text-sm mt-1">Rujuk Dokumen Standard Kurikulum dan Pentaksiran secara langsung melalui buku selak interaktif di bawah.</p>
+        </div>
+      </div>
+
+      <!-- Ringkasan SK & SP Modul 1 dan Modul 2 -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div class="p-4 rounded-2xl bg-white/95 backdrop-blur-md border border-sageBorder border-l-4 border-l-gold shadow-sm space-y-1.5">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-extrabold text-forestDark uppercase">📘 Modul 1: Mengasah Bakat (3 Permata)</span>
+            <button type="button" onclick="openModuleView('modul1')" class="text-[11px] font-bold text-crimson hover:underline">Buka Modul &rarr;</button>
+          </div>
+          <p class="text-xs text-slate-700"><strong>SK 3.4:</strong> Menulis untuk menghasilkan sesuatu penulisan yang terancang. | <strong>SP 3.4.3:</strong> Menulis perenggan isi dengan bahasa yang gramatis secara kritis dan kreatif.</p>
+          <p class="text-xs text-slate-700"><strong>SK 5.3:</strong> Memahami dan menggunakan kata terbitan. | <strong>SP 5.3.1:</strong> Memahami dan menggunakan pelbagai kata terbitan dalam ayat mengikut konteks yang betul.</p>
+        </div>
+        <div class="p-4 rounded-2xl bg-white/95 backdrop-blur-md border border-sageBorder border-l-4 border-l-emerald-600 shadow-sm space-y-1.5">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-extrabold text-forestDark uppercase">📗 Modul 2: Kenali &amp; Hargai Tulisan Jawi (3 Satria)</span>
+            <button type="button" onclick="openModuleView('modul2')" class="text-[11px] font-bold text-emerald-700 hover:underline">Buka Modul &rarr;</button>
+          </div>
+          <p class="text-xs text-slate-700"><strong>SK 2.3:</strong> Membaca untuk memproses maklumat daripada pelbagai bahan.</p>
+          <p class="text-xs text-slate-700"><strong>SP 2.3.1:</strong> Membaca dan mengulas maklumat daripada pelbagai teks dengan betul dan tepat.</p>
+        </div>
+      </div>
+
+      <!-- Bekas Flipbook AnyFlip -->
+      <div id="dskp-container" class="bg-white/95 backdrop-blur-md rounded-2xl shadow-lg border border-sageBorder overflow-hidden">
+        <div class="flex flex-wrap items-center justify-between gap-2 px-4 py-3 bg-forestDark text-white text-xs font-semibold">
+          <div class="flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+            <span>Flipbook Rasmi DSKP BM KSSM Tingkatan 3</span>
+          </div>
+          <div class="flex flex-wrap items-center gap-2 no-print">
+            <button type="button" onclick="toggleIframeHeight('dskp-iframe', 'btn-dskp-height', 580, 820)" id="btn-dskp-height" class="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 transition">↕️ Tinggi: 580px</button>
+            <button type="button" onclick="reloadIframe('dskp-iframe', 'Flipbook DSKP')" class="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 transition">🔄 Muat Semula</button>
+            <button type="button" onclick="fullscreenEl('dskp-container')" class="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 transition">⛶ Skrin Penuh</button>
+            <a href="https://online.anyflip.com/wtnx/dalj/mobile/index.html" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-lg bg-goldBright text-forestDark font-bold hover:bg-amber-400 transition">Buka Tab Baharu ↗</a>
+          </div>
+        </div>
+        <iframe
+          id="dskp-iframe"
+          src="https://online.anyflip.com/wtnx/dalj/mobile/index.html"
+          title="DSKP Bahasa Melayu KSSM Tingkatan 3"
+          class="w-full bg-slate-100 transition-all duration-300"
+          style="height: 580px;"
+          allowfullscreen
+          loading="lazy"
+        ></iframe>
+      </div>
+    </section>
+
+    <!-- PEMISAH HIASAN ALAM 1: SUNGAI BERIAK & DAUN TERATAI -->
+    <div class="flex items-center justify-center py-1 pointer-events-none select-none no-print" aria-hidden="true">
+      <svg class="w-full max-w-xl h-10" viewBox="0 0 560 40">
+        <path d="M10,22 Q140,8 280,22 T550,20" stroke="#14B8A6" stroke-width="4" fill="none" opacity="0.55" stroke-linecap="round" />
+        <path class="anim-river" d="M40,28 Q180,16 320,28 T520,26" stroke="#99F6E4" stroke-width="2" fill="none" opacity="0.65" stroke-linecap="round" />
+        <ellipse cx="280" cy="20" rx="18" ry="6" fill="#16A34A" opacity="0.9" />
+        <circle cx="277" cy="17" r="4" fill="#F472B6" />
+      </svg>
+    </div>
+
+    <!-- =========================================================================
+         3. SEKSYEN RUJUKAN GURU: KOLEKSI FAIL PDF RPH LENGKAP (#rujukan-rph)
+         ========================================================================= -->
+    <section id="rujukan-rph" class="scroll-mt-20">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6">
+        <div>
+          <span class="inline-block px-3 py-1 rounded-full bg-white/85 backdrop-blur-sm border border-gold/40 text-amber-900 font-bold text-xs uppercase tracking-wider mb-2 shadow-sm">🍃 Seksyen 2 &bull; Rujukan Guru</span>
+          <h2 class="rf-heading font-serif text-2xl sm:text-3xl font-bold">📄 Koleksi Fail PDF RPH Lengkap</h2>
+          <p class="rf-subtext text-sm mt-1">Klik terus pada gambar muka depan RPH atau butang buka untuk memaparkan dokumen PDF asal di tab baharu pelayar.</p>
+        </div>
+        <div class="text-xs font-semibold text-forestMid bg-white/95 backdrop-blur-md px-3.5 py-2 rounded-xl border border-sageBorder shadow-sm">
+          Guru Pembina: Eyvind
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 items-start">
+        <!-- KAD RPH 1 -->
+        <div class="bg-white/95 backdrop-blur-md rounded-2xl shadow-lg border border-sageBorder overflow-hidden flex flex-col">
+          <div class="px-4 py-3 bg-forestDark text-white flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="px-2 py-0.5 rounded bg-goldBright text-forestDark text-[11px] font-extrabold shrink-0">RPH 1</span>
+              <span class="text-xs sm:text-sm font-bold truncate">Modul 1: Mengasah Bakat (3 Permata)</span>
+            </div>
+            <span class="text-[11px] px-2.5 py-0.5 rounded-full bg-white/15 text-amber-300 font-semibold whitespace-nowrap">13 Muka Surat</span>
+          </div>
+
+          <div class="p-4 sm:p-5 bg-slate-200/70">
+            <a
+              href="http://localhost/game.com/RPH%201.pdf"
+              target="_blank"
+              rel="noopener noreferrer"
+              title="Klik untuk buka RPH 1.pdf di tab baharu"
+              class="block rounded-lg border border-slate-300 shadow-md overflow-hidden bg-white cursor-pointer no-underline text-black group"
+            >
+              <img
+                src="http://localhost/game.com/Screenshot%202026-12-02%20144217.png"
+                alt="Muka Depan RPH 1 — Mengasah Bakat (3 Permata)"
+                class="w-full h-auto block object-cover group-hover:scale-[1.01] transition-transform duration-300"
+                onerror="this.classList.add('hidden'); this.nextElementSibling.classList.remove('hidden');"
+              />
+              <!-- Fallback Helaian A4 Times New Roman -->
+              <div class="hidden rph-paper-card p-5 sm:p-6">
+                <div class="text-center font-bold uppercase text-[12px] leading-snug mb-3">
+                  <div>FORMAT RANCANGAN PENGAJARAN HARIAN</div>
+                  <div>BAHASA MELAYU KSSM</div>
+                </div>
+                <table class="rph-table-dashed mb-1.5">
+                  <tbody>
+                    <tr><td class="w-[26%] font-bold">Tarikh</td><td class="w-[4%] text-center">:</td><td>25 Oktober 2026</td></tr>
+                    <tr><td class="font-bold">Nama</td><td class="text-center">:</td><td>Wan Zulmizan Bin Wan Ibrahim</td></tr>
+                    <tr><td class="font-bold">No. Matrik</td><td class="text-center">:</td><td>D20241113449</td></tr>
+                    <tr><td class="font-bold">Tingkatan</td><td class="text-center">:</td><td>3 Permata</td></tr>
+                    <tr><td class="font-bold">Masa</td><td class="text-center">:</td><td>9.00-10.00 pagi (60 minit)</td></tr>
+                    <tr><td class="font-bold">Tema</td><td class="text-center">:</td><td>Bahasa dan Kesusasteraan</td></tr>
+                    <tr><td class="font-bold">Tajuk</td><td class="text-center">:</td><td>Mengasah Bakat</td></tr>
+                  </tbody>
+                </table>
+                <table class="rph-table-solid">
+                  <tbody>
+                    <tr><td class="w-[28%] font-bold">Standard Pembelajaran</td><td>3.4.3 Menulis perenggan isi dengan bahasa yang gramatis secara kritis dan kreatif<br />5.3.1 Memahami dan menggunakan pelbagai kata terbitan dalam ayat mengikut konteks yang betul</td></tr>
+                    <tr><td class="font-bold">Model Pengajaran</td><td>Model Pengajaran Konstruktivisme</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </a>
+          </div>
+
+          <div class="px-4 py-3.5 bg-slate-50 border-t border-slate-200 flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2 text-xs font-bold">
+              <span class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-red-100 text-crimson font-extrabold">PDF</span>
+              <div>
+                <div class="text-forestDark">RPH 1.pdf</div>
+                <div class="text-[11px] font-normal text-slate-500">Model Pengajaran Konstruktivisme &bull; 13 Muka Surat</div>
+              </div>
+            </div>
+            <a href="http://localhost/game.com/RPH%201.pdf" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-forestDark hover:bg-forestMid text-white text-xs font-bold shadow transition no-print">
+              Buka Fail PDF (Tab Baharu) ↗
+            </a>
+          </div>
+        </div>
+
+        <!-- KAD RPH 2 -->
+        <div class="bg-white/95 backdrop-blur-md rounded-2xl shadow-lg border border-sageBorder overflow-hidden flex flex-col">
+          <div class="px-4 py-3 bg-forestDark text-white flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="px-2 py-0.5 rounded bg-emerald-400 text-forestDark text-[11px] font-extrabold shrink-0">RPH 2</span>
+              <span class="text-xs sm:text-sm font-bold truncate">Modul 2: Kenali &amp; Hargai Tulisan Jawi (3 Satria)</span>
+            </div>
+            <span class="text-[11px] px-2.5 py-0.5 rounded-full bg-white/15 text-amber-300 font-semibold whitespace-nowrap">8 Muka Surat</span>
+          </div>
+
+          <div class="p-4 sm:p-5 bg-slate-200/70">
+            <a
+              href="http://localhost/game.com/RPH%202.pdf"
+              target="_blank"
+              rel="noopener noreferrer"
+              title="Klik untuk buka RPH 2.pdf di tab baharu"
+              class="block rounded-lg border border-slate-300 shadow-md overflow-hidden bg-white cursor-pointer no-underline text-black group"
+            >
+              <img
+                src="http://localhost/game.com/Screenshot%202026-12-02%20144250.png"
+                alt="Muka Depan RPH 2 — Kenali dan Hargai Tulisan Jawi (3 Satria)"
+                class="w-full h-auto block object-cover group-hover:scale-[1.01] transition-transform duration-300"
+                onerror="this.classList.add('hidden'); this.nextElementSibling.classList.remove('hidden');"
+              />
+              <!-- Fallback Helaian A4 Times New Roman -->
+              <div class="hidden rph-paper-card p-5 sm:p-6">
+                <div class="text-center font-bold uppercase text-[12px] leading-snug mb-3">
+                  <div>FORMAT RANCANGAN PENGAJARAN HARIAN</div>
+                  <div>BAHASA MELAYU KSSM</div>
+                </div>
+                <table class="rph-table-dashed mb-1.5">
+                  <tbody>
+                    <tr><td class="w-[26%] font-bold">Tarikh</td><td class="w-[4%] text-center">:</td><td>20 November 2026</td></tr>
+                    <tr><td class="font-bold">Nama</td><td class="text-center">:</td><td>Wan Zulmizan Bin Wan Ibrahim</td></tr>
+                    <tr><td class="font-bold">No. Matrik</td><td class="text-center">:</td><td>D20241113449</td></tr>
+                    <tr><td class="font-bold">Tingkatan</td><td class="text-center">:</td><td>3 Satria</td></tr>
+                    <tr><td class="font-bold">Masa</td><td class="text-center">:</td><td>10.00-11.00 tengah hari (60 minit)</td></tr>
+                    <tr><td class="font-bold">Tema</td><td class="text-center">:</td><td>Kebudayaan, Kesenian dan Estetika</td></tr>
+                    <tr><td class="font-bold">Tajuk</td><td class="text-center">:</td><td>Kenali dan Hargai Tulisan Jawi</td></tr>
+                  </tbody>
+                </table>
+                <table class="rph-table-solid">
+                  <tbody>
+                    <tr><td class="w-[28%] font-bold">Standard Pembelajaran</td><td>2.3.1 Membaca dan mengulas maklumat daripada pelbagai teks dengan betul dan tepat.</td></tr>
+                    <tr><td class="font-bold">Model Pengajaran</td><td>Model Pengajaran KWLH</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </a>
+          </div>
+
+          <div class="px-4 py-3.5 bg-slate-50 border-t border-slate-200 flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2 text-xs font-bold">
+              <span class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-red-100 text-crimson font-extrabold">PDF</span>
+              <div>
+                <div class="text-forestDark">RPH 2.pdf</div>
+                <div class="text-[11px] font-normal text-slate-500">Model Pengajaran KWLH &bull; 8 Muka Surat</div>
+              </div>
+            </div>
+            <a href="http://localhost/game.com/RPH%202.pdf" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-forestDark hover:bg-forestMid text-white text-xs font-bold shadow transition no-print">
+              Buka Fail PDF (Tab Baharu) ↗
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PEMISAH HIASAN ALAM 2: RANTING DAUN & BURUNG KECIL BERTENGGEK -->
+    <div class="flex items-center justify-center py-1 pointer-events-none select-none no-print" aria-hidden="true">
+      <svg class="w-full max-w-xl h-12" viewBox="0 0 560 48">
+        <path d="M30,34 Q280,20 530,34" stroke="#65A30D" stroke-width="3.5" fill="none" stroke-linecap="round" opacity="0.7" />
+        <ellipse cx="165" cy="25" rx="12" ry="5" fill="#22C55E" transform="rotate(-18 165 25)" />
+        <ellipse cx="395" cy="25" rx="12" ry="5" fill="#22C55E" transform="rotate(18 395 25)" />
+        <g class="anim-bird-hop" transform="translate(272, 16)">
+          <ellipse cx="8" cy="10" rx="10" ry="7" fill="#F59E0B" />
+          <circle cx="15" cy="5" r="5" fill="#FBBF24" />
+          <polygon points="20,4 25,6 20,7.5" fill="#DC2626" />
+          <circle cx="16.5" cy="4.2" r="1" fill="#0F172A" />
+          <path d="M-2,10 L-10,6 L-8,12 Z" fill="#D97706" />
+        </g>
+      </svg>
+    </div>
+
+    <!-- =========================================================================
+         4. SEKSYEN ZON PERMAINAN INTERAKTIF (#permainan — PRATONTON SAHAJA / DIKUNCI)
+         ========================================================================= -->
+    <section id="permainan" class="scroll-mt-20">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-4">
+        <div>
+          <span class="inline-block px-3 py-1 rounded-full bg-white/85 backdrop-blur-sm border border-crimson/25 text-crimson font-bold text-xs uppercase tracking-wider mb-2 shadow-sm">🌱 Seksyen 3 &bull; Gamifikasi PAK-21</span>
+          <h2 class="rf-heading font-serif text-2xl sm:text-3xl font-bold">🎮 Zon Permainan Interaktif</h2>
+        </div>
+        <button type="button" onclick="toggleReveal('game-url-settings')" class="px-3.5 py-2 rounded-xl bg-white/95 hover:bg-white text-forestDark text-xs font-bold border border-sageBorder shadow-sm transition no-print">
+          ⚙️ Tetapan URL Permainan (Guru)
+        </button>
+      </div>
+
+      <!-- Panel Kecil Tetapan URL Permainan (Disimpan dalam localStorage) -->
+      <div id="game-url-settings" class="hidden mb-5 p-4 rounded-2xl bg-white/95 backdrop-blur-md border border-sageBorder shadow-sm space-y-3 no-print">
+        <div class="text-xs font-extrabold text-forestDark">Tetapan Laluan Fail Permainan Localhost (Disimpan Automatik)</div>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
+          <div>
+            <label class="block font-bold text-slate-600 mb-1">URL Permainan 1 (Kata Terbitan):</label>
+            <input id="input-url-game1" type="text" class="w-full px-3 py-2 rounded-xl border border-slate-300" />
+          </div>
+          <div>
+            <label class="block font-bold text-slate-600 mb-1">URL Permainan 2 (Perenggan Isi):</label>
+            <input id="input-url-game2" type="text" class="w-full px-3 py-2 rounded-xl border border-slate-300" />
+          </div>
+          <div>
+            <label class="block font-bold text-slate-600 mb-1">URL Permainan 3 (Detektif Jawi):</label>
+            <input id="input-url-game3" type="text" class="w-full px-3 py-2 rounded-xl border border-slate-300" />
+          </div>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button type="button" onclick="saveGameUrls()" class="px-4 py-2 rounded-xl bg-forestDark text-white text-xs font-bold hover:bg-forestMid transition">💾 Simpan &amp; Kemas Kini</button>
+          <button type="button" onclick="resetGameUrls()" class="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold hover:bg-slate-200 transition">↺ Lalai Asal</button>
+        </div>
+      </div>
+
+      <!-- Notis Kunci Laman Utama -->
+      <div class="mb-6 p-4 rounded-2xl bg-amber-50/95 backdrop-blur-md border border-amber-300 text-amber-950 text-xs sm:text-sm font-semibold flex items-center gap-3 shadow-sm">
+        <span class="text-xl shrink-0">🔒</span>
+        <span><strong>Pratonton Sahaja — Masuk Modul untuk Bermain:</strong> Paparan permainan asli di laman utama dikunci supaya murid mengikuti turutan fasa pengajaran. Klik pada mana-mana kad permainan untuk terus masuk ke modul berkaitan.</span>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <!-- Kad Permainan 1 -->
+        <article class="bg-white/95 backdrop-blur-md rounded-2xl shadow-lg border border-sageBorder overflow-hidden flex flex-col">
+          <div class="live-game-stage select-none">
+            <iframe id="preview-iframe-game1" src="http://localhost/game.com/ekspedisi_lautan_bahasa_raksasa_laut_dalam.html" class="game-preview-iframe pointer-events-none" title="Pratonton Ekspedisi Lautan Bahasa"></iframe>
+            <div onclick="openModuleView('modul1', 4); switchM1Game(1);" class="absolute inset-0 z-10 bg-gradient-to-t from-forestDark/70 via-forestDark/15 to-transparent hover:from-forestDark/80 hover:via-forestDark/30 flex flex-col justify-between p-3 cursor-pointer transition">
+              <div class="flex justify-end">
+                <span class="px-2.5 py-1 rounded-full bg-forestDark/90 border border-gold text-amber-300 text-[10px] font-bold shadow">🔒 Pratonton Sahaja</span>
+              </div>
+              <div class="text-center">
+                <span class="inline-block px-3.5 py-1.5 rounded-full bg-goldBright text-forestDark text-[11px] font-extrabold shadow-lg">Masuk Modul 1 untuk Bermain &rarr;</span>
+              </div>
+            </div>
+          </div>
+          <div class="p-5 flex-1 flex flex-col justify-between">
+            <div>
+              <span class="text-[11px] font-bold text-sky-700 uppercase">Modul 1 &bull; Kata Terbitan</span>
+              <h3 class="text-base font-extrabold text-forestDark mt-1">Ekspedisi Lautan Bahasa: Raksasa Laut Dalam</h3>
+              <p class="text-xs text-slate-600 mt-1.5 leading-relaxed">Uji definisi kata terbitan, kedudukan imbuhan, dan tewaskan sotong gergasi dalam 3 tahap ekspedisi lautan.</p>
+            </div>
+            <button type="button" onclick="openModuleView('modul1', 4); switchM1Game(1);" class="mt-4 w-full py-2.5 rounded-xl bg-forestDark hover:bg-forestMid text-white text-xs font-bold shadow transition">
+              📘 Masuk Modul 1 untuk Bermain
+            </button>
+          </div>
+        </article>
+
+        <!-- Kad Permainan 2 -->
+        <article class="bg-white/95 backdrop-blur-md rounded-2xl shadow-lg border border-sageBorder overflow-hidden flex flex-col">
+          <div class="live-game-stage select-none">
+            <iframe id="preview-iframe-game2" src="http://localhost/game.com/bayang_di_ambang_malam.html" class="game-preview-iframe pointer-events-none" title="Pratonton Bayang di Ambang Malam"></iframe>
+            <div onclick="openModuleView('modul1', 4); switchM1Game(2);" class="absolute inset-0 z-10 bg-gradient-to-t from-forestDark/70 via-forestDark/15 to-transparent hover:from-forestDark/80 hover:via-forestDark/30 flex flex-col justify-between p-3 cursor-pointer transition">
+              <div class="flex justify-end">
+                <span class="px-2.5 py-1 rounded-full bg-forestDark/90 border border-gold text-amber-300 text-[10px] font-bold shadow">🔒 Pratonton Sahaja</span>
+              </div>
+              <div class="text-center">
+                <span class="inline-block px-3.5 py-1.5 rounded-full bg-goldBright text-forestDark text-[11px] font-extrabold shadow-lg">Masuk Modul 1 untuk Bermain &rarr;</span>
+              </div>
+            </div>
+          </div>
+          <div class="p-5 flex-1 flex flex-col justify-between">
+            <div>
+              <span class="text-[11px] font-bold text-crimson uppercase">Modul 1 &bull; Format Perenggan Isi</span>
+              <h3 class="text-base font-extrabold text-forestDark mt-1">Bayang di Ambang Malam</h3>
+              <p class="text-xs text-slate-600 mt-1.5 leading-relaxed">Jawab soalan format perenggan isi (AT-AH-AC-AP) sambil melarikan diri daripada kejaran hantu di rimba.</p>
+            </div>
+            <button type="button" onclick="openModuleView('modul1', 4); switchM1Game(2);" class="mt-4 w-full py-2.5 rounded-xl bg-forestDark hover:bg-forestMid text-white text-xs font-bold shadow transition">
+              📘 Masuk Modul 1 untuk Bermain
+            </button>
+          </div>
+        </article>
+
+        <!-- Kad Permainan 3 -->
+        <article class="bg-white/95 backdrop-blur-md rounded-2xl shadow-lg border border-sageBorder overflow-hidden flex flex-col">
+          <div class="live-game-stage select-none">
+            <iframe id="preview-iframe-game3" src="http://localhost/game.com/fail_siasatan_231_misteri_warkah_dari_seoul%20(8).html" class="game-preview-iframe pointer-events-none" title="Pratonton Permainan Detektif Tulisan Jawi"></iframe>
+            <div onclick="openModuleView('modul2', 4)" class="absolute inset-0 z-10 bg-gradient-to-t from-emerald-950/70 via-emerald-950/15 to-transparent hover:from-emerald-950/80 hover:via-emerald-950/30 flex flex-col justify-between p-3 cursor-pointer transition">
+              <div class="flex justify-end">
+                <span class="px-2.5 py-1 rounded-full bg-emerald-950/90 border border-emerald-400 text-emerald-300 text-[10px] font-bold shadow">🔒 Pratonton Sahaja</span>
+              </div>
+              <div class="text-center">
+                <span class="inline-block px-3.5 py-1.5 rounded-full bg-emerald-400 text-forestDark text-[11px] font-extrabold shadow-lg">Masuk Modul 2 untuk Bermain &rarr;</span>
+              </div>
+            </div>
+          </div>
+          <div class="p-5 flex-1 flex flex-col justify-between">
+            <div>
+              <span class="text-[11px] font-bold text-emerald-700 uppercase">Modul 2 &bull; 6 Peringkat</span>
+              <h3 class="text-base font-extrabold text-forestDark mt-1">Permainan Detektif Tulisan Jawi</h3>
+              <p class="text-xs text-slate-600 mt-1.5 leading-relaxed">Teroka 6 lapisan petunjuk bahan bacaan tulisan Jawi dan tulis ulasan lengkap pada peringkat akhir.</p>
+            </div>
+            <button type="button" onclick="openModuleView('modul2', 4)" class="mt-4 w-full py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold shadow transition">
+              📗 Masuk Modul 2 untuk Bermain
+            </button>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- =========================================================================
+         4. SEKSYEN SKEMA PEMARKAHAN KARANGAN (#skema)
+         ========================================================================= -->
+    <section id="skema" class="scroll-mt-20">
+      <div class="mb-6">
+        <span class="inline-block px-3 py-1 rounded-full bg-white/85 backdrop-blur-sm border border-sageBorder text-forestMid font-bold text-xs uppercase tracking-wider mb-2 shadow-sm">🍂 Seksyen 4 &bull; Lampiran RPH 1</span>
+        <h2 class="rf-heading font-serif text-2xl sm:text-3xl font-bold">📊 Skema Pemarkahan Karangan (Kriteria Penskoran)</h2>
+        <p class="rf-subtext text-sm mt-1">Panduan rasmi pemarkahan Bahasa Melayu bagi menilai penulisan karangan dan perenggan isi murid.</p>
+      </div>
+
+      <div class="bg-white/95 backdrop-blur-md rounded-2xl shadow-lg border border-sageBorder overflow-hidden">
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs sm:text-sm">
+            <thead>
+              <tr class="bg-forestDark text-white">
+                <th class="py-3.5 px-4 font-extrabold w-40">Peringkat</th>
+                <th class="py-3.5 px-4 font-extrabold w-32 text-center">Markah</th>
+                <th class="py-3.5 px-4 font-extrabold">Kriteria Penskoran</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-200">
+              <tr class="bg-emerald-50/60">
+                <td class="py-3.5 px-4 font-extrabold text-emerald-900">CEMERLANG</td>
+                <td class="py-3.5 px-4 text-center"><span class="px-2.5 py-1 rounded-full bg-emerald-600 text-white font-extrabold text-xs">26 – 30</span><div class="text-[10px] text-slate-500 mt-1">(28-30) / (26-27)</div></td>
+                <td class="py-3.5 px-4 text-slate-700 leading-relaxed">Karangan menepati tema bahan rangsangan. Idea relevan dengan tema bahan rangsangan dan dihuraikan dengan jelas dan matang. Bahasa gramatis dari segi kata dan ayat. Penggunaan tanda baca betul dan tepat. Ejaan mengikut Sistem Ejaan Rumi Baharu. Penggunaan kosa kata luas dan tepat. Wacananya lengkap. Unsur bahasa bervariasi dan menggunakan ungkapan yang menarik.</td>
+              </tr>
+              <tr>
+                <td class="py-3.5 px-4 font-extrabold text-sky-900">KEPUJIAN</td>
+                <td class="py-3.5 px-4 text-center"><span class="px-2.5 py-1 rounded-full bg-sky-600 text-white font-extrabold text-xs">20 – 25</span><div class="text-[10px] text-slate-500 mt-1">(23-25) / (20-22)</div></td>
+                <td class="py-3.5 px-4 text-slate-700 leading-relaxed">Karangan menepati tema bahan rangsangan. Idea relevan dengan tema bahan rangsangan dan dihuraikan dengan jelas. Bahasa gramatis dari segi kata dan ayat. Penggunaan tanda baca betul dan tepat. Ejaan mengikut Sistem Ejaan Rumi Baharu. Penggunaan kosa kata luas dan tepat. Wacananya lengkap dan unsur bahasa bervariasi.</td>
+              </tr>
+              <tr class="bg-slate-50/70">
+                <td class="py-3.5 px-4 font-extrabold text-amber-900">MEMUASKAN</td>
+                <td class="py-3.5 px-4 text-center"><span class="px-2.5 py-1 rounded-full bg-amber-500 text-navy font-extrabold text-xs">15 – 19</span><div class="text-[10px] text-slate-500 mt-1">(17-19) / (15-16)</div></td>
+                <td class="py-3.5 px-4 text-slate-700 leading-relaxed">Karangan masih menepati tema bahan rangsangan. Idea masih relevan dengan tema bahan rangsangan. Huraian idea masih jelas. Bahasa masih gramatis dari segi kata dan ayat. Penggunaan tanda baca masih betul dan tepat. Ejaan masih mengikut Sistem Ejaan Rumi Baharu. Wacananya masih lengkap dan unsur bahasa masih bervariasi.</td>
+              </tr>
+              <tr>
+                <td class="py-3.5 px-4 font-extrabold text-orange-800">KURANG MEMUASKAN</td>
+                <td class="py-3.5 px-4 text-center"><span class="px-2.5 py-1 rounded-full bg-orange-500 text-white font-extrabold text-xs">10 – 14</span><div class="text-[10px] text-slate-500 mt-1">(12-14) / (10-11)</div></td>
+                <td class="py-3.5 px-4 text-slate-700 leading-relaxed">Karangan masih/kurang menepati tema bahan rangsangan. Idea masih/kurang relevan dan huraian kurang jelas. Bahasa kurang gramatis dengan kesalahan tatabahasa ketara. Terdapat kesalahan ejaan yang ketara. Penggunaan kosa kata terhad. Wacana kurang lengkap dan unsur bahasa kurang bervariasi.</td>
+              </tr>
+              <tr class="bg-rose-50/50">
+                <td class="py-3.5 px-4 font-extrabold text-crimson">PENCAPAIAN UMUM</td>
+                <td class="py-3.5 px-4 text-center"><span class="px-2.5 py-1 rounded-full bg-crimson text-white font-extrabold text-xs">01 – 09</span><div class="text-[10px] text-slate-500 mt-1">(06-09) / (01-05)</div></td>
+                <td class="py-3.5 px-4 text-slate-700 leading-relaxed">Calon tidak menunjukkan penguasaan kemahiran menulis. Idea tidak menepati tema bahan rangsangan. Banyak kesalahan bahasa dari segi kata dan ayat.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="px-4 py-3 bg-amber-50 border-t border-amber-200 text-xs text-amber-950 font-medium">
+          <strong>*** Nota Ungkapan Menarik:</strong> Peribahasa, pantun, cogan kata, frasa menarik, petikan ucapan, kata-kata hikmat, petikan hadis, maksud Al-Quran dan lain-lain.
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- FOOTER RASMI (MALAM HUTAN TROPIKA GELAP) -->
+  <footer class="relative z-10 bg-[#041813]/95 backdrop-blur-md text-emerald-100/85 border-t-2 border-gold py-8 mt-12 no-print">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs">
+      <div class="text-center sm:text-left">
+        <div class="font-extrabold text-white text-sm">🌿 PORTAL BM KSSM TINGKATAN 3 | Pendidikan Digital Malaysia</div>
+        <div class="text-amber-300 mt-0.5">Kredit Pembina: Eyvind</div>
+      </div>
+      <div class="flex flex-wrap justify-center gap-3">
+        <a href="#utama" class="hover:text-goldBright transition">Laman Utama</a>
+        <span>&bull;</span>
+        <a href="#dskp" class="hover:text-goldBright transition">DSKP</a>
+        <span>&bull;</span>
+        <a href="#rujukan-rph" class="hover:text-goldBright transition">📄 RPH Guru</a>
+        <span>&bull;</span>
+        <button type="button" onclick="openModuleView('modul1')" class="hover:text-goldBright transition">Modul 1</button>
+        <span>&bull;</span>
+        <button type="button" onclick="openModuleView('modul2')" class="hover:text-goldBright transition">Modul 2</button>
+        <span>&bull;</span>
+        <a href="#skema" class="hover:text-goldBright transition">Skema</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- =========================================================================
+       6. POP-UP SKRIN PENUH MODUL 1 (MENGASAH BAKAT — 2 LAJUR)
+       ========================================================================= -->
+  <div id="view-modul1" class="module-overlay" aria-hidden="true">
+    <!-- Bar Tajuk Atas -->
+    <div class="shrink-0 bg-navy text-white shadow-md border-b-2 border-gold no-print">
+      <div class="px-4 sm:px-6 h-14 flex items-center justify-between gap-3">
+        <button type="button" onclick="closeModuleView()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-bold transition">
+          &larr; Kembali ke Laman Utama
+        </button>
+        <div class="hidden sm:block text-center truncate">
+          <div class="text-xs sm:text-sm font-extrabold">Modul 1: Mengasah Bakat (Bicara Berirama)</div>
+          <div class="text-[10px] text-amber-300">Tingkatan 3 Permata &bull; Model Pengajaran Konstruktivisme</div>
+        </div>
+        <div id="m1-progress-pill" class="px-3 py-1 rounded-full bg-goldBright text-navy text-xs font-extrabold whitespace-nowrap">Langkah 1 / 6</div>
+      </div>
+    </div>
+
+    <div class="flex-1 flex flex-col lg:flex-row overflow-hidden">
+      <!-- SIDEBAR KIRI MODUL 1 -->
+      <aside class="w-full lg:w-80 xl:w-[340px] shrink-0 bg-slate-50 border-b lg:border-b-0 lg:border-r border-slate-200 flex flex-col lg:h-full lg:overflow-y-auto no-print">
+        <div class="p-3 lg:p-4 border-b border-slate-200 bg-white lg:bg-transparent">
+          <div class="hidden lg:flex items-center justify-between text-[11px] font-extrabold text-slate-500 uppercase tracking-wider mb-2">
+            <span>🧭 Susunan Fasa RPH 1</span>
+            <span class="text-navy">60 Minit</span>
+          </div>
+          <div class="flex lg:flex-col gap-1.5 overflow-x-auto lg:overflow-x-visible pb-1 lg:pb-0">
+            <button type="button" onclick="setM1Step(1)" id="m1-step-btn-1" class="m1-step-btn shrink-0 text-left px-3 py-2 rounded-xl text-xs font-bold flex items-center justify-between gap-2"><span>1. Set Induksi</span><span class="text-[10px] opacity-80">5 min</span></button>
+            <button type="button" onclick="setM1Step(2)" id="m1-step-btn-2" class="m1-step-btn shrink-0 text-left px-3 py-2 rounded-xl text-xs font-bold flex items-center justify-between gap-2"><span>2. Fasa 1: Orientasi</span><span class="text-[10px] opacity-80">10 min</span></button>
+            <button type="button" onclick="setM1Step(3)" id="m1-step-btn-3" class="m1-step-btn shrink-0 text-left px-3 py-2 rounded-xl text-xs font-bold flex items-center justify-between gap-2"><span>3. Fasa 2: Mencungkil Idea</span><span class="text-[10px] opacity-80">5 min</span></button>
+            <button type="button" onclick="setM1Step(4)" id="m1-step-btn-4" class="m1-step-btn shrink-0 text-left px-3 py-2 rounded-xl text-xs font-bold flex items-center justify-between gap-2"><span>4. Fasa 3: Penstrukturan Semula</span><span class="text-[10px] opacity-80">15 min</span></button>
+            <button type="button" onclick="setM1Step(5)" id="m1-step-btn-5" class="m1-step-btn shrink-0 text-left px-3 py-2 rounded-xl text-xs font-bold flex items-center justify-between gap-2"><span>5. Fasa 4: Aplikasi Idea</span><span class="text-[10px] opacity-80">20 min</span></button>
+            <button type="button" onclick="setM1Step(6)" id="m1-step-btn-6" class="m1-step-btn shrink-0 text-left px-3 py-2 rounded-xl text-xs font-bold flex items-center justify-between gap-2"><span>6. Penutup &amp; Sticky Board</span><span class="text-[10px] opacity-80">5 min</span></button>
+          </div>
+        </div>
+
+        <!-- Kad Maklumat Pedagogi RPH 1 -->
+        <div class="p-3 lg:p-4 space-y-2.5">
+          <button type="button" onclick="toggleReveal('m1-pedagogy-box')" class="w-full flex items-center justify-between px-3 py-2 rounded-xl bg-navy text-white text-xs font-extrabold lg:cursor-default">
+            <span>📋 Maklumat Pedagogi RPH 1</span>
+            <span class="lg:hidden text-[10px] bg-white/20 px-2 py-0.5 rounded">Papar</span>
+          </button>
+          <div id="m1-pedagogy-box" class="hidden lg:block space-y-2 text-[11px] leading-relaxed">
+            <div class="p-3 rounded-xl bg-amber-50 border border-amber-300">
+              <div class="text-[10px] font-extrabold uppercase text-amber-800">Model Pengajaran</div>
+              <div class="font-extrabold text-navy text-xs">Model Pengajaran Konstruktivisme</div>
+            </div>
+            <div class="p-3 rounded-xl bg-white border border-slate-200 space-y-1">
+              <div><strong class="text-navy">Strategi:</strong> Pemusatan Murid</div>
+              <div><strong class="text-navy">Pendekatan:</strong> Pembelajaran Konstruktivisme</div>
+              <div><strong class="text-navy">Kelas:</strong> 3 Permata | 25/25 murid | 60 minit</div>
+            </div>
+            <div class="p-3 rounded-xl bg-white border border-slate-200 space-y-1">
+              <div class="text-[10px] font-extrabold uppercase text-slate-500">SK &amp; SP</div>
+              <div><strong class="text-navy">SK 3.4 &amp; 5.3</strong></div>
+              <div><strong class="text-crimson">SP 3.4.3:</strong> Menulis perenggan isi dengan bahasa yang gramatis secara kritis dan kreatif.</div>
+              <div><strong class="text-crimson">SP 5.3.1:</strong> Memahami dan menggunakan pelbagai kata terbitan dalam ayat mengikut konteks yang betul.</div>
+            </div>
+            <div class="p-3 rounded-xl bg-white border border-slate-200 space-y-1">
+              <div class="text-[10px] font-extrabold uppercase text-slate-500">Objektif &amp; PAK-21</div>
+              <div>1. Menghasilkan kerangka perenggan isi gramatis secara kritis.</div>
+              <div>2. Mengenal pasti &amp; mengaplikasikan kata terbitan dalam ayat.</div>
+              <div class="pt-1 border-t border-slate-100"><strong class="text-navy">PAK-21:</strong> Chunking, I See I Think I Wonder, Peta Pokok.</div>
+            </div>
+          </div>
+        </div>
+      </aside>
+
+      <!-- PANEL AKTIVITI KANAN MODUL 1 -->
+      <main id="m1-main-scroll" class="flex-1 overflow-y-auto bg-white p-4 sm:p-6 lg:p-7">
+        <div class="max-w-5xl mx-auto space-y-5">
+          <!-- Navigasi Atas -->
+          <div class="flex items-center justify-between gap-2 pb-3 border-b border-slate-200 no-print">
+            <button type="button" id="m1-top-prev" onclick="changeM1Step(-1)" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold">&larr; Fasa Sebelumnya</button>
+            <span id="m1-top-label" class="text-[11px] font-extrabold text-navy uppercase tracking-wider">Langkah 1 daripada 6</span>
+            <button type="button" id="m1-top-next" onclick="changeM1Step(1)" class="px-3.5 py-1.5 rounded-xl bg-navy hover:bg-navyLight text-white text-xs font-bold">Fasa Seterusnya &rarr;</button>
+          </div>
+
+          <!-- LANGKAH 1: SET INDUKSI (5 MINIT) -->
+          <div id="m1-step-1" class="m1-step-panel space-y-5">
+            <div>
+              <span class="px-2.5 py-1 rounded-full bg-navy/10 text-navy text-xs font-extrabold">Langkah 1 &bull; Set Induksi (5 Minit)</span>
+              <h3 class="font-serif text-xl sm:text-2xl font-bold text-navy mt-1.5">Video Persembahan Bicara Berirama</h3>
+            </div>
+            <div class="grid grid-cols-1 xl:grid-cols-2 gap-5 items-start">
+              <div class="rounded-2xl bg-slate-900 text-white p-4 space-y-3 shadow-md">
+                <div class="flex items-center justify-between text-xs font-bold text-amber-300">
+                  <span>🎬 Video Rangsangan: Bicara Berirama</span>
+                  <span class="px-2 py-0.5 rounded bg-crimson text-white text-[10px]">MP4</span>
+                </div>
+                <video id="m1-video" controls preload="metadata" playsinline class="w-full aspect-video rounded-xl bg-black border border-white/15">
+                  <source src="http://localhost/game.com/VIDEO%20BICARA%20BERIRAMA%20KELAB%20ALAM%20SEKITAR%20SMKSP%202022.mp4" type="video/mp4" />
+                  Pelayar anda tidak menyokong pemain video HTML5.
+                </video>
+                <div class="flex flex-wrap gap-2 text-[11px]">
+                  <a href="http://localhost/game.com/VIDEO%20BICARA%20BERIRAMA%20KELAB%20ALAM%20SEKITAR%20SMKSP%202022.mp4" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-lg bg-goldBright text-navy font-bold">Buka Tab Baharu ↗</a>
+                  <a href="http://localhost/game.com/VIDEO%20BICARA%20BERIRAMA%20KELAB%20ALAM%20SEKITAR%20SMKSP%202022.mp4" download class="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-white font-semibold">⬇ Muat Turun</a>
+                </div>
+              </div>
+              <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
+                <h4 class="text-sm font-extrabold text-navy">Soalan Set Induksi (RPH 1)</h4>
+                <div>
+                  <label class="block text-xs font-bold text-navy mb-1">1. Apakah persembahan yang dilakukan pelajar tersebut?</label>
+                  <input type="text" placeholder="Taip jawapan anda..." class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs" />
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-navy mb-1">2. Apakah kepentingan penguasaan kemahiran komunikasi dalam kehidupan?</label>
+                  <textarea rows="2" placeholder="Taip jawapan anda..." class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs"></textarea>
+                </div>
+                <button type="button" onclick="toggleReveal('m1-s1-ans')" class="px-4 py-2 rounded-xl bg-navy text-white text-xs font-bold hover:bg-navyLight transition">👁️ Semak Cadangan Jawapan</button>
+                <div id="m1-s1-ans" class="hidden p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-900 space-y-1">
+                  <p><strong>1.</strong> Bicara berirama.</p>
+                  <p><strong>2.</strong> Memudahkan penyampaian maklumat, membina hubungan sosial, meningkatkan keyakinan diri, dan melahirkan individu kritis.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- LANGKAH 2: FASA 1 ORIENTASI (10 MINIT) -->
+          <div id="m1-step-2" class="m1-step-panel hidden space-y-5">
+            <div>
+              <span class="px-2.5 py-1 rounded-full bg-gold/20 text-amber-900 text-xs font-extrabold">Langkah 2 &bull; Fasa 1: Orientasi (10 Minit)</span>
+              <h3 class="font-serif text-xl sm:text-2xl font-bold text-navy mt-1.5">Nota Digital Canva: Kata Terbitan &amp; Format Perenggan Isi</h3>
+            </div>
+            <div class="rounded-2xl border border-slate-200 overflow-hidden shadow-sm">
+              <div class="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 bg-navy text-white text-xs font-semibold">
+                <span>📑 Nota Digital Guru (PDF Canva)</span>
+                <div class="flex flex-wrap gap-2 no-print">
+                  <button type="button" onclick="toggleIframeHeight('m1-nota-pdf', 'btn-m1-nota-h', 500, 750)" id="btn-m1-nota-h" class="px-3 py-1 rounded-lg bg-white/10 hover:bg-white/20">↕️ Tinggi: 500px</button>
+                  <button type="button" onclick="reloadIframe('m1-nota-pdf', 'Nota PDF')" class="px-3 py-1 rounded-lg bg-white/10 hover:bg-white/20">🔄 Muat Semula</button>
+                  <a href="http://localhost/game.com/Green%20Orange%20Watercolor%20Natural%20Landscape%20%20Sunset%20View%20Research%20Project%20Presentation%20%20(1).pdf" target="_blank" rel="noopener noreferrer" class="px-3 py-1 rounded-lg bg-goldBright text-navy font-bold">Buka Tab Baharu ↗</a>
+                </div>
+              </div>
+              <iframe id="m1-nota-pdf" src="http://localhost/game.com/Green%20Orange%20Watercolor%20Natural%20Landscape%20%20Sunset%20View%20Research%20Project%20Presentation%20%20(1).pdf" title="Nota PDF Canva" class="w-full bg-slate-100 transition-all duration-300" style="height: 500px;"></iframe>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3 text-xs">
+              <div class="p-3 rounded-xl bg-sky-50 border-t-4 border-sky-600"><strong class="text-sky-900 block">Awalan</strong>Di hadapan kata dasar (<em>berjalan, membaca</em>).</div>
+              <div class="p-3 rounded-xl bg-emerald-50 border-t-4 border-emerald-600"><strong class="text-emerald-900 block">Akhiran</strong>Di belakang kata dasar (<em>makanan, bacakan</em>).</div>
+              <div class="p-3 rounded-xl bg-amber-50 border-t-4 border-goldBright"><strong class="text-amber-900 block">Apitan</strong>Di hadapan &amp; belakang (<em>kecantikan, pembinaan</em>).</div>
+              <div class="p-3 rounded-xl bg-rose-50 border-t-4 border-crimson"><strong class="text-rose-900 block">Sisipan</strong>Di tengah kata dasar (<em>telunjuk, gerigi</em>).</div>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3 text-xs">
+              <div class="p-3 rounded-xl bg-slate-50 border border-slate-200"><strong class="text-crimson">AT (Ayat Tajuk):</strong> Fokus utama isi perenggan.</div>
+              <div class="p-3 rounded-xl bg-slate-50 border border-slate-200"><strong class="text-emerald-700">AH (Ayat Huraian):</strong> Mengupas sebab, proses atau kesan.</div>
+              <div class="p-3 rounded-xl bg-slate-50 border border-slate-200"><strong class="text-amber-700">AC (Ayat Contoh):</strong> Bukti atau situasi nyata.</div>
+              <div class="p-3 rounded-xl bg-slate-50 border border-slate-200"><strong class="text-navy">AP (Ayat Penegas):</strong> Penutup mengikat isi kepada tajuk.</div>
+            </div>
+          </div>
+
+          <!-- LANGKAH 3: FASA 2 MENCUNGKIL IDEA (5 MINIT) -->
+          <div id="m1-step-3" class="m1-step-panel hidden space-y-5">
+            <div>
+              <span class="px-2.5 py-1 rounded-full bg-navy/10 text-navy text-xs font-extrabold">Langkah 3 &bull; Fasa 2: Mencungkil Idea (5 Minit)</span>
+              <h3 class="font-serif text-xl sm:text-2xl font-bold text-navy mt-1.5">Pengetahuan Awal Murid</h3>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+              <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
+                <div class="text-sm font-extrabold text-navy">1. Apakah perbezaan kata dasar dengan kata terbitan?</div>
+                <textarea rows="3" placeholder="Tulis jawapan anda..." class="w-full p-3 rounded-xl border border-slate-300 text-xs"></textarea>
+                <button type="button" onclick="toggleReveal('m1-s3-ans1')" class="px-4 py-2 rounded-xl bg-navy text-white text-xs font-bold">👁️ Cadangan Jawapan</button>
+                <div id="m1-s3-ans1" class="hidden p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-900">
+                  Kata dasar ialah bentuk perkataan asal yang belum menerima sebarang imbuhan manakala kata terbitan ialah perkataan yang terbentuk apabila kata dasar menerima imbuhan.
+                </div>
+              </div>
+              <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
+                <div class="text-sm font-extrabold text-navy">2. Apakah empat elemen utama yang perlu ada bagi membentuk satu perenggan isi yang lengkap dan meyakinkan?</div>
+                <textarea rows="3" placeholder="Tulis jawapan anda..." class="w-full p-3 rounded-xl border border-slate-300 text-xs"></textarea>
+                <button type="button" onclick="toggleReveal('m1-s3-ans2')" class="px-4 py-2 rounded-xl bg-navy text-white text-xs font-bold">👁️ Cadangan Jawapan</button>
+                <div id="m1-s3-ans2" class="hidden p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-900">
+                  Mempunyai Ayat Tajuk/Inti (AT), Ayat Huraian (AH), Ayat Contoh (AC), dan Ayat Penegasan (AP).
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- LANGKAH 4: FASA 3 PENSTRUKTURAN SEMULA (15 MINIT — MUKA DEPAN ASLI BUKA TAB BAHARU) -->
+          <div id="m1-step-4" class="m1-step-panel hidden space-y-5">
+            <div>
+              <span class="px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-900 text-xs font-extrabold">🔓 Permainan Dibuka &bull; Langkah 4 &bull; Fasa 3: Penstrukturan Semula (15 Minit)</span>
+              <h3 class="font-serif text-xl sm:text-2xl font-bold text-navy mt-1.5">Permainan Digital Interaktif Modul 1</h3>
+            </div>
+
+            <!-- Banner Status Pelancaran Permainan Modul 1 -->
+            <div id="m1-game-status-banner" class="hidden p-3.5 rounded-2xl bg-amber-50 border border-amber-300 text-amber-950 text-xs font-semibold flex items-center justify-between gap-3">
+              <span id="m1-game-status-text">Permainan sedang dibuka di tab baharu — tutup tab permainan setelah selesai untuk terus kembali ke sini.</span>
+              <button type="button" onclick="document.getElementById('m1-game-status-banner').classList.add('hidden')" class="text-xs font-extrabold opacity-70 hover:opacity-100">✕</button>
+            </div>
+
+            <!-- Tab Suis Permainan -->
+            <div class="flex flex-wrap gap-2">
+              <button type="button" id="tab-m1-g1" onclick="switchM1Game(1)" class="px-4 py-2 rounded-xl bg-navy text-white text-xs font-bold shadow">🐙 Permainan 1: Ekspedisi Lautan Bahasa</button>
+              <button type="button" id="tab-m1-g2" onclick="switchM1Game(2)" class="px-4 py-2 rounded-xl bg-slate-100 text-navy text-xs font-bold hover:bg-slate-200">👻 Permainan 2: Bayang di Ambang Malam</button>
+            </div>
+
+            <!-- Panel Permainan 1 (Paparan Muka Depan Asli -> Buka Tab Baharu) -->
+            <div id="panel-m1-g1" class="rounded-2xl border border-slate-200 overflow-hidden shadow-md bg-white">
+              <div class="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 bg-sky-900 text-white text-xs font-bold">
+                <span>🐙 Ekspedisi Lautan Bahasa: Raksasa Laut Dalam (Kata Terbitan)</span>
+                <button type="button" onclick="launchGameInNewTab('game1', 'modul1', 4)" class="px-3.5 py-1.5 rounded-lg bg-goldBright hover:bg-amber-400 text-navy font-extrabold transition">
+                  🎮 Mula Bermain (Tab Baharu) ↗
+                </button>
+              </div>
+              <div class="live-game-stage select-none">
+                <iframe id="play-iframe-game1" src="http://localhost/game.com/ekspedisi_lautan_bahasa_raksasa_laut_dalam.html" class="game-preview-iframe pointer-events-none" title="Muka Depan Ekspedisi Lautan Bahasa"></iframe>
+                <div onclick="launchGameInNewTab('game1', 'modul1', 4)" class="absolute inset-0 z-10 bg-gradient-to-t from-navy/65 via-navy/10 to-transparent hover:bg-navy/35 flex flex-col items-center justify-end p-5 cursor-pointer transition group">
+                  <div class="px-5 py-3 rounded-2xl bg-navy/90 border-2 border-goldBright text-white text-center shadow-2xl group-hover:scale-105 transition">
+                    <div class="text-xs sm:text-sm font-extrabold text-goldBright">🎮 Klik untuk Mula Bermain di Tab Baharu</div>
+                    <div class="text-[11px] text-slate-200 mt-1">Tutup tab permainan setelah selesai untuk terus kembali ke sini</div>
+                  </div>
+                </div>
+              </div>
+              <div class="p-4 bg-sky-50 text-xs text-slate-700 grid grid-cols-1 md:grid-cols-3 gap-3">
+                <div><strong class="text-sky-900">Tahap 1:</strong> Definisi kata terbitan (tangkap obor-obor; salah 2x berturut-turut dimakan penyu).</div>
+                <div><strong class="text-sky-900">Tahap 2:</strong> Kedudukan imbuhan (penyelam memburu ikan betul &amp; elak pemangsa).</div>
+                <div><strong class="text-sky-900">Tahap 3:</strong> Penggunaan kata terbitan (kalahkan sotong gergasi; &lt;7 saat dapat bantuan paus sperma).</div>
+              </div>
+            </div>
+
+            <!-- Panel Permainan 2 (Paparan Muka Depan Asli -> Buka Tab Baharu) -->
+            <div id="panel-m1-g2" class="hidden rounded-2xl border border-slate-200 overflow-hidden shadow-md bg-white">
+              <div class="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 bg-rose-950 text-white text-xs font-bold">
+                <span>👻 Bayang di Ambang Malam (Format Perenggan Isi)</span>
+                <button type="button" onclick="launchGameInNewTab('game2', 'modul1', 4)" class="px-3.5 py-1.5 rounded-lg bg-goldBright hover:bg-amber-400 text-navy font-extrabold transition">
+                  🎮 Mula Bermain (Tab Baharu) ↗
+                </button>
+              </div>
+              <div class="live-game-stage select-none">
+                <iframe id="play-iframe-game2" src="http://localhost/game.com/bayang_di_ambang_malam.html" class="game-preview-iframe pointer-events-none" title="Muka Depan Bayang di Ambang Malam"></iframe>
+                <div onclick="launchGameInNewTab('game2', 'modul1', 4)" class="absolute inset-0 z-10 bg-gradient-to-t from-navy/65 via-navy/10 to-transparent hover:bg-navy/35 flex flex-col items-center justify-end p-5 cursor-pointer transition group">
+                  <div class="px-5 py-3 rounded-2xl bg-navy/90 border-2 border-goldBright text-white text-center shadow-2xl group-hover:scale-105 transition">
+                    <div class="text-xs sm:text-sm font-extrabold text-goldBright">🎮 Klik untuk Mula Bermain di Tab Baharu</div>
+                    <div class="text-[11px] text-slate-200 mt-1">Tutup tab permainan setelah selesai untuk terus kembali ke sini</div>
+                  </div>
+                </div>
+              </div>
+              <div class="p-4 bg-rose-50 text-xs text-slate-700 grid grid-cols-1 md:grid-cols-3 gap-3">
+                <div><strong class="text-crimson">Tahap 1:</strong> Kenal pasti jenis ayat (AT, AH, AC, AP) sambil mengelak hantu.</div>
+                <div><strong class="text-crimson">Tahap 2:</strong> Susun kedudukan ayat dalam perenggan isi mengikut masa diberi.</div>
+                <div><strong class="text-crimson">Tahap 3:</strong> Jawab soalan perenggan isi untuk mengalahkan ketua hantu!</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- LANGKAH 5: FASA 4 APLIKASI IDEA (20 MINIT) -->
+          <div id="m1-step-5" class="m1-step-panel hidden space-y-5">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <span class="px-2.5 py-1 rounded-full bg-navy/10 text-navy text-xs font-extrabold">Langkah 5 &bull; Fasa 4: Aplikasi Idea (20 Minit)</span>
+                <h3 class="font-serif text-xl sm:text-2xl font-bold text-navy mt-1.5">Buku Teks Digital, Pemasa 2 Minit &amp; Teknik Chunking</h3>
+              </div>
+              <div class="flex items-center gap-2 bg-amber-50 border border-amber-300 px-3 py-1.5 rounded-xl no-print">
+                <span class="text-xs font-extrabold text-amber-900">⏱️ Pemasa: <span id="m1-timer-display">02:00</span></span>
+                <button type="button" onclick="toggleTimer('m1')" id="m1-timer-btn" class="px-2.5 py-1 rounded-lg bg-navy text-white text-[11px] font-bold">Mula</button>
+                <button type="button" onclick="resetTimer('m1', 120)" class="px-2 py-1 rounded-lg bg-slate-200 text-slate-700 text-[11px] font-bold">Set Semula</button>
+              </div>
+            </div>
+
+            <div id="m1-book-container" class="rounded-2xl border border-slate-200 overflow-hidden shadow-sm">
+              <div class="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 bg-navy text-white text-xs font-semibold">
+                <span>📖 Buku Teks Digital BM Tingkatan 3 (Cari m/s 102–103: "Mengasah Bakat")</span>
+                <div class="flex flex-wrap gap-2 no-print">
+                  <button type="button" onclick="toggleIframeHeight('m1-book-iframe', 'btn-m1-book-h', 500, 750)" id="btn-m1-book-h" class="px-3 py-1 rounded-lg bg-white/10 hover:bg-white/20">↕️ Tinggi: 500px</button>
+                  <button type="button" onclick="reloadIframe('m1-book-iframe', 'Buku Teks')" class="px-3 py-1 rounded-lg bg-white/10 hover:bg-white/20">🔄 Muat Semula</button>
+                  <button type="button" onclick="fullscreenEl('m1-book-container')" class="px-3 py-1 rounded-lg bg-white/10 hover:bg-white/20">⛶ Skrin Penuh</button>
+                  <a href="https://online.anyflip.com/mgbz/enju/mobile/index.html" target="_blank" rel="noopener noreferrer" class="px-3 py-1 rounded-lg bg-goldBright text-navy font-bold">Buka Tab Baharu ↗</a>
+                </div>
+              </div>
+              <iframe id="m1-book-iframe" src="https://online.anyflip.com/mgbz/enju/mobile/index.html" title="Buku Teks Digital BM T3" class="w-full bg-slate-100 transition-all duration-300" style="height: 500px;" allowfullscreen loading="lazy"></iframe>
+            </div>
+
+            <div class="rounded-2xl border border-amber-300 overflow-hidden shadow-sm">
+              <div class="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 bg-navyLight text-white text-xs font-bold">
+                <span>📄 Lembaran Kerja Teknik Chunking (PDF Cetakan Guru)</span>
+                <div class="flex gap-2 no-print">
+                  <button type="button" onclick="toggleReveal('m1-chunk-pdf-wrap')" class="px-3 py-1 rounded-lg bg-white/10 hover:bg-white/20">👁️ Papar / Sembunyi</button>
+                  <a href="http://localhost/game.com/Elegant%20Minimalist%20A4%20Stationery%20Paper%20Document%20(1).pdf" target="_blank" rel="noopener noreferrer" class="px-3.5 py-1 rounded-lg bg-goldBright text-navy font-extrabold">🖨️ Buka / Cetak PDF Lembaran Kerja ↗</a>
+                </div>
+              </div>
+              <div id="m1-chunk-pdf-wrap" class="p-3 bg-slate-100">
+                <iframe src="http://localhost/game.com/Elegant%20Minimalist%20A4%20Stationery%20Paper%20Document%20(1).pdf" title="PDF Lembaran Kerja Chunking" class="w-full h-[360px] rounded-xl border border-slate-300 bg-white"></iframe>
+              </div>
+            </div>
+
+            <div class="p-4 sm:p-5 rounded-2xl bg-slate-50 border border-slate-200 space-y-4">
+              <div class="text-sm font-extrabold text-navy">✍️ Pembina Perenggan Isi Interaktif Teknik Chunking (Tema: Jati Diri)</div>
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-xs font-bold text-navy mb-1">Kata Terbitan (daripada teks m/s 102–103):</label>
+                  <input id="m1-kata-terbitan" type="text" oninput="updateChunkingPreview()" placeholder="Cth: persembahan / kesepaduan" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs bg-white" />
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-navy mb-1">Ayat Gramatis:</label>
+                  <input id="m1-ayat-gramatis" type="text" oninput="updateChunkingPreview()" placeholder="Bina satu ayat lengkap yang gramatis..." class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs bg-white" />
+                </div>
+              </div>
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-xs font-bold text-crimson mb-1">1. Ayat Tajuk (AT):</label>
+                  <textarea id="m1-at" rows="2" oninput="updateChunkingPreview()" placeholder="Antara kepentingan memupuk jati diri..." class="w-full p-2.5 rounded-xl border border-slate-300 text-xs bg-white"></textarea>
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-emerald-700 mb-1">2. Ayat Huraian (AH):</label>
+                  <textarea id="m1-ah" rows="2" oninput="updateChunkingPreview()" placeholder="Hal ini dikatakan demikian kerana..." class="w-full p-2.5 rounded-xl border border-slate-300 text-xs bg-white"></textarea>
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-amber-700 mb-1">3. Ayat Contoh (AC):</label>
+                  <textarea id="m1-ac" rows="2" oninput="updateChunkingPreview()" placeholder="Sebagai contoh,..." class="w-full p-2.5 rounded-xl border border-slate-300 text-xs bg-white"></textarea>
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-navy mb-1">4. Ayat Penegas (AP):</label>
+                  <textarea id="m1-ap" rows="2" oninput="updateChunkingPreview()" placeholder="Jelaslah bahawa..." class="w-full p-2.5 rounded-xl border border-slate-300 text-xs bg-white"></textarea>
+                </div>
+              </div>
+              <div class="p-3.5 rounded-xl bg-white border border-slate-300 space-y-1.5">
+                <div class="flex items-center justify-between text-[11px] font-bold text-slate-500">
+                  <span>PRATONTON GABUNGAN PERENGGAN ISI</span>
+                  <span id="m1-word-count" class="px-2 py-0.5 rounded bg-navy text-white">0 patah perkataan</span>
+                </div>
+                <p id="m1-combined-paragraph" class="text-xs sm:text-sm text-navy leading-relaxed italic">Isi kotak AT, AH, AC, dan AP di atas untuk melihat gabungan perenggan isi...</p>
+              </div>
+              <div class="flex flex-wrap gap-2 no-print">
+                <button type="button" onclick="copyChunkingWork()" class="px-4 py-2 rounded-xl bg-navy text-white text-xs font-bold">📋 Salin Perenggan</button>
+                <button type="button" onclick="window.print()" class="px-4 py-2 rounded-xl bg-slate-200 text-slate-800 text-xs font-bold">🖨️ Cetak</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- LANGKAH 6: PENUTUP (5 MINIT) -->
+          <div id="m1-step-6" class="m1-step-panel hidden space-y-5">
+            <div>
+              <span class="px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-900 text-xs font-extrabold">Langkah 6 &bull; Penutup (5 Minit)</span>
+              <h3 class="font-serif text-xl sm:text-2xl font-bold text-navy mt-1.5">Rumusan Pengajaran &amp; Papan Sticky Board</h3>
+            </div>
+            <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-2 text-xs">
+              <p class="font-bold text-navy">1. Apakah fungsi kata terbitan yang dapat dilihat?</p>
+              <p class="font-bold text-navy">2. Apakah format perenggan isi?</p>
+              <button type="button" onclick="toggleReveal('m1-s6-ans')" class="px-4 py-2 rounded-xl bg-navy text-white font-bold">👁️ Semak Cadangan Jawapan</button>
+              <div id="m1-s6-ans" class="hidden p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-900 space-y-1">
+                <p><strong>1.</strong> Berfungsi untuk membentuk makna baharu atau mengubah golongan kata dalam sesuatu ayat.</p>
+                <p><strong>2.</strong> AI/AT &ndash; AH &ndash; AC &ndash; AP.</p>
+              </div>
+            </div>
+            <div class="space-y-3">
+              <h4 class="text-sm font-extrabold text-navy">📌 Papan Sticky Board Refleksi Kendiri</h4>
+              <div class="flex flex-col sm:flex-row gap-2 no-print">
+                <input id="sticky-name" type="text" placeholder="Nama anda (cth: Aisyah)" class="sm:w-1/4 px-3 py-2 rounded-xl border border-slate-300 text-xs" />
+                <select id="sticky-color" class="px-3 py-2 rounded-xl border border-slate-300 text-xs bg-white">
+                  <option value="amber">🟨 Kuning</option>
+                  <option value="sky">🟦 Biru</option>
+                  <option value="emerald">🟩 Hijau</option>
+                  <option value="rose">🟥 Merah Jambu</option>
+                </select>
+                <input id="sticky-note-input" type="text" placeholder="Tulis refleksi anda hari ini..." class="flex-1 px-3 py-2 rounded-xl border border-slate-300 text-xs" />
+                <button type="button" onclick="addStickyNote()" class="px-4 py-2 rounded-xl bg-goldBright text-navy font-extrabold text-xs">+ Tampal</button>
+              </div>
+              <div id="sticky-board-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+            </div>
+          </div>
+
+          <!-- Navigasi Bawah -->
+          <div class="pt-4 border-t border-slate-200 flex items-center justify-between gap-3 no-print">
+            <button type="button" id="m1-prev-btn" onclick="changeM1Step(-1)" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold">&larr; Fasa Sebelumnya</button>
+            <button type="button" id="m1-next-btn" onclick="changeM1Step(1)" class="px-5 py-2 rounded-xl bg-navy hover:bg-navyLight text-white text-xs font-bold shadow">Fasa Seterusnya &rarr;</button>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       7. POP-UP SKRIN PENUH MODUL 2 (TULISAN JAWI — MODEL KWLH — 2 LAJUR)
+       ========================================================================= -->
+  <div id="view-modul2" class="module-overlay" aria-hidden="true">
+    <!-- Bar Tajuk Atas -->
+    <div class="shrink-0 bg-emerald-950 text-white shadow-md border-b-2 border-emerald-400 no-print">
+      <div class="px-4 sm:px-6 h-14 flex items-center justify-between gap-3">
+        <button type="button" onclick="closeModuleView()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-bold transition">
+          &larr; Kembali ke Laman Utama
+        </button>
+        <div class="hidden sm:block text-center truncate">
+          <div class="text-xs sm:text-sm font-extrabold">Modul 2: Kenali dan Hargai Tulisan Jawi</div>
+          <div class="text-[10px] text-emerald-300">Tingkatan 3 Satria &bull; 20 November 2026 &bull; Model Pengajaran KWLH</div>
+        </div>
+        <div id="m2-progress-pill" class="px-3 py-1 rounded-full bg-emerald-400 text-navy text-xs font-extrabold whitespace-nowrap">Langkah 1 / 5</div>
+      </div>
+    </div>
+
+    <div class="flex-1 flex flex-col lg:flex-row overflow-hidden">
+      <!-- SIDEBAR KIRI MODUL 2 -->
+      <aside class="w-full lg:w-80 xl:w-[340px] shrink-0 bg-slate-50 border-b lg:border-b-0 lg:border-r border-slate-200 flex flex-col lg:h-full lg:overflow-y-auto no-print">
+        <div class="p-3 lg:p-4 border-b border-slate-200 bg-white lg:bg-transparent">
+          <div class="hidden lg:flex items-center justify-between text-[11px] font-extrabold text-slate-500 uppercase tracking-wider mb-2">
+            <span>🧭 Susunan Fasa RPH 2</span>
+            <span class="text-emerald-800">60 Minit</span>
+          </div>
+          <div class="flex lg:flex-col gap-1.5 overflow-x-auto lg:overflow-x-visible pb-1 lg:pb-0">
+            <button type="button" onclick="setM2Step(1)" id="m2-step-btn-1" class="m2-step-btn shrink-0 text-left px-3 py-2 rounded-xl text-xs font-bold flex items-center justify-between gap-2"><span>1. Set Induksi</span><span class="text-[10px] opacity-80">5 min</span></button>
+            <button type="button" onclick="setM2Step(2)" id="m2-step-btn-2" class="m2-step-btn shrink-0 text-left px-3 py-2 rounded-xl text-xs font-bold flex items-center justify-between gap-2"><span>2. Fasa 1: Pengenalan (KWL)</span><span class="text-[10px] opacity-80">15 min</span></button>
+            <button type="button" onclick="setM2Step(3)" id="m2-step-btn-3" class="m2-step-btn shrink-0 text-left px-3 py-2 rounded-xl text-xs font-bold flex items-center justify-between gap-2"><span>3. Fasa 2: Memproses Maklumat</span><span class="text-[10px] opacity-80">15 min</span></button>
+            <button type="button" onclick="setM2Step(4)" id="m2-step-btn-4" class="m2-step-btn shrink-0 text-left px-3 py-2 rounded-xl text-xs font-bold flex items-center justify-between gap-2"><span>4. Fasa 3: Eksplorasi (Game)</span><span class="text-[10px] opacity-80">20 min</span></button>
+            <button type="button" onclick="setM2Step(5)" id="m2-step-btn-5" class="m2-step-btn shrink-0 text-left px-3 py-2 rounded-xl text-xs font-bold flex items-center justify-between gap-2"><span>5. Penutup (Lajur L)</span><span class="text-[10px] opacity-80">5 min</span></button>
+          </div>
+        </div>
+
+        <!-- Kad Maklumat Pedagogi RPH 2 -->
+        <div class="p-3 lg:p-4 space-y-2.5">
+          <button type="button" onclick="toggleReveal('m2-pedagogy-box')" class="w-full flex items-center justify-between px-3 py-2 rounded-xl bg-emerald-900 text-white text-xs font-extrabold lg:cursor-default">
+            <span>📋 Maklumat Pedagogi RPH 2</span>
+            <span class="lg:hidden text-[10px] bg-white/20 px-2 py-0.5 rounded">Papar</span>
+          </button>
+          <div id="m2-pedagogy-box" class="hidden lg:block space-y-2 text-[11px] leading-relaxed">
+            <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-300">
+              <div class="text-[10px] font-extrabold uppercase text-emerald-800">Model Pengajaran</div>
+              <div class="font-extrabold text-navy text-xs">Model Pengajaran KWLH</div>
+            </div>
+            <div class="p-3 rounded-xl bg-white border border-slate-200 space-y-1">
+              <div><strong class="text-navy">Strategi:</strong> Pemusatan Bahan/Sumber</div>
+              <div><strong class="text-navy">Pendekatan:</strong> Kepelbagaian Sumber dan Bahan</div>
+              <div><strong class="text-navy">Kelas:</strong> 3 Satria | 25/25 murid | 60 minit | 20 Nov 2026</div>
+            </div>
+            <div class="p-3 rounded-xl bg-white border border-slate-200 space-y-1">
+              <div class="text-[10px] font-extrabold uppercase text-slate-500">SK &amp; SP</div>
+              <div><strong class="text-navy">SK 2.3:</strong> Membaca untuk memproses maklumat daripada pelbagai bahan.</div>
+              <div><strong class="text-emerald-800">SP 2.3.1:</strong> Membaca dan mengulas maklumat daripada pelbagai teks dengan betul dan tepat.</div>
+            </div>
+            <div class="p-3 rounded-xl bg-white border border-slate-200 space-y-1">
+              <div class="text-[10px] font-extrabold uppercase text-slate-500">Objektif, Alat Berfikir &amp; PAK-21</div>
+              <div>Membaca untuk memahami maksud keseluruhan pelbagai bahan grafik dan membuat ulasan dengan betul dan tepat.</div>
+              <div class="pt-1 border-t border-slate-100"><strong class="text-navy">Alat Berfikir:</strong> Peta i-Think Peta Titi</div>
+              <div><strong class="text-navy">PAK-21:</strong> Carta KWL, Peta Bulatan</div>
+            </div>
+          </div>
+        </div>
+      </aside>
+
+      <!-- PANEL AKTIVITI KANAN MODUL 2 -->
+      <main id="m2-main-scroll" class="flex-1 overflow-y-auto bg-white p-4 sm:p-6 lg:p-7">
+        <div class="max-w-5xl mx-auto space-y-5">
+          <!-- Navigasi Atas -->
+          <div class="flex items-center justify-between gap-2 pb-3 border-b border-slate-200 no-print">
+            <button type="button" id="m2-top-prev" onclick="changeM2Step(-1)" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold">&larr; Fasa Sebelumnya</button>
+            <span id="m2-top-label" class="text-[11px] font-extrabold text-emerald-900 uppercase tracking-wider">Langkah 1 daripada 5</span>
+            <button type="button" id="m2-top-next" onclick="changeM2Step(1)" class="px-3.5 py-1.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold">Fasa Seterusnya &rarr;</button>
+          </div>
+
+          <!-- LANGKAH 1: SET INDUKSI (5 MINIT) -->
+          <div id="m2-step-1" class="m2-step-panel space-y-5">
+            <div>
+              <span class="px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-900 text-xs font-extrabold">Langkah 1 &bull; Set Induksi (5 Minit)</span>
+              <h3 class="font-serif text-xl sm:text-2xl font-bold text-navy mt-1.5">Keindahan Karya Seni Khat &amp; Tulisan Jawi</h3>
+            </div>
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-5 items-center">
+              <div class="rounded-2xl bg-gradient-to-br from-navy via-slate-900 to-amber-950 p-4 border-2 border-gold/60 shadow-xl space-y-3">
+                <div class="relative rounded-xl overflow-hidden bg-black/40 border border-white/10">
+                  <img
+                    id="m2-khat-img"
+                    src="http://localhost/game.com/images.png"
+                    alt="Karya Seni Khat Tulisan Jawi"
+                    class="w-full max-h-72 object-contain mx-auto block"
+                    onerror="this.classList.add('hidden'); document.getElementById('m2-khat-fallback').classList.remove('hidden');"
+                  />
+                  <div id="m2-khat-fallback" class="hidden py-10 px-6 text-center">
+                    <span class="text-[11px] uppercase tracking-widest text-amber-300 font-bold">Galeri Estetika Warisan</span>
+                    <div class="font-jawi text-5xl sm:text-6xl text-goldBright my-4" dir="rtl">توليسن جاوي</div>
+                    <p class="text-xs text-amber-200 italic">"Tulisan Jawi" &mdash; Karya Seni Khat Islam</p>
+                  </div>
+                </div>
+                <div class="flex items-center justify-between text-xs text-amber-200 px-1">
+                  <span class="font-semibold">Karya Seni Khat Jawi</span>
+                  <button type="button" onclick="openLightbox('http://localhost/game.com/images.png', 'Karya Seni Khat Tulisan Jawi — Set Induksi Modul 2')" class="px-3 py-1.5 rounded-lg bg-goldBright text-navy font-extrabold hover:bg-amber-400 transition">
+                    🔍 Lihat Penuh
+                  </button>
+                </div>
+              </div>
+
+              <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
+                <p class="text-xs sm:text-sm font-bold text-navy">1. Pernahkah kamu melihat tulisan seperti ini dan di manakah kebiasaannya kamu melihat karya seni khat?</p>
+                <p class="text-xs sm:text-sm font-bold text-navy">2. Apakah keunikan atau keindahan yang dapat dilihat pada bentuk tulisan ini berbanding tulisan biasa?</p>
+                <button type="button" onclick="toggleReveal('m2-s1-ans')" class="px-4 py-2 rounded-xl bg-navy text-white text-xs font-bold hover:bg-navyLight transition">👁️ Semak Cadangan Jawapan</button>
+                <div id="m2-s1-ans" class="hidden p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-900 space-y-1.5">
+                  <p><strong>1.</strong> Pernah. Kebiasaannya saya melihat karya seni khat di dinding masjid, kulit al-Quran dan di muzium kesenian Islam.</p>
+                  <p><strong>2.</strong> Tulisan khat boleh disusun menjadi pelbagai bentuk geometri atau motif flora yang menarik berbanding tulisan biasa yang sekata.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- LANGKAH 2: FASA 1 PENGENALAN (15 MINIT) -->
+          <div id="m2-step-2" class="m2-step-panel hidden space-y-5">
+            <div>
+              <span class="px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-900 text-xs font-extrabold">Langkah 2 &bull; Fasa 1: Pengenalan (15 Minit)</span>
+              <h3 class="font-serif text-xl sm:text-2xl font-bold text-navy mt-1.5">Penerangan Teknik Carta KWL &amp; Bimbingan Petak K dan W</h3>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
+              <div class="p-4 rounded-2xl bg-sky-50 border-t-4 border-sky-600 space-y-1">
+                <div class="font-extrabold text-sky-900 text-sm">K &mdash; Know (Apa yang saya tahu)</div>
+                <p class="text-slate-700 leading-relaxed">Sebelum membaca, murid mencatat semua maklumat sedia ada yang sudah diketahui tentang topik tulisan Jawi.</p>
+              </div>
+              <div class="p-4 rounded-2xl bg-amber-50 border-t-4 border-goldBright space-y-1">
+                <div class="font-extrabold text-amber-900 text-sm">W &mdash; Want to Know (Ingin tahu)</div>
+                <p class="text-slate-700 leading-relaxed">Murid menyenaraikan <strong>SOALAN-SOALAN SAHAJA</strong> berkaitan topik bagi menetapkan fokus pembelajaran. Jawapan akan dicari pada Fasa 2.</p>
+              </div>
+              <div class="p-4 rounded-2xl bg-emerald-50 border-t-4 border-emerald-600 space-y-1">
+                <div class="font-extrabold text-emerald-900 text-sm">L &mdash; Learned (Telah dipelajari)</div>
+                <p class="text-slate-700 leading-relaxed">Ditinggalkan kosong dahulu dan diisi pada fasa <strong>Penutup</strong> dengan maklumat baharu serta rumusan pembelajaran.</p>
+              </div>
+            </div>
+
+            <div class="rounded-2xl border border-slate-200 overflow-hidden shadow-sm">
+              <div class="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 bg-navy text-white text-xs font-bold">
+                <span>📄 Template Carta KWL (PDF Cetakan Guru)</span>
+                <div class="flex flex-wrap gap-2 no-print">
+                  <button type="button" onclick="toggleIframeHeight('m2-kwl-pdf', 'btn-m2-kwl-h', 480, 720)" id="btn-m2-kwl-h" class="px-3 py-1 rounded-lg bg-white/10 hover:bg-white/20">↕️ Tinggi: 480px</button>
+                  <button type="button" onclick="reloadIframe('m2-kwl-pdf', 'Template Carta KWL')" class="px-3 py-1 rounded-lg bg-white/10 hover:bg-white/20">🔄 Muat Semula</button>
+                  <a href="http://localhost/game.com/White%20Black%20Aesthetic%20Minimalist%20A4%20Stationery%20Paper%20Document.pdf" target="_blank" rel="noopener noreferrer" class="px-3.5 py-1 rounded-lg bg-goldBright text-navy font-extrabold">🖨️ Buka / Cetak Template Carta KWL (PDF) ↗</a>
+                </div>
+              </div>
+              <iframe id="m2-kwl-pdf" src="http://localhost/game.com/White%20Black%20Aesthetic%20Minimalist%20A4%20Stationery%20Paper%20Document.pdf" title="Template Carta KWL PDF" class="w-full bg-slate-100 transition-all duration-300" style="height: 480px;"></iframe>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+              <div class="p-4 rounded-2xl bg-sky-50/70 border border-sky-200 space-y-3">
+                <div class="flex items-center justify-between">
+                  <h4 class="text-sm font-extrabold text-sky-950">1. Petak K &mdash; Apa yang saya tahu</h4>
+                  <button type="button" onclick="addKwlKItem()" class="px-3 py-1 rounded-lg bg-sky-700 text-white text-[11px] font-bold hover:bg-sky-800">+ Tambah Catatan</button>
+                </div>
+                <p class="text-[11px] text-slate-600">Catat pengetahuan sedia ada anda tentang tulisan Jawi.</p>
+                <div id="kwl-k-list" class="space-y-2"></div>
+              </div>
+
+              <div class="p-4 rounded-2xl bg-amber-50/70 border border-amber-300 space-y-3">
+                <div class="flex items-center justify-between">
+                  <h4 class="text-sm font-extrabold text-amber-950">2. Petak W &mdash; Soalan Sahaja</h4>
+                  <button type="button" onclick="addKwlWItem()" class="px-3 py-1 rounded-lg bg-amber-600 text-white text-[11px] font-bold hover:bg-amber-700">+ Tambah Soalan</button>
+                </div>
+                <div class="p-2.5 rounded-xl bg-amber-100 border border-amber-300 text-[11px] font-bold text-amber-950">
+                  ⚠️ Isi SOALAN SAHAJA di sini. Jawapan akan ditulis pada Fasa 2 selepas membaca teks.
+                </div>
+                <div id="kwl-w-questions-list" class="space-y-2"></div>
+              </div>
+            </div>
+
+            <div class="rounded-2xl border border-slate-200 overflow-hidden">
+              <button type="button" onclick="toggleReveal('m2-f1-book-preview')" class="w-full px-4 py-3 bg-slate-100 hover:bg-slate-200/70 text-left flex items-center justify-between text-xs font-extrabold text-navy">
+                <span>📖 Tinjau Buku Teks Digital (AnyFlip) &mdash; Klik untuk Buka / Tutup</span>
+                <span>▼</span>
+              </button>
+              <div id="m2-f1-book-preview" class="hidden p-3 bg-white space-y-2">
+                <div class="flex justify-end">
+                  <a href="https://online.anyflip.com/mgbz/enju/mobile/index.html" target="_blank" rel="noopener noreferrer" class="text-xs font-bold text-emerald-700 hover:underline">Buka Buku Teks di Tab Baharu ↗</a>
+                </div>
+                <iframe src="https://online.anyflip.com/mgbz/enju/mobile/index.html" title="Tinjau Buku Teks Digital" class="w-full h-[450px] rounded-xl border border-slate-200" allowfullscreen loading="lazy"></iframe>
+              </div>
+            </div>
+          </div>
+
+          <!-- LANGKAH 3: FASA 2 MEMPROSES MAKLUMAT (15 MINIT) -->
+          <div id="m2-step-3" class="m2-step-panel hidden space-y-5">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <span class="px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-900 text-xs font-extrabold">Langkah 3 &bull; Fasa 2: Memproses Maklumat (15 Minit)</span>
+                <h3 class="font-serif text-xl sm:text-2xl font-bold text-navy mt-1.5">Bacaan Teks &amp; Tulis Jawapan Bagi Soalan Petak W</h3>
+              </div>
+              <div class="flex items-center gap-2 bg-emerald-50 border border-emerald-300 px-3 py-1.5 rounded-xl no-print">
+                <span class="text-xs font-extrabold text-emerald-900">⏱️ Bacaan Mentalis: <span id="m2-timer-display">10:00</span></span>
+                <button type="button" onclick="toggleTimer('m2')" id="m2-timer-btn" class="px-2.5 py-1 rounded-lg bg-emerald-700 text-white text-[11px] font-bold">Mula</button>
+                <button type="button" onclick="resetTimer('m2', 600)" class="px-2 py-1 rounded-lg bg-slate-200 text-slate-700 text-[11px] font-bold">Set Semula</button>
+              </div>
+            </div>
+
+            <div class="p-3.5 rounded-2xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-950 leading-relaxed">
+              <strong>Arahan Teknik KWL:</strong> Baca petikan <em>"Tulisan Jawi Warisan Negara"</em> dalam buku teks secara mentalis selama <strong>10 minit</strong> (cari sendiri muka surat aktiviti dalam buku teks digital, rujukan m/s 97). Selepas membaca, tuliskan <strong>JAWAPAN</strong> bagi setiap soalan yang telah anda senaraikan pada Petak W di Fasa 1. Tinggalkan Lajur L kosong untuk fasa Penutup.
+            </div>
+
+            <div id="m2-book-container" class="rounded-2xl border border-slate-200 overflow-hidden shadow-sm">
+              <div class="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 bg-emerald-900 text-white text-xs font-semibold">
+                <span>📖 Buku Teks Digital BM Tingkatan 3 (Rujukan m/s 97: Tulisan Jawi Warisan Negara)</span>
+                <div class="flex flex-wrap gap-2 no-print">
+                  <button type="button" onclick="toggleIframeHeight('m2-book-iframe', 'btn-m2-book-h', 500, 750)" id="btn-m2-book-h" class="px-3 py-1 rounded-lg bg-white/10 hover:bg-white/20">↕️ Tinggi: 500px</button>
+                  <button type="button" onclick="reloadIframe('m2-book-iframe', 'Buku Teks')" class="px-3 py-1 rounded-lg bg-white/10 hover:bg-white/20">🔄 Muat Semula</button>
+                  <button type="button" onclick="fullscreenEl('m2-book-container')" class="px-3 py-1 rounded-lg bg-white/10 hover:bg-white/20">⛶ Skrin Penuh</button>
+                  <a href="https://online.anyflip.com/mgbz/enju/mobile/index.html" target="_blank" rel="noopener noreferrer" class="px-3 py-1 rounded-lg bg-emerald-400 text-navy font-bold">Buka Tab Baharu ↗</a>
+                </div>
+              </div>
+              <iframe id="m2-book-iframe" src="https://online.anyflip.com/mgbz/enju/mobile/index.html" title="Buku Teks Digital Modul 2" class="w-full bg-slate-100 transition-all duration-300" style="height: 500px;" allowfullscreen loading="lazy"></iframe>
+            </div>
+
+            <div class="p-4 sm:p-5 rounded-2xl bg-amber-50/60 border border-amber-300 space-y-4">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <h4 class="text-sm font-extrabold text-navy">✍️ Jawapan Bagi Soalan Petak W (Teknik KWL)</h4>
+                  <p class="text-[11px] text-slate-600">Soalan dari Fasa 1 dipaparkan automatik di bawah. Tulis jawapan berdasarkan teks yang dibaca.</p>
+                </div>
+                <button type="button" onclick="addKwlWItem()" class="px-3.5 py-1.5 rounded-xl bg-navy text-white text-xs font-bold hover:bg-navyLight">+ Tambah Soalan &amp; Jawapan</button>
+              </div>
+              <div id="kwl-w-answers-list" class="space-y-3"></div>
+              <div class="text-[11px] font-semibold text-emerald-800 bg-emerald-50 border border-emerald-200 px-3 py-2 rounded-xl">
+                ℹ️ Peringatan: Lajur L (Learned) ditinggalkan kosong dahulu dan akan dilengkapkan pada fasa Penutup.
+              </div>
+            </div>
+          </div>
+
+          <!-- LANGKAH 4: FASA 3 EKSPLORASI (20 MINIT — MUKA DEPAN ASLI BUKA TAB BAHARU) -->
+          <div id="m2-step-4" class="m2-step-panel hidden space-y-5">
+            <div>
+              <span class="px-2.5 py-1 rounded-full bg-amber-100 text-amber-900 text-xs font-extrabold">🔓 Permainan Dibuka &bull; Langkah 4 &bull; Fasa 3: Eksplorasi (20 Minit)</span>
+              <h3 class="font-serif text-xl sm:text-2xl font-bold text-navy mt-1.5">Permainan Digital: Detektif Tulisan Jawi</h3>
+            </div>
+
+            <!-- Banner Status Pelancaran Permainan Modul 2 -->
+            <div id="m2-game-status-banner" class="hidden p-3.5 rounded-2xl bg-amber-50 border border-amber-300 text-amber-950 text-xs font-semibold flex items-center justify-between gap-3">
+              <span id="m2-game-status-text">Permainan sedang dibuka di tab baharu — tutup tab permainan setelah selesai untuk terus kembali ke sini.</span>
+              <button type="button" onclick="document.getElementById('m2-game-status-banner').classList.add('hidden')" class="text-xs font-extrabold opacity-70 hover:opacity-100">✕</button>
+            </div>
+
+            <div class="p-3.5 rounded-2xl bg-amber-50 border border-amber-200 text-xs text-amber-950 leading-relaxed">
+              <strong>Arahan Aktiviti:</strong> Permainan ini mempunyai <strong>6 lapisan peringkat</strong>. Teroka dan baca semua petunjuk yang diberikan untuk menjawab setiap soalan dengan teliti, kemudian tulis ulasan penuh mengenai maklumat yang dibaca pada akhir peringkat.
+            </div>
+
+            <div id="panel-m2-g3" class="rounded-2xl border border-slate-200 overflow-hidden shadow-md bg-white">
+              <div class="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 bg-amber-900 text-white text-xs font-bold">
+                <span>🕵️‍♂️ Permainan Detektif Tulisan Jawi (6 Lapisan Peringkat)</span>
+                <button type="button" onclick="launchGameInNewTab('game3', 'modul2', 4)" class="px-3.5 py-1.5 rounded-lg bg-goldBright hover:bg-amber-400 text-navy font-extrabold transition">
+                  🎮 Mula Bermain (Tab Baharu) ↗
+                </button>
+              </div>
+              <div class="live-game-stage select-none">
+                <iframe id="play-iframe-game3" src="http://localhost/game.com/fail_siasatan_231_misteri_warkah_dari_seoul%20(8).html" class="game-preview-iframe pointer-events-none" title="Muka Depan Permainan Detektif Tulisan Jawi"></iframe>
+                <div onclick="launchGameInNewTab('game3', 'modul2', 4)" class="absolute inset-0 z-10 bg-gradient-to-t from-emerald-950/65 via-emerald-950/10 to-transparent hover:bg-emerald-950/35 flex flex-col items-center justify-end p-5 cursor-pointer transition group">
+                  <div class="px-5 py-3 rounded-2xl bg-emerald-950/90 border-2 border-emerald-400 text-white text-center shadow-2xl group-hover:scale-105 transition">
+                    <div class="text-xs sm:text-sm font-extrabold text-emerald-300">🎮 Klik untuk Mula Bermain di Tab Baharu</div>
+                    <div class="text-[11px] text-emerald-100 mt-1">Tutup tab permainan setelah selesai untuk terus kembali ke sini</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- LANGKAH 5: PENUTUP (5 MINIT) -->
+          <div id="m2-step-5" class="m2-step-panel hidden space-y-5">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <span class="px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-900 text-xs font-extrabold">Langkah 5 &bull; Penutup (5 Minit)</span>
+                <h3 class="font-serif text-xl sm:text-2xl font-bold text-navy mt-1.5">Lengkapkan Lajur L (Carta KWL) &amp; Rumusan Pengajaran</h3>
+              </div>
+              <button type="button" onclick="printFullKwl()" class="px-4 py-2 rounded-xl bg-navy hover:bg-navyLight text-white text-xs font-bold shadow no-print">
+                🖨️ Cetak / Simpan Carta KWL Lengkap
+              </button>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+              <div class="p-4 rounded-2xl bg-sky-50 border border-sky-200 space-y-2">
+                <div class="text-xs font-extrabold text-sky-900 uppercase">K &mdash; Know (Dari Fasa 1)</div>
+                <ul id="kwl-summary-k" class="list-disc list-inside text-xs text-slate-700 space-y-1.5"></ul>
+              </div>
+              <div class="p-4 rounded-2xl bg-amber-50 border border-amber-200 space-y-2">
+                <div class="text-xs font-extrabold text-amber-900 uppercase">W &mdash; Want to Know (Soalan &amp; Jawapan)</div>
+                <div id="kwl-summary-w" class="space-y-2 text-xs text-slate-700"></div>
+              </div>
+              <div class="p-4 rounded-2xl bg-emerald-50 border-2 border-emerald-400 space-y-2">
+                <div class="text-xs font-extrabold text-emerald-900 uppercase">L &mdash; Learned (Isi Di Sini)</div>
+                <textarea id="kwl-l-input" rows="7" oninput="saveKwlL()" placeholder="Tulis fakta baharu dan rumusan perkara yang anda pelajari tentang tulisan Jawi hari ini..." class="w-full p-3 rounded-xl border border-emerald-300 text-xs bg-white focus:outline-none focus:ring-2 focus:ring-emerald-600"></textarea>
+              </div>
+            </div>
+
+            <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
+              <div class="text-xs sm:text-sm font-extrabold text-navy">Soalan Rumusan Akhir: Apakah kepentingan memelihara tulisan Jawi serta tindakan yang perlu dilakukan agar warisan ini terus kekal?</div>
+              <textarea rows="3" placeholder="Tulis pandangan dan cadangan tindakan anda..." class="w-full p-3 rounded-xl border border-slate-300 text-xs bg-white"></textarea>
+              <button type="button" onclick="toggleReveal('m2-s5-ans')" class="px-4 py-2 rounded-xl bg-navy text-white text-xs font-bold hover:bg-navyLight transition">💡 Semak Cadangan Jawapan Guru</button>
+              <div id="m2-s5-ans" class="hidden p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-900">
+                <strong>Cadangan Jawapan:</strong> Tulisan Jawi merupakan warisan khazanah negara yang amat bernilai dan perlu dipelihara serta dipopularkan oleh semua pihak agar identiti dan keunikan budaya bangsa terus kekal sepanjang zaman.
+              </div>
+            </div>
+          </div>
+
+          <!-- Navigasi Bawah -->
+          <div class="pt-4 border-t border-slate-200 flex items-center justify-between gap-3 no-print">
+            <button type="button" id="m2-prev-btn" onclick="changeM2Step(-1)" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold">&larr; Fasa Sebelumnya</button>
+            <button type="button" id="m2-next-btn" onclick="changeM2Step(1)" class="px-5 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold shadow">Fasa Seterusnya &rarr;</button>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       JAVASCRIPT PORTAL (LENGKAP & BEBAS RALAT)
+       ========================================================================= -->
+  <script>
+    // 1. Pembantu localStorage & sessionStorage Selamat
+    function safeGet(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : fallback;
+      } catch (e) {
+        return fallback;
+      }
+    }
+    function safeSet(key, val) {
+      try {
+        localStorage.setItem(key, JSON.stringify(val));
+      } catch (e) {}
+    }
+    function safeSessionGet(key, fallback) {
+      try {
+        const raw = sessionStorage.getItem(key);
+        return raw ? JSON.parse(raw) : fallback;
+      } catch (e) {
+        return fallback;
+      }
+    }
+    function safeSessionSet(key, val) {
+      try {
+        sessionStorage.setItem(key, JSON.stringify(val));
+      } catch (e) {}
+    }
+
+    // 2. Toast Notifikasi
+    function showToast(msg, type = 'info') {
+      const box = document.getElementById('toast-container');
+      const el = document.createElement('div');
+      const styles = {
+        success: 'bg-emerald-700 text-white border-emerald-400',
+        info: 'bg-forestDark text-white border-gold',
+        warn: 'bg-amber-600 text-white border-amber-200',
+      };
+      el.className = `pointer-events-auto px-4 py-3 rounded-xl border shadow-xl text-xs font-semibold transition-all duration-300 ${styles[type] || styles.info}`;
+      el.textContent = msg;
+      box.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        setTimeout(() => el.remove(), 300);
+      }, 3600);
+    }
+
+    // 3. Salin Teks Selamat (iFrame-safe)
+    function copyTextSafe(text, msg) {
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        showToast(msg, 'success');
+      } catch (e) {
+        showToast('Tidak dapat menyalin teks.', 'warn');
+      }
+    }
+
+    // 4. Utiliti Umum (Toggle, Iframe, Fullscreen, Lightbox)
+    function toggleReveal(id) {
+      const el = document.getElementById(id);
+      if (el) el.classList.toggle('hidden');
+    }
+    function toggleIframeHeight(iframeId, btnId, h1, h2) {
+      const iframe = document.getElementById(iframeId);
+      const btn = document.getElementById(btnId);
+      if (!iframe || !btn) return;
+      const isExpanded = iframe.style.height === `${h2}px`;
+      const nextH = isExpanded ? h1 : h2;
+      iframe.style.height = `${nextH}px`;
+      btn.textContent = `↕️ Tinggi: ${nextH}px`;
+    }
+    function reloadIframe(iframeId, label) {
+      const iframe = document.getElementById(iframeId);
+      if (iframe) {
+        iframe.src = iframe.src;
+        showToast(`${label} sedang dimuat semula...`, 'info');
+      }
+    }
+    function fullscreenEl(id) {
+      const el = document.getElementById(id);
+      if (el && el.requestFullscreen) {
+        try {
+          const p = el.requestFullscreen();
+          if (p && typeof p.catch === 'function') {
+            p.catch(() => showToast('Mod skrin penuh disekat oleh pelayar. Gunakan butang Buka Tab Baharu.', 'warn'));
+          }
+        } catch (e) {
+          showToast('Mod skrin penuh tidak disokong dalam paparan ini.', 'warn');
+        }
+      }
+    }
+
+    function openLightbox(src, caption) {
+      const modal = document.getElementById('lightbox-modal');
+      const img = document.getElementById('lightbox-img');
+      const cap = document.getElementById('lightbox-caption');
+      if (!modal || !img) return;
+      img.src = src;
+      if (cap) cap.textContent = caption || '';
+      modal.classList.remove('hidden');
+    }
+
+    function closeLightbox() {
+      const modal = document.getElementById('lightbox-modal');
+      if (modal) modal.classList.add('hidden');
+    }
+
+    // 5. Menu Mudah Alih
+    function toggleMobileMenu(forceState) {
+      const menu = document.getElementById('mobile-menu');
+      if (!menu) return;
+      if (typeof forceState === 'boolean') {
+        menu.classList.toggle('hidden', !forceState);
+      } else {
+        menu.classList.toggle('hidden');
+      }
+    }
+
+    // 6. Pengurusan URL Permainan & Skala Pratonton 16:9
+    const GAME_URLS_KEY = 'bm_t3_game_urls_v4';
+    const DEFAULT_GAME_URLS = {
+      game1: 'http://localhost/game.com/ekspedisi_lautan_bahasa_raksasa_laut_dalam.html',
+      game2: 'http://localhost/game.com/bayang_di_ambang_malam.html',
+      game3: 'http://localhost/game.com/fail_siasatan_231_misteri_warkah_dari_seoul%20(8).html',
+    };
+
+    function getGameUrls() {
+      const saved = safeGet(GAME_URLS_KEY, null);
+      return saved ? { ...DEFAULT_GAME_URLS, ...saved } : { ...DEFAULT_GAME_URLS };
+    }
+
+    function applyGameUrls() {
+      const urls = getGameUrls();
+      const map = [
+        ['input-url-game1', 'value', urls.game1],
+        ['input-url-game2', 'value', urls.game2],
+        ['input-url-game3', 'value', urls.game3],
+        ['preview-iframe-game1', 'src', urls.game1],
+        ['preview-iframe-game2', 'src', urls.game2],
+        ['preview-iframe-game3', 'src', urls.game3],
+        ['play-iframe-game1', 'src', urls.game1],
+        ['play-iframe-game2', 'src', urls.game2],
+        ['play-iframe-game3', 'src', urls.game3],
+      ];
+      map.forEach(([id, prop, val]) => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        if (prop === 'src') {
+          if (el.getAttribute('src') !== val) el.setAttribute('src', val);
+        } else {
+          el[prop] = val;
+        }
+      });
+    }
+
+    function saveGameUrls() {
+      const urls = {
+        game1: (document.getElementById('input-url-game1')?.value || '').trim() || DEFAULT_GAME_URLS.game1,
+        game2: (document.getElementById('input-url-game2')?.value || '').trim() || DEFAULT_GAME_URLS.game2,
+        game3: (document.getElementById('input-url-game3')?.value || '').trim() || DEFAULT_GAME_URLS.game3,
+      };
+      safeSet(GAME_URLS_KEY, urls);
+      applyGameUrls();
+      scaleAllGamePreviews();
+      showToast('URL permainan berjaya disimpan dan dikemas kini!', 'success');
+    }
+
+    function resetGameUrls() {
+      try {
+        localStorage.removeItem(GAME_URLS_KEY);
+      } catch (e) {}
+      applyGameUrls();
+      scaleAllGamePreviews();
+      showToast('URL permainan telah ditetapkan semula kepada lalai asal.', 'info');
+    }
+
+    function scaleAllGamePreviews() {
+      document.querySelectorAll('.live-game-stage').forEach((stage) => {
+        const width = stage.clientWidth;
+        if (width > 0) {
+          const scale = width / 1280;
+          stage.style.setProperty('--game-scale', String(scale));
+        }
+      });
+    }
+
+    // 7. Paparan Pop-up Skrin Penuh Modul 1 & Modul 2
+    let activeModule = null;
+    let m1Step = 1;
+    let m2Step = 1;
+
+    function openModuleView(moduleId, step = 1) {
+      closeModuleView();
+      const overlay = document.getElementById(`view-${moduleId}`);
+      if (!overlay) return;
+      activeModule = moduleId;
+      overlay.classList.add('active');
+      overlay.setAttribute('aria-hidden', 'false');
+      document.body.style.overflow = 'hidden';
+
+      if (moduleId === 'modul1') {
+        setM1Step(step);
+      } else if (moduleId === 'modul2') {
+        setM2Step(step);
+      }
+      requestAnimationFrame(scaleAllGamePreviews);
+    }
+
+    function closeModuleView() {
+      ['view-modul1', 'view-modul2'].forEach((id) => {
+        const el = document.getElementById(id);
+        if (el) {
+          el.classList.remove('active');
+          el.setAttribute('aria-hidden', 'true');
+        }
+      });
+      const vid = document.getElementById('m1-video');
+      if (vid && !vid.paused) vid.pause();
+      activeModule = null;
+      document.body.style.overflow = '';
+    }
+
+    // 8. Navigasi Langkah Modul 1 (6 Langkah) & Modul 2 (5 Langkah)
+    function setM1Step(step) {
+      m1Step = Math.max(1, Math.min(6, Number(step) || 1));
+      if (m1Step !== 1) {
+        const vid = document.getElementById('m1-video');
+        if (vid && !vid.paused) vid.pause();
+      }
+      for (let i = 1; i <= 6; i++) {
+        const panel = document.getElementById(`m1-step-${i}`);
+        const btn = document.getElementById(`m1-step-btn-${i}`);
+        if (panel) panel.classList.toggle('hidden', i !== m1Step);
+        if (btn) {
+          btn.className = i === m1Step
+            ? 'm1-step-btn shrink-0 text-left px-3 py-2 rounded-xl text-xs font-bold flex items-center justify-between gap-2 bg-navy text-white shadow'
+            : 'm1-step-btn shrink-0 text-left px-3 py-2 rounded-xl text-xs font-bold flex items-center justify-between gap-2 bg-slate-100 hover:bg-slate-200 text-slate-700 transition';
+        }
+      }
+      const pill = document.getElementById('m1-progress-pill');
+      const lbl = document.getElementById('m1-top-label');
+      if (pill) pill.textContent = `Langkah ${m1Step} / 6`;
+      if (lbl) lbl.textContent = `Langkah ${m1Step} daripada 6`;
+
+      ['m1-top-prev', 'm1-prev-btn'].forEach((id) => {
+        const b = document.getElementById(id);
+        if (b) {
+          b.disabled = m1Step === 1;
+          b.classList.toggle('opacity-40', m1Step === 1);
+        }
+      });
+      ['m1-top-next', 'm1-next-btn'].forEach((id) => {
+        const b = document.getElementById(id);
+        if (b) b.textContent = m1Step === 6 ? 'Tamat Modul 1 ✓' : 'Fasa Seterusnya →';
+      });
+      const scroller = document.getElementById('m1-main-scroll');
+      if (scroller) scroller.scrollTop = 0;
+      if (m1Step === 4) requestAnimationFrame(scaleAllGamePreviews);
+    }
+
+    function changeM1Step(delta) {
+      if (m1Step === 6 && delta > 0) {
+        closeModuleView();
+        showToast('Tahniah! Anda telah menamatkan Modul 1.', 'success');
+        return;
+      }
+      setM1Step(m1Step + delta);
+    }
+
+    function setM2Step(step) {
+      m2Step = Math.max(1, Math.min(5, Number(step) || 1));
+      for (let i = 1; i <= 5; i++) {
+        const panel = document.getElementById(`m2-step-${i}`);
+        const btn = document.getElementById(`m2-step-btn-${i}`);
+        if (panel) panel.classList.toggle('hidden', i !== m2Step);
+        if (btn) {
+          btn.className = i === m2Step
+            ? 'm2-step-btn shrink-0 text-left px-3 py-2 rounded-xl text-xs font-bold flex items-center justify-between gap-2 bg-emerald-700 text-white shadow'
+            : 'm2-step-btn shrink-0 text-left px-3 py-2 rounded-xl text-xs font-bold flex items-center justify-between gap-2 bg-slate-100 hover:bg-slate-200 text-slate-700 transition';
+        }
+      }
+      const pill = document.getElementById('m2-progress-pill');
+      const lbl = document.getElementById('m2-top-label');
+      if (pill) pill.textContent = `Langkah ${m2Step} / 5`;
+      if (lbl) lbl.textContent = `Langkah ${m2Step} daripada 5`;
+
+      ['m2-top-prev', 'm2-prev-btn'].forEach((id) => {
+        const b = document.getElementById(id);
+        if (b) {
+          b.disabled = m2Step === 1;
+          b.classList.toggle('opacity-40', m2Step === 1);
+        }
+      });
+      ['m2-top-next', 'm2-next-btn'].forEach((id) => {
+        const b = document.getElementById(id);
+        if (b) b.textContent = m2Step === 5 ? 'Tamat Modul 2 ✓' : 'Fasa Seterusnya →';
+      });
+      if (m2Step === 3 || m2Step === 5) renderKwlAll();
+      const scroller = document.getElementById('m2-main-scroll');
+      if (scroller) scroller.scrollTop = 0;
+      if (m2Step === 4) requestAnimationFrame(scaleAllGamePreviews);
+    }
+
+    function changeM2Step(delta) {
+      if (m2Step === 5 && delta > 0) {
+        closeModuleView();
+        showToast('Tahniah! Anda telah menamatkan Modul 2.', 'success');
+        return;
+      }
+      setM2Step(m2Step + delta);
+    }
+
+    // 9. Suis & Pelancar Permainan Modul (Buka Tab Baharu)
+    function switchM1Game(num) {
+      const p1 = document.getElementById('panel-m1-g1');
+      const p2 = document.getElementById('panel-m1-g2');
+      const t1 = document.getElementById('tab-m1-g1');
+      const t2 = document.getElementById('tab-m1-g2');
+      if (!p1 || !p2 || !t1 || !t2) return;
+
+      const isG1 = num === 1;
+      p1.classList.toggle('hidden', !isG1);
+      p2.classList.toggle('hidden', isG1);
+      t1.className = isG1
+        ? 'px-4 py-2 rounded-xl bg-navy text-white text-xs font-bold shadow'
+        : 'px-4 py-2 rounded-xl bg-slate-100 text-navy text-xs font-bold hover:bg-slate-200';
+      t2.className = !isG1
+        ? 'px-4 py-2 rounded-xl bg-navy text-white text-xs font-bold shadow'
+        : 'px-4 py-2 rounded-xl bg-slate-100 text-navy text-xs font-bold hover:bg-slate-200';
+      requestAnimationFrame(scaleAllGamePreviews);
+    }
+
+    function launchGameInNewTab(gameKey, moduleId, step) {
+      const urls = getGameUrls();
+      const targetUrl = urls[gameKey];
+      if (!targetUrl) {
+        showToast('URL permainan tidak ditemui.', 'warn');
+        return;
+      }
+      safeSessionSet('bm_t3_last_game', { gameKey, moduleId, step, ts: Date.now() });
+      const bannerId = moduleId === 'modul2' ? 'm2-game-status-banner' : 'm1-game-status-banner';
+      const banner = document.getElementById(bannerId);
+      if (banner) banner.classList.remove('hidden');
+
+      window.open(targetUrl, '_blank', 'noopener,noreferrer');
+      showToast('Permainan dibuka di tab baharu. Tutup tab setelah selesai untuk kembali.', 'info');
+    }
+
+    // 10. Pemasa Aktiviti (Modul 1: 2 Minit, Modul 2: 10 Minit)
+    const timers = {
+      m1: { remaining: 120, defaultSec: 120, interval: null },
+      m2: { remaining: 600, defaultSec: 600, interval: null },
+    };
+
+    function fmtTime(sec) {
+      const m = Math.floor(sec / 60);
+      const s = sec % 60;
+      return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+    }
+
+    function toggleTimer(key) {
+      const t = timers[key];
+      const disp = document.getElementById(`${key}-timer-display`);
+      const btn = document.getElementById(`${key}-timer-btn`);
+      if (!t || !disp || !btn) return;
+
+      if (t.interval) {
+        clearInterval(t.interval);
+        t.interval = null;
+        btn.textContent = 'Sambung';
+      } else {
+        if (t.remaining <= 0) t.remaining = t.defaultSec;
+        btn.textContent = 'Jeda';
+        t.interval = setInterval(() => {
+          t.remaining -= 1;
+          disp.textContent = fmtTime(Math.max(0, t.remaining));
+          if (t.remaining <= 0) {
+            clearInterval(t.interval);
+            t.interval = null;
+            btn.textContent = 'Mula';
+            showToast('Masa aktiviti telah tamat!', 'warn');
+          }
+        }, 1000);
+      }
+    }
+
+    function resetTimer(key, sec) {
+      const t = timers[key];
+      if (t.interval) { clearInterval(t.interval); t.interval = null; }
+      t.remaining = sec;
+      document.getElementById(`${key}-timer-display`).textContent = fmtTime(sec);
+      document.getElementById(`${key}-timer-btn`).textContent = 'Mula';
+    }
+
+    // 11. Modul 1: Teknik Chunking & Sticky Board
+    function updateChunkingPreview() {
+      const parts = ['m1-at', 'm1-ah', 'm1-ac', 'm1-ap'].map((id) => document.getElementById(id).value.trim()).filter(Boolean);
+      const combined = parts.join(' ');
+      const prev = document.getElementById('m1-combined-paragraph');
+      document.getElementById('m1-word-count').textContent = `${combined ? combined.split(/\s+/).length : 0} patah perkataan`;
+      if (combined) {
+        prev.textContent = combined;
+        prev.classList.remove('italic');
+      } else {
+        prev.textContent = 'Isi kotak AT, AH, AC, dan AP di atas untuk melihat gabungan perenggan isi...';
+        prev.classList.add('italic');
+      }
+    }
+    function copyChunkingWork() {
+      const kt = document.getElementById('m1-kata-terbitan').value.trim();
+      const ayat = document.getElementById('m1-ayat-gramatis').value.trim();
+      const para = document.getElementById('m1-combined-paragraph').textContent;
+      copyTextSafe(`MODUL 1 (3 PERMATA)\nKata Terbitan: ${kt}\nAyat Gramatis: ${ayat}\n\nPerenggan Isi (AT-AH-AC-AP):\n${para}`, 'Perenggan isi berjaya disalin!');
+    }
+
+    const defaultStickies = [
+      { id: 1, name: 'Amirul (3 Permata)', color: 'amber', text: 'Saya faham 4 jenis imbuhan melalui permainan Ekspedisi Lautan Bahasa!' },
+      { id: 2, name: 'Nurul Izzah (3 Permata)', color: 'sky', text: 'Teknik Chunking AT-AH-AC-AP sangat membantu saya menulis perenggan isi.' },
+    ];
+    function renderStickyNotes() {
+      const grid = document.getElementById('sticky-board-grid');
+      const notes = safeGet('bm_t3_stickies_v3', defaultStickies);
+      const pal = { amber: 'bg-amber-100 border-amber-300', sky: 'bg-sky-100 border-sky-300', emerald: 'bg-emerald-100 border-emerald-300', rose: 'bg-rose-100 border-rose-300' };
+      grid.innerHTML = notes.map((n) => `
+        <div class="p-3.5 rounded-2xl border shadow-sm relative ${pal[n.color] || pal.amber}">
+          <button type="button" onclick="deleteStickyNote(${n.id})" class="absolute top-2 right-2.5 text-[11px] text-slate-500 hover:text-crimson font-bold no-print">✕</button>
+          <div class="text-[11px] font-extrabold text-navy mb-1">📌 ${escapeHtml(n.name)}</div>
+          <p class="text-xs text-slate-800">${escapeHtml(n.text)}</p>
+        </div>`).join('');
+    }
+    function addStickyNote() {
+      const name = document.getElementById('sticky-name').value.trim() || 'Murid 3 Permata';
+      const color = document.getElementById('sticky-color').value;
+      const inp = document.getElementById('sticky-note-input');
+      const text = inp.value.trim();
+      if (!text) return showToast('Sila tulis refleksi anda dahulu.', 'warn');
+      const notes = safeGet('bm_t3_stickies_v3', [...defaultStickies]);
+      notes.unshift({ id: Date.now(), name, color, text });
+      safeSet('bm_t3_stickies_v3', notes);
+      inp.value = '';
+      renderStickyNotes();
+      showToast('Nota refleksi telah ditampal!', 'success');
+    }
+    function deleteStickyNote(id) {
+      const notes = safeGet('bm_t3_stickies_v3', defaultStickies).filter((n) => n.id !== id);
+      safeSet('bm_t3_stickies_v3', notes);
+      renderStickyNotes();
+    }
+
+    // 12. Modul 2: Sistem Carta KWL Terselaras (Fasa 1 -> Fasa 2 -> Penutup)
+    const defaultKwlState = {
+      kItems: ['Tulisan Jawi berasal daripada huruf Arab dan digunakan sejak zaman Kesultanan Melayu.', ''],
+      wItems: [
+        { q: 'Apakah peranan tulisan Jawi dalam sejarah warisan negara?', a: '' },
+        { q: 'Bagaimanakah tulisan Jawi digunakan dalam bidang persuratan Melayu?', a: '' },
+        { q: '', a: '' },
+      ],
+      lText: '',
+    };
+    let kwlState = safeGet('bm_t3_kwl_v3', defaultKwlState);
+
+    function saveKwlState() { safeSet('bm_t3_kwl_v3', kwlState); }
+    function addKwlKItem() { kwlState.kItems.push(''); saveKwlState(); renderKwlAll(); }
+    function updateKwlKItem(idx, val) { kwlState.kItems[idx] = val; saveKwlState(); }
+    function removeKwlKItem(idx) { if (kwlState.kItems.length <= 1) return; kwlState.kItems.splice(idx, 1); saveKwlState(); renderKwlAll(); }
+    function addKwlWItem() { kwlState.wItems.push({ q: '', a: '' }); saveKwlState(); renderKwlAll(); }
+    function updateKwlWQuestion(idx, val) { kwlState.wItems[idx].q = val; saveKwlState(); }
+    function updateKwlWAnswer(idx, val) { kwlState.wItems[idx].a = val; saveKwlState(); }
+    function removeKwlWItem(idx) { if (kwlState.wItems.length <= 1) return; kwlState.wItems.splice(idx, 1); saveKwlState(); renderKwlAll(); }
+    function saveKwlL() { kwlState.lText = document.getElementById('kwl-l-input').value; saveKwlState(); }
+
+    function escapeHtml(str) {
+      return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    function renderKwlAll() {
+      const kList = document.getElementById('kwl-k-list');
+      if (kList) {
+        kList.innerHTML = kwlState.kItems.map((item, idx) => `
+          <div class="flex items-center gap-2">
+            <span class="text-xs font-bold text-sky-800 w-5">${idx + 1}.</span>
+            <input type="text" value="${escapeHtml(item)}" oninput="updateKwlKItem(${idx}, this.value)" placeholder="Tulis perkara yang anda sudah tahu..." class="flex-1 px-3 py-2 rounded-xl border border-sky-200 text-xs bg-white" />
+            <button type="button" onclick="removeKwlKItem(${idx})" class="text-xs text-slate-400 hover:text-crimson font-bold px-1">✕</button>
+          </div>
+        `).join('');
+      }
+
+      const wQList = document.getElementById('kwl-w-questions-list');
+      if (wQList) {
+        wQList.innerHTML = kwlState.wItems.map((item, idx) => `
+          <div class="flex items-center gap-2">
+            <span class="text-xs font-bold text-amber-800 whitespace-nowrap">S${idx + 1}:</span>
+            <input type="text" value="${escapeHtml(item.q)}" oninput="updateKwlWQuestion(${idx}, this.value)" placeholder="Tulis soalan yang ingin anda ketahui..." class="flex-1 px-3 py-2 rounded-xl border border-amber-300 text-xs bg-white" />
+            <button type="button" onclick="removeKwlWItem(${idx})" class="text-xs text-slate-400 hover:text-crimson font-bold px-1">✕</button>
+          </div>
+        `).join('');
+      }
+
+      const wAList = document.getElementById('kwl-w-answers-list');
+      if (wAList) {
+        wAList.innerHTML = kwlState.wItems.map((item, idx) => `
+          <div class="p-3.5 rounded-xl bg-white border border-amber-200 space-y-2 shadow-sm">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-extrabold text-amber-900">Soalan ${idx + 1} (Dari Petak W):</span>
+              <button type="button" onclick="removeKwlWItem(${idx})" class="text-[11px] text-slate-400 hover:text-crimson font-bold">Padam</button>
+            </div>
+            <input type="text" value="${escapeHtml(item.q)}" oninput="updateKwlWQuestion(${idx}, this.value)" placeholder="Tulis soalan..." class="w-full px-3 py-1.5 rounded-lg border border-slate-200 text-xs font-semibold text-navy bg-slate-50" />
+            <textarea rows="2" oninput="updateKwlWAnswer(${idx}, this.value)" placeholder="Tulis jawapan berdasarkan bacaan teks 'Tulisan Jawi Warisan Negara'..." class="w-full p-2.5 rounded-lg border border-emerald-300 text-xs bg-emerald-50/30 focus:outline-none focus:ring-2 focus:ring-emerald-600">${escapeHtml(item.a)}</textarea>
+          </div>
+        `).join('');
+      }
+
+      const sumK = document.getElementById('kwl-summary-k');
+      if (sumK) {
+        const filledK = kwlState.kItems.filter((x) => x.trim());
+        sumK.innerHTML = filledK.length
+          ? filledK.map((x) => `<li>${escapeHtml(x)}</li>`).join('')
+          : '<li class="italic text-slate-400">Tiada catatan diisi pada Fasa 1.</li>';
+      }
+      const sumW = document.getElementById('kwl-summary-w');
+      if (sumW) {
+        const filledW = kwlState.wItems.filter((x) => x.q.trim() || x.a.trim());
+        sumW.innerHTML = filledW.length
+          ? filledW.map((x, i) => `
+              <div class="p-2.5 rounded-xl bg-white border border-amber-200">
+                <div class="font-bold text-navy">S${i + 1}: ${escapeHtml(x.q || '(Tiada soalan)')}</div>
+                <div class="text-emerald-800 mt-1"><strong>Jawapan:</strong> ${escapeHtml(x.a || 'Belum dijawab')}</div>
+              </div>`).join('')
+          : '<p class="italic text-slate-400">Tiada soalan diisi pada Fasa 1.</p>';
+      }
+      const lInput = document.getElementById('kwl-l-input');
+      if (lInput && document.activeElement !== lInput) {
+        lInput.value = kwlState.lText || '';
+      }
+    }
+
+    function printFullKwl() {
+      window.print();
+    }
+
+    // 13. Enjin Suasana Hutan Hujan Hidup (Siang -> Senja -> Malam Kelip-kelip)
+    let rfPaused = false;
+    let rfScrollRatio = 0;
+
+    function lerpHex(c1, c2, t) {
+      const a = parseInt(c1.slice(1), 16);
+      const b = parseInt(c2.slice(1), 16);
+      const r1 = (a >> 16) & 255, g1 = (a >> 8) & 255, b1 = a & 255;
+      const r2 = (b >> 16) & 255, g2 = (b >> 8) & 255, b2 = b & 255;
+      const r = Math.round(r1 + (r2 - r1) * t);
+      const g = Math.round(g1 + (g2 - g1) * t);
+      const bl = Math.round(b1 + (b2 - b1) * t);
+      return `rgb(${r}, ${g}, ${bl})`;
+    }
+
+    function updateRainforestAtmosphere() {
+      const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+      rfScrollRatio = Math.min(1, Math.max(0, window.scrollY / maxScroll));
+      const root = document.documentElement;
+      const label = document.getElementById('rf-phase-label');
+
+      if (rfScrollRatio < 0.35) {
+        // 0% - 35%: Pagi Rimba (Hijau-zamrud segar supaya tulisan putih kekal jelas di hadapan haiwan)
+        const t = rfScrollRatio / 0.35;
+        root.style.setProperty('--rf-bg-top', lerpHex('#0A3D2E', '#2A4F38', t));
+        root.style.setProperty('--rf-bg-mid', lerpHex('#136B4E', '#854D0E', t * 0.55));
+        root.style.setProperty('--rf-bg-bot', lerpHex('#0F766E', '#9A3412', t * 0.5));
+        document.body.classList.remove('rf-sunset', 'rf-night');
+        if (label) label.textContent = '☀️ Pagi Rimba';
+      } else if (rfScrollRatio < 0.7) {
+        // 35% - 70%: Senja Tropika
+        const t = (rfScrollRatio - 0.35) / 0.35;
+        root.style.setProperty('--rf-bg-top', lerpHex('#7C2D12', '#1E1B4B', t));
+        root.style.setProperty('--rf-bg-mid', lerpHex('#B45309', '#3B2F4A', t));
+        root.style.setProperty('--rf-bg-bot', lerpHex('#4C1D95', '#0B2229', t));
+        document.body.classList.add('rf-sunset');
+        document.body.classList.remove('rf-night');
+        if (label) label.textContent = '🌅 Senja Tropika';
+      } else {
+        // 70% - 100%: Malam Kelip-kelip
+        const t = (rfScrollRatio - 0.7) / 0.3;
+        root.style.setProperty('--rf-bg-top', lerpHex('#07131C', '#030A0F', t));
+        root.style.setProperty('--rf-bg-mid', lerpHex('#0B2229', '#06151E', t));
+        root.style.setProperty('--rf-bg-bot', lerpHex('#040D12', '#02060B', t));
+        document.body.classList.remove('rf-sunset');
+        document.body.classList.add('rf-night');
+        if (label) label.textContent = '🌙 Malam Kelip-kelip';
+      }
+    }
+
+    function toggleRainforestAnimation() {
+      rfPaused = !rfPaused;
+      document.body.classList.toggle('rf-paused', rfPaused);
+      const btn = document.getElementById('rf-toggle-btn');
+      if (btn) btn.textContent = rfPaused ? '▶️ Main' : '⏸️ Jeda';
+    }
+
+    function startRainforestCanvas() {
+      const canvas = document.getElementById('rainforest-particles-canvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      let w = 0, h = 0;
+
+      function resize() {
+        w = canvas.width = window.innerWidth;
+        h = canvas.height = window.innerHeight;
+      }
+      resize();
+      window.addEventListener('resize', resize);
+
+      // Debunga emas & kelopak daun hijau siang
+      const pollen = Array.from({ length: 28 }, (_, idx) => ({
+        x: Math.random() * w,
+        y: Math.random() * h,
+        r: 1.6 + Math.random() * 2.5,
+        vx: -0.3 + Math.random() * 0.6,
+        vy: 0.25 + Math.random() * 0.45,
+        a: 0.35 + Math.random() * 0.45,
+        isLeaf: idx % 3 === 0,
+        rot: Math.random() * Math.PI,
+      }));
+
+      // Bintang berkelipan malam
+      const stars = Array.from({ length: 55 }, () => ({
+        x: Math.random() * w,
+        y: Math.random() * (h * 0.62),
+        r: 0.8 + Math.random() * 1.5,
+        p: Math.random() * Math.PI * 2,
+      }));
+
+      // Puluhan kelip-kelip (fireflies) kuning-limau neon
+      const fireflies = Array.from({ length: 48 }, () => ({
+        x: Math.random() * w,
+        y: Math.random() * h,
+        r: 2 + Math.random() * 2.6,
+        vx: (Math.random() - 0.5) * 0.75,
+        vy: (Math.random() - 0.5) * 0.65,
+        p: Math.random() * Math.PI * 2,
+        s: 0.022 + Math.random() * 0.034,
+      }));
+
+      function frame() {
+        ctx.clearRect(0, 0, w, h);
+
+        if (!document.querySelector('.module-overlay.active')) {
+          // 1. Debunga Emas & Daun Hijau Melayang (Pagi Rimba)
+          const dayAlpha = Math.max(0, 1 - rfScrollRatio * 2.3);
+          if (dayAlpha > 0.02) {
+            pollen.forEach((p) => {
+              if (!rfPaused) {
+                p.x += p.vx;
+                p.y += p.vy;
+                p.rot += 0.02;
+                if (p.y > h + 12) { p.y = -12; p.x = Math.random() * w; }
+                if (p.x < -12) p.x = w + 12;
+                if (p.x > w + 12) p.x = -12;
+              }
+              ctx.save();
+              ctx.translate(p.x, p.y);
+              if (p.isLeaf) {
+                ctx.rotate(p.rot);
+                ctx.fillStyle = `rgba(34, 197, 94, ${p.a * dayAlpha * 0.85})`;
+                ctx.beginPath();
+                ctx.ellipse(0, 0, p.r * 2.2, p.r * 0.9, 0, 0, Math.PI * 2);
+                ctx.fill();
+              } else {
+                ctx.beginPath();
+                ctx.arc(0, 0, p.r, 0, Math.PI * 2);
+                ctx.fillStyle = `rgba(212, 175, 55, ${p.a * dayAlpha})`;
+                ctx.fill();
+              }
+              ctx.restore();
+            });
+          }
+
+          // 2. Bulan Sabit Emas & Bintang Berkelipan (Malam Kelip-kelip)
+          const nightAlpha = Math.min(1, Math.max(0, (rfScrollRatio - 0.58) / 0.32));
+          if (nightAlpha > 0.02) {
+            ctx.save();
+            ctx.globalAlpha = nightAlpha * 0.92;
+            ctx.fillStyle = '#FDE68A';
+            ctx.beginPath();
+            ctx.arc(w - 86, 108, 24, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.globalCompositeOperation = 'destination-out';
+            ctx.beginPath();
+            ctx.arc(w - 75, 101, 21, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+
+            stars.forEach((s) => {
+              if (!rfPaused) s.p += 0.032;
+              const tw = 0.3 + 0.7 * Math.abs(Math.sin(s.p));
+              ctx.beginPath();
+              ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+              ctx.fillStyle = `rgba(236, 253, 245, ${tw * nightAlpha * 0.88})`;
+              ctx.fill();
+            });
+          }
+
+          // 3. Kelip-kelip Kuning-Limau Neon (Senja -> Malam)
+          const fireflyAlpha = Math.min(1, Math.max(0, (rfScrollRatio - 0.34) / 0.38));
+          if (fireflyAlpha > 0.02) {
+            fireflies.forEach((f) => {
+              if (!rfPaused) {
+                f.p += f.s;
+                f.x += f.vx + Math.sin(f.p * 0.75) * 0.4;
+                f.y += f.vy + Math.cos(f.p * 0.65) * 0.35;
+                if (f.x < -20) f.x = w + 20;
+                if (f.x > w + 20) f.x = -20;
+                if (f.y < -20) f.y = h + 20;
+                if (f.y > h + 20) f.y = -20;
+              }
+              const pulse = 0.25 + 0.75 * (0.5 + 0.5 * Math.sin(f.p));
+              const alpha = pulse * fireflyAlpha;
+              const grad = ctx.createRadialGradient(f.x, f.y, 0.5, f.x, f.y, f.r * 5.8);
+              grad.addColorStop(0, `rgba(217, 249, 157, ${alpha})`);
+              grad.addColorStop(0.4, `rgba(163, 230, 53, ${alpha * 0.6})`);
+              grad.addColorStop(1, 'rgba(163, 230, 53, 0)');
+              ctx.fillStyle = grad;
+              ctx.beginPath();
+              ctx.arc(f.x, f.y, f.r * 5.8, 0, Math.PI * 2);
+              ctx.fill();
+            });
+          }
+        }
+        requestAnimationFrame(frame);
+      }
+      requestAnimationFrame(frame);
+    }
+
+    // 14. Inisialisasi
+    window.addEventListener('DOMContentLoaded', () => {
+      applyGameUrls();
+      scaleAllGamePreviews();
+      renderStickyNotes();
+      renderKwlAll();
+      updateRainforestAtmosphere();
+      startRainforestCanvas();
+      window.addEventListener('scroll', updateRainforestAtmosphere, { passive: true });
+      window.addEventListener('resize', scaleAllGamePreviews);
+
+      // Pastikan skala pratonton 16:9 sentiasa dikemas kini apabila kontena permainan dipaparkan
+      if (typeof ResizeObserver !== 'undefined') {
+        const stageObserver = new ResizeObserver(() => scaleAllGamePreviews());
+        document.querySelectorAll('.live-game-stage').forEach((stage) => stageObserver.observe(stage));
+      }
+
+      const mobileBtn = document.getElementById('mobile-menu-btn');
+      if (mobileBtn) {
+        mobileBtn.addEventListener('click', () => toggleMobileMenu());
+      }
+      document.querySelectorAll('.mobile-nav-link').forEach((link) => {
+        link.addEventListener('click', () => toggleMobileMenu(false));
+      });
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          const lb = document.getElementById('lightbox-modal');
+          if (lb && !lb.classList.contains('hidden')) {
+            closeLightbox();
+          } else if (activeModule) {
+            closeModuleView();
+          }
+        }
+      });
+    });
+  </script>
+</body>
+</html>
